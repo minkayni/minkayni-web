@@ -2,6 +2,7 @@
 import type { ImageMetadata } from "astro";
 import type { CmsMedia } from "./types";
 import BatucadaPhoto from "../../assets/FOTO_BATUCADA.webp";
+import PedagogyCard from "../../assets/batucada-popular/modelo-pedagogico-tarjeta.webp";
 
 export const projectsFallback = {
     intro: {
@@ -134,6 +135,22 @@ export const projectsFallback = {
             linkText: "Ver el diálogo con FLACSO",
             external: true,
             accent: "primary",
+        },
+        {
+            anchor: "modelo-pedagogico",
+            category: "investigacion",
+            categoryLabel: "Investigación",
+            type: "Publicación · Universidad Casa Grande",
+            title: "Modelo pedagógico de la Batucada",
+            summary: "Cómo educa la Batucada Popular: educación popular, pedagogía de la ternura y ética del cuidado en los barrios de Guayaquil.",
+            detail: "Una sistematización reconstruida en 2026 junto a la carrera de Ciencias de la Educación de la Universidad Casa Grande: diez capítulos y un anexo metodológico.",
+            image: null as CmsMedia,
+            imageAlt: "El colectivo de la Batucada Popular reunido en unas gradas, en la ilustración de portada del modelo pedagógico",
+            localImage: PedagogyCard as ImageMetadata | undefined,
+            href: "/projects/batucada-popular/modelo-pedagogico/",
+            linkText: "Lee el modelo pedagógico",
+            external: false,
+            accent: "secondary",
         },
         {
             anchor: "ritmos-que-transforman",

@@ -47,7 +47,8 @@ const isLocale = (value: string): value is Locale => (locales as readonly string
 
    `batucada-popular` NO está aquí, y es deliberado: es el nombre propio del
    proyecto y se escribe igual en los dos idiomas. Sus subrutas sí se traducen,
-   porque `historia` y `ecosistema` son palabras comunes, no parte del nombre.
+   porque `historia`, `ecosistema` y `modelo-pedagogico` son palabras comunes,
+   no parte del nombre.
 
    `/about`, `/impact`, `/projects` y `/donate` tampoco aparecen: ya están en
    inglés en el sitio español, así que no hay nada que traducir. */
@@ -57,6 +58,7 @@ const TRANSLATED_PATHS: Record<string, Partial<Record<Locale, string>>> = {
     "/novedades/pagina": { en: "/news/page" },
     "/projects/batucada-popular/historia": { en: "/projects/batucada-popular/history" },
     "/projects/batucada-popular/ecosistema": { en: "/projects/batucada-popular/ecosystem" },
+    "/projects/batucada-popular/modelo-pedagogico": { en: "/projects/batucada-popular/pedagogical-model" },
 };
 
 /** Índice inverso: de la ruta traducida a la canónica. */

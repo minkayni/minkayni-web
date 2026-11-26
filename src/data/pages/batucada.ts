@@ -57,6 +57,7 @@ export const batucadaFallback = {
     ],
     methodNote:
         "Los propios jóvenes se trasladan a otros territorios para enseñar percusión y facilitar procesos sobre derechos, salud sexual y reproductiva y nuevas masculinidades: el ciclo forma liderazgos que se multiplican.",
+    methodLink: { text: "Lee el modelo pedagógico completo", href: "/projects/batucada-popular/modelo-pedagogico/" },
     territoryHeading: {
         eyebrow: "Presencia activa",
         title: "*12 sectores* conectados por una red juvenil que se organiza desde adentro.",

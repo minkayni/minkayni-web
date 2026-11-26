@@ -190,6 +190,7 @@ export const ui = {
         "page.batucada": "Batucada Popular",
         "page.batucadaHistory": "Historia — Batucada Popular",
         "page.batucadaEcosystem": "Ecosistema — Batucada Popular",
+        "page.batucadaPedagogy": "Modelo pedagógico — Batucada Popular",
 
         /* Conócenos */
         "about.title": "Conócenos",
@@ -217,6 +218,9 @@ export const ui = {
         "batucada.mapReset": "Ver los {count} sectores",
         "batucada.mapError": "No pudimos cargar el mapa. Los {count} sectores siguen en la lista de al lado.",
         "batucada.photoOf": "Foto del sector {name}",
+
+        /* Modelo pedagógico de la Batucada */
+        "pedagogy.browseChapters": "Recorre los capítulos",
 
         /* Visor de fotos a pantalla completa (mapa de Batucada) */
         "viewer.label": "Visor de fotos",
@@ -324,6 +328,7 @@ export const ui = {
         "alt.batucadaHero": "Jóvenes de Batucada Popular tocando tambores durante una presentación",
         "alt.batucadaPulse": "Integrantes de Batucada Popular compartiendo juntas después de una presentación",
         "alt.batucadaSense": "Jóvenes de Batucada Popular marchando con sus tambores en una calle de Guayaquil",
+        "alt.pedagogyCover": "Portada del Modelo Pedagógico de la Batucada Popular de Guayaquil: el colectivo reunido en unas gradas, bajo un árbol dibujado a crayón",
     },
 
     en: {
@@ -500,6 +505,7 @@ export const ui = {
         "page.batucada": "Batucada Popular",
         "page.batucadaHistory": "History — Batucada Popular",
         "page.batucadaEcosystem": "Ecosystem — Batucada Popular",
+        "page.batucadaPedagogy": "Pedagogical model — Batucada Popular",
 
         /* About */
         "about.title": "About us",
@@ -527,6 +533,9 @@ export const ui = {
         "batucada.mapReset": "See all {count} sectors",
         "batucada.mapError": "We couldn't load the map. The {count} sectors are still in the list beside it.",
         "batucada.photoOf": "Photo of the {name} sector",
+
+        /* Batucada's pedagogical model */
+        "pedagogy.browseChapters": "Browse the chapters",
 
         /* Full-screen photo viewer (Batucada map) */
         "viewer.label": "Photo viewer",
@@ -631,6 +640,7 @@ export const ui = {
         "alt.batucadaHero": "Young Batucada Popular members playing drums during a performance",
         "alt.batucadaPulse": "Batucada Popular members spending time together after a performance",
         "alt.batucadaSense": "Young Batucada Popular members marching with their drums along a street in Guayaquil",
+        "alt.pedagogyCover": "Cover of the Pedagogical Model of Batucada Popular de Guayaquil: the collective gathered on a set of steps, under a tree drawn in crayon",
     },
 } as const;
 

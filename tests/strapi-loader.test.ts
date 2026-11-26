@@ -142,3 +142,52 @@ test("con varias reservas prueba en orden y se queda con la primera que el CMS a
     globalThis.fetch = original;
   }
 });
+
+test("un tipo opcional que el CMS aún no tiene no rompe el build estricto", async () => {
+  /* La web se despliega con la página del modelo pedagógico antes que el CMS
+     con su single type: GraphQL no conoce la consulta raíz. La página tiene
+     contenido local, así que se avisa y se sigue, también con STRAPI_STRICT. */
+  const original = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    Response.json({ errors: [{ message: 'Cannot query field "batucadaPedagogyPage" on type "Query".' }] })) as typeof fetch;
+
+  try {
+    const { ctx, guardados, avisos } = contexto();
+    const loader = strapiLoader({
+      mode: "single",
+      rootField: "batucadaPedagogyPage",
+      selection: "documentId publishedAt",
+      client: { endpoint: "https://cms.example.test/graphql" },
+      optional: true,
+      strict: true,
+    });
+    await loader.load(ctx as never);
+    assert.equal(guardados.size, 0);
+    assert.ok(avisos.some((a) => /aún no tiene este tipo/.test(a)), "debe quedar constancia en el log");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("un tipo opcional sigue rompiendo el build estricto ante cualquier otro fallo", async () => {
+  /* `optional` perdona solo que el tipo no exista: un campo mal escrito o un
+     CMS que rechaza el token deben seguir parando el despliegue. */
+  const original = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    Response.json({ errors: [{ message: 'Cannot query field "portada" on type "BatucadaPedagogyPage".' }] })) as typeof fetch;
+
+  try {
+    const { ctx } = contexto();
+    const loader = strapiLoader({
+      mode: "single",
+      rootField: "batucadaPedagogyPage",
+      selection: "documentId publishedAt portada",
+      client: { endpoint: "https://cms.example.test/graphql" },
+      optional: true,
+      strict: true,
+    });
+    await assert.rejects(loader.load(ctx as never), /portada/);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

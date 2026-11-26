@@ -25,6 +25,14 @@ type Opts = {
    * Con varias, se prueban en orden: de la que menos quita a la que más.
    */
   fallbackSelection?: string | string[];
+  /**
+   * Tipo de contenido recién añadido, que el CMS desplegado puede no tener
+   * todavía. Si el CMS responde que no conoce la consulta raíz, se avisa y la
+   * página usa su contenido local, también con `strict`: el modo estricto
+   * existe para no publicar a ciegas con el CMS caído, y aquí el CMS ha
+   * contestado. Cualquier otro fallo sigue rompiendo el build.
+   */
+  optional?: boolean;
 };
 
 const NETWORK_TIMEOUT_MS = 30_000;
@@ -57,6 +65,7 @@ export function strapiLoader({
   status = "PUBLISHED",
   locale,
   fallbackSelection,
+  optional = false,
   strict = false,
 }: Opts): Loader {
   const request = async (
@@ -259,8 +268,14 @@ export function strapiLoader({
           }.`
         );
       } catch (error) {
-        if (strict) throw error;
         const message = error instanceof Error ? error.message : String(error);
+        /* JSON.stringify escapa las comillas del mensaje de GraphQL. */
+        const tipoAusente = optional && message.includes(`Cannot query field \\"${rootField}\\" on type \\"Query\\"`);
+        if (tipoAusente) {
+          logger.warn(`[${rootField}] El CMS aún no tiene este tipo de contenido; se usa el contenido local.`);
+          return;
+        }
+        if (strict) throw error;
         logger.warn(
           `[${rootField}] No se pudo sincronizar con Strapi; se conserva la caché local. ${message}`
         );

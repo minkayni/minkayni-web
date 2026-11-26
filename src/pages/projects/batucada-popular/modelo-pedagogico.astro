@@ -1,0 +1,202 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import CmsImage from "@/components/CmsImage.astro";
+import Pulseline from "@/components/batucada/Pulseline.astro";
+import Torn from "@/components/batucada/Torn.astro";
+import { bp } from "@/components/batucada/tokens";
+import { batucadaModeloPedagogicoFallback } from "@/data/pages/batucada-modelo-pedagogico";
+import { strapiMediaUrl } from "@/utils/media-url";
+import { loadPageContent } from "@/utils/page-content";
+import { formatTitle, splitParagraphs } from "@/utils/rich-title";
+import { getLocale, useTranslations } from "../../../i18n";
+
+/* Contenido: single type `batucada-pedagogy-page` en Strapi, con fallback local. */
+const locale = getLocale(Astro.url);
+const t = useTranslations(locale);
+const d = await loadPageContent("batucadaPedagogyPage", batucadaModeloPedagogicoFallback, locale);
+
+/* El PDF vive en la Media Library del CMS (pesa más de lo que Cloudflare
+   admite dentro del sitio) y se sirve por el proxy /media. Sin archivo no hay
+   botón: la página sigue contando el documento, pero no promete una descarga
+   que no existe. */
+const pdfUrl = d.file?.url ? strapiMediaUrl(d.file.url, import.meta.env.STRAPI_URL ?? "", 0) : "";
+/* Strapi guarda el peso en KB decimales (bytes / 1000). */
+const megabytes = d.file?.size ? Math.round(d.file.size / 1000) : 0;
+const documentNote = [d.documentNote, megabytes >= 1 ? `${megabytes} MB` : ""].filter(Boolean).join(" · ");
+
+const aboutParagraphs = splitParagraphs(d.aboutBody ?? "");
+const chapters = d.chapters.filter((chapter) => chapter?.title);
+const team = d.team.filter((entry) => entry?.title && entry?.description);
+const references = d.references.filter((reference) => reference?.title && reference?.href);
+
+const cardShadows = ["shadow-[6px_6px_0_var(--color-bp-blue)]", "rotate-[0.6deg] shadow-[6px_6px_0_var(--accent)]", "-rotate-[0.6deg] shadow-[6px_6px_0_var(--bg-black)]"];
+---
+
+<PageLayout title={t("page.batucadaPedagogy")} showHero={false} description={d.seo.metaDescription}>
+    <article class="overflow-clip bg-white text-black">
+        <header
+            class:list={[bp.edge, bp.fieldInk, "grid items-center gap-[clamp(2.25rem,5vw,4.5rem)] pt-[calc(90px+clamp(2.25rem,5vw,4.5rem))] pb-[clamp(3rem,6vw,5.5rem)] lg:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.5fr)]"]}
+            aria-labelledby="modelo-title"
+        >
+            <div class="min-w-0">
+                <a class="inline-flex min-h-11 items-center gap-2 border-b-2 border-current text-[0.78rem] font-black uppercase tracking-[0.14em] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-bp-blue" href={d.backLink.href} data-bp-hero><span aria-hidden="true">←</span> {d.backLink.text}</a>
+                <p class:list={[bp.eyebrow, "mt-[clamp(1rem,2.5vw,2rem)] text-bp-blue"]} data-bp-hero>{d.hero.eyebrow}</p>
+                <h1 id="modelo-title" class="font-bp mt-[clamp(1rem,2.5vw,2rem)] max-w-[15ch] text-balance text-[clamp(2.2rem,4.6vw,5rem)] uppercase leading-[0.96] tracking-[-0.03em]" data-bp-hero set:html={formatTitle(d.hero.title, "text-bp-blue")} />
+                <p class:list={[bp.body, "mt-7 max-w-[58ch]"]} data-bp-hero>{d.hero.body}</p>
+
+                <div class="mt-[clamp(1.75rem,4vw,3rem)] flex flex-col flex-wrap items-stretch gap-x-6 gap-y-4 sm:flex-row sm:items-center" data-bp-hero>
+                    {
+                        pdfUrl && (
+                            <a class:list={[bp.button, "bg-accent text-black hover:shadow-[5px_5px_0_var(--bg-white)] focus-visible:outline-accent"]} href={pdfUrl} target="_blank" rel="noopener noreferrer">
+                                {d.downloadLabel} <span class="ml-2" aria-hidden="true">↓</span>
+                                <span class="sr-only">{t("transparency.opensPdf")}</span>
+                            </a>
+                        )
+                    }
+                    <a class:list={[bp.textLink, "justify-center focus-visible:outline-bp-blue"]} href="#capitulos">{t("pedagogy.browseChapters")} <span class={bp.textLinkArrow} aria-hidden="true">↘</span></a>
+                </div>
+                {pdfUrl && documentNote && <p class="mt-4 text-[0.82rem] font-black uppercase tracking-[0.12em] text-bp-dim" data-bp-hero>{documentNote}</p>}
+            </div>
+
+            <figure class:list={[bp.visual, "mx-auto w-full max-w-[22rem] rotate-[1.4deg] lg:mr-[clamp(1.25rem,2.5vw,2.5rem)] lg:max-w-none"]} data-bp-hero>
+                <span class:list={[bp.echoPlate, "border-white bg-bp-blue"]} aria-hidden="true"></span>
+                <div class:list={[bp.frame, "aspect-[900/1273] border-white"]}>
+                    <span class:list={[bp.tape, bp.tapeTL]} aria-hidden="true"></span>
+                    <CmsImage media={d.cover} fallback={d.coverLocalImage} alt={t("alt.pedagogyCover")} class="block h-full w-full object-cover" widths={[360, 540, 720]} sizes="(min-width: 64em) 26vw, 22rem" loading="eager" />
+                    <span class:list={[bp.tape, bp.tapeBR]} aria-hidden="true"></span>
+                </div>
+            </figure>
+        </header>
+
+        <Pulseline items={d.pulseline.map((item) => item.text ?? "")} />
+
+        <!-- ============ EL DOCUMENTO ============ -->
+        <section class={bp.block} aria-labelledby="documento-title" data-bp-scene>
+            <div class="grid items-start gap-[clamp(2.25rem,5vw,4.5rem)] lg:grid-cols-[minmax(0,1.08fr)_minmax(20rem,0.92fr)]">
+                <div class="min-w-0">
+                    <p class:list={[bp.eyebrow, "text-primary"]} data-bp-hit>{d.aboutHeading.eyebrow}</p>
+                    <h2 data-scroll-float id="documento-title" class:list={[bp.h2, "max-w-[15ch]"]} data-bp-hit set:html={formatTitle(d.aboutHeading.title, "text-primary")} />
+                    <div class="mt-7 grid max-w-[60ch] gap-5">
+                        {aboutParagraphs.map((paragraph) => <p class={bp.body} data-bp-hit>{paragraph}</p>)}
+                    </div>
+                </div>
+
+                <aside class:list={[bp.note, "lg:mt-[clamp(2rem,5vw,4.5rem)]"]} data-bp-hit aria-labelledby="pregunta-title">
+                    <span class:list={[bp.tape, bp.tapeTL]} aria-hidden="true"></span>
+                    <h3 id="pregunta-title" class:list={[bp.eyebrow, "text-primary"]}>{d.questionHeading.eyebrow}</h3>
+                    <p class="mt-5 font-display text-[clamp(1.2rem,1.1rem+0.6vw,1.55rem)] font-black leading-[1.35] text-pretty">{d.questionHeading.title}</p>
+                    <span class:list={[bp.tape, bp.tapeBR]} aria-hidden="true"></span>
+                </aside>
+            </div>
+
+            <dl class="mt-[clamp(2.5rem,6vw,5rem)] grid grid-cols-2 gap-x-[clamp(1.25rem,3vw,2.5rem)] gap-y-8 border-t-[3px] border-black pt-[clamp(1.5rem,3vw,2.25rem)] lg:grid-cols-4" data-bp-clave>
+                {
+                    d.facts.map((fact) => (
+                        <div class="flex flex-col-reverse justify-end gap-2">
+                            <dt class="max-w-[22ch] text-[0.95rem] leading-[1.45]">{fact.label}</dt>
+                            <dd class="font-bp text-[clamp(1.6rem,3.2vw,3.1rem)] leading-none tracking-[-0.03em] text-primary">{fact.value}</dd>
+                        </div>
+                    ))
+                }
+            </dl>
+        </section>
+
+        <Torn color="var(--bg-white)" border={1} field="none" />
+
+        <!-- ============ CAPÍTULOS ============ -->
+        <section id="capitulos" class:list={[bp.block, bp.fieldInk, "scroll-mt-[92px]"]} aria-labelledby="capitulos-title" data-bp-scene>
+            <p class:list={[bp.eyebrow, "text-bp-blue"]} data-bp-hit>{d.chaptersHeading.eyebrow}</p>
+            <h2 data-scroll-float id="capitulos-title" class:list={[bp.h2, "max-w-[15ch]"]} data-bp-hit set:html={formatTitle(d.chaptersHeading.title, "text-bp-blue")} />
+            <p class:list={[bp.body, "mt-5 max-w-[58ch] text-bp-dim"]} data-bp-hit>{d.chaptersHeading.body}</p>
+
+            <ol class="mt-[clamp(2rem,4.5vw,3.5rem)] border-t-[3px] border-white" data-bp-clave>
+                {
+                    chapters.map((chapter) => (
+                        <li class="grid grid-cols-[3.5rem_minmax(0,1fr)] items-baseline gap-x-5 gap-y-[0.4rem] border-b-2 border-dashed border-white/30 py-[clamp(1.15rem,2vw,1.6rem)] sm:grid-cols-[3.5rem_minmax(13rem,0.62fr)_minmax(0,1fr)]">
+                            <span class="font-bp row-span-2 text-[1.35rem] text-bp-blue sm:row-span-1" aria-hidden="true">
+                                {chapter.number}
+                            </span>
+                            <h3 class="font-display text-[clamp(1.2rem,1.4vw,1.55rem)] font-black leading-[1.2]">{chapter.title}</h3>
+                            <p class="col-start-2 max-w-[58ch] text-base leading-[1.55] text-bp-dim sm:col-start-auto">{chapter.text}</p>
+                        </li>
+                    ))
+                }
+            </ol>
+        </section>
+
+        <Torn color="var(--bg-black)" border={3} field="ink" />
+
+        <!-- ============ QUIÉNES LO HICIERON ============ -->
+        <section class={bp.block} aria-labelledby="equipo-title" data-bp-scene>
+            <p class:list={[bp.eyebrow, "text-primary"]} data-bp-hit>{d.teamHeading.eyebrow}</p>
+            <h2 data-scroll-float id="equipo-title" class:list={[bp.h2, "max-w-[14ch]"]} data-bp-hit set:html={formatTitle(d.teamHeading.title, "text-primary")} />
+            <p class:list={[bp.body, "mt-7 max-w-[62ch]"]} data-bp-hit>{d.teamHeading.body}</p>
+
+            <dl class="mt-[clamp(2rem,4.5vw,3.5rem)] border-t-[3px] border-black" data-bp-clave>
+                {
+                    team.map((entry) => (
+                        <div class="grid gap-x-[clamp(1.5rem,4vw,3.5rem)] gap-y-2 border-b-2 border-dashed border-black/25 py-[clamp(1.15rem,2vw,1.6rem)] sm:grid-cols-[minmax(13rem,0.42fr)_minmax(0,1fr)]">
+                            <dt class:list={[bp.eyebrow, "leading-[1.5] text-primary"]}>{entry.title}</dt>
+                            <dd class="max-w-[62ch] text-[1.05rem] leading-[1.6]">{entry.description}</dd>
+                        </div>
+                    ))
+                }
+            </dl>
+        </section>
+
+        <Torn color="var(--bg-white)" border={2} field="none" />
+
+        <!-- ============ ANEXOS Y REFERENCIAS ============ -->
+        <section id="referencias" class:list={[bp.block, bp.fieldPurple, "scroll-mt-[92px]"]} aria-labelledby="referencias-title" data-bp-scene>
+            <p class={bp.eyebrow} data-bp-hit>{d.referencesHeading.eyebrow}</p>
+            <h2 data-scroll-float id="referencias-title" class:list={[bp.h2, "max-w-[14ch]"]} data-bp-hit set:html={formatTitle(d.referencesHeading.title, "text-accent")} />
+            <p class:list={[bp.body, "mt-5 max-w-[56ch]"]} data-bp-hit>{d.referencesHeading.body}</p>
+
+            <ul class="mt-[clamp(2rem,4.5vw,3.5rem)] grid grid-cols-[repeat(auto-fit,minmax(min(19rem,100%),1fr))] gap-[clamp(1.5rem,2.5vw,2.25rem)]" data-bp-clave>
+                {
+                    references.map((reference, index) => (
+                        <li class:list={["grid content-start gap-4 border-[3px] border-black bg-white p-[clamp(1.5rem,2.5vw,2rem)] text-black", cardShadows[index % 3]]}>
+                            <p class:list={[bp.eyebrow, "text-primary"]}>{reference.eyebrow}</p>
+                            <h3 class="font-display text-[clamp(1.3rem,1.5vw,1.6rem)] font-black leading-[1.2]">{reference.title}</h3>
+                            <p class="text-base leading-[1.6]">{reference.text}</p>
+                            <a
+                                href={reference.href}
+                                target={reference.external ? "_blank" : undefined}
+                                rel={reference.external ? "noopener noreferrer" : undefined}
+                                class="mt-1 inline-flex min-h-11 w-fit items-center gap-2 border-b-2 border-current text-[0.78rem] font-black uppercase tracking-[0.14em] text-primary transition hover:text-black focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-primary"
+                            >
+                                {reference.linkText || reference.title} <span aria-hidden="true">{reference.external ? "↗" : "→"}</span>
+                                {reference.external && <span class="sr-only">{t("transparency.opensNewTab")}</span>}
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </section>
+
+        <Torn color="var(--primary)" border={1} flip field="purple" />
+
+        <section
+            class:list={[bp.block, bp.fieldBlue, bp.predome, "grid items-center gap-[clamp(2.25rem,5vw,4.5rem)]", "[background-image:url(/batucada/semitono-soft.webp),var(--bp-rings-br)] [background-size:cover,auto] [background-blend-mode:multiply,normal]"]}
+            aria-labelledby="modelo-cta-title"
+            data-bp-scene
+        >
+            <div>
+                <p class={bp.eyebrow} data-bp-hit>{d.ctaHeading.eyebrow}</p>
+                <h2 data-scroll-float id="modelo-cta-title" class:list={[bp.riso, "font-bp mt-4 max-w-[14ch] text-balance text-[clamp(2.2rem,4.4vw,5rem)] uppercase leading-[0.96] tracking-[-0.03em]"]} data-bp-hit set:html={formatTitle(d.ctaHeading.title)} />
+            </div>
+            <div class="flex flex-col flex-wrap items-stretch gap-x-6 gap-y-4 text-center sm:flex-row sm:items-center sm:text-left" data-bp-hit>
+                <a class:list={[bp.button, bp.buttonInk, "focus-visible:outline-black"]} href={d.ctaPrimary.href} target="_blank" rel="noopener noreferrer">{d.ctaPrimary.text}</a>
+                <a class:list={[bp.textLink, "justify-center focus-visible:outline-black"]} href={d.ctaSecondary.href}>{d.ctaSecondary.text} <span class={bp.textLinkArrow} aria-hidden="true">↖</span></a>
+            </div>
+        </section>
+    </article>
+</PageLayout>
+
+<script>
+    import { initBatucadaAnchors, initBatucadaMotion, initPulseline } from "../../../scripts/batucada/motion";
+
+    initBatucadaAnchors();
+    initBatucadaMotion();
+    initPulseline();
+</script>

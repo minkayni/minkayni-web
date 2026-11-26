@@ -11,6 +11,7 @@ import {
   BatucadaPageSchema,
   BatucadaEcosystemPageSchema,
   BatucadaHistoryPageSchema,
+  BatucadaPedagogyPageSchema,
   BuilderPageSchema,
   ActivitySchema,
   GlobalSettingsSchema,
@@ -326,6 +327,38 @@ const batucadaEcosystemPageSelection = `
     seo { ${seoSelection} }
 `;
 
+/* El enlace de la metodología al modelo pedagógico es el campo más nuevo de
+   `batucada-page`: si la web se construye antes de que el CMS lo tenga, la
+   página se pide sin él y el enlace sale del fallback local. */
+const batucadaPageSelectionWithMethodLink = `${batucadaPageSelection}
+    methodLink { ${linkSelection} }
+`;
+
+const batucadaPedagogyPageSelection = `
+    ${entryMetaSelection}
+    backLink { ${linkSelection} }
+    hero { ${headingSelection} }
+    pulseline(pagination: { limit: 100 }) { ${listItemSelection} }
+    cover { ${uploadFileSelection} }
+    file { ${uploadFileSelection} }
+    downloadLabel
+    documentNote
+    aboutHeading { ${headingSelection} }
+    aboutBody
+    questionHeading { ${headingSelection} }
+    facts(pagination: { limit: 100 }) { ${statSelection} }
+    chaptersHeading { ${headingSelection} }
+    chapters(pagination: { limit: 100 }) { ${stepSelection} }
+    teamHeading { ${headingSelection} }
+    team(pagination: { limit: 100 }) { ${cardSelection} }
+    referencesHeading { ${headingSelection} }
+    references(pagination: { limit: 100 }) { ${linkCardSelection} }
+    ctaHeading { ${headingSelection} }
+    ctaPrimary { ${linkSelection} }
+    ctaSecondary { ${linkSelection} }
+    seo { ${seoSelection} }
+`;
+
 const batucadaHistoryPageSelection = `
     ${entryMetaSelection}
     backLink { ${linkSelection} }
@@ -505,6 +538,8 @@ type StrapiCollection<S extends z.ZodType> = {
   mode?: "single" | "collection";
   locale?: "es" | "en";
   fallbackSelection?: string | string[];
+  /** Tipo que el CMS desplegado puede no tener todavía (ver el loader). */
+  optional?: boolean;
 };
 
 const defineStrapiCollection = <S extends z.ZodType>({
@@ -514,6 +549,7 @@ const defineStrapiCollection = <S extends z.ZodType>({
   mode = "single",
   locale,
   fallbackSelection,
+  optional,
 }: StrapiCollection<S>) =>
   defineCollection({
     loader: strapiConfigured
@@ -522,6 +558,7 @@ const defineStrapiCollection = <S extends z.ZodType>({
           rootField,
           selection,
           fallbackSelection,
+          optional,
           client: clientHeaders,
           strict: strictStrapi,
           cacheDurationInMs: contentCacheMs,
@@ -594,13 +631,22 @@ const navigationHeaderEn = defineCollection({
 /* ── Single types de página ────────────────────────────────────────────── */
 /* El editor traduce en el CMS con el selector de idioma del admin; hasta que
    lo haga, las colecciones inglesas llegan vacías y se sirve el español. */
-const pageSingle = <S extends z.ZodType>(rootField: string, selection: string, schema: S) =>
-  defineBilingual({ rootField, selection, schema }, "es");
+const pageSingle = <S extends z.ZodType>(
+  rootField: string,
+  selection: string,
+  schema: S,
+  extra: Pick<StrapiCollection<S>, "fallbackSelection" | "optional"> = {}
+) => defineBilingual({ rootField, selection, schema, ...extra }, "es");
 
 const [aboutPage, aboutPageEn] = pageSingle("aboutPage", aboutPageSelection, AboutPageSchema());
 const [impactPage, impactPageEn] = pageSingle("impactPage", impactPageSelection, ImpactPageSchema());
 const [projectsPage, projectsPageEn] = pageSingle("projectsPage", projectsPageSelection, ProjectsPageSchema());
-const [batucadaPage, batucadaPageEn] = pageSingle("batucadaPage", batucadaPageSelection, BatucadaPageSchema());
+const [batucadaPage, batucadaPageEn] = pageSingle(
+  "batucadaPage",
+  batucadaPageSelectionWithMethodLink,
+  BatucadaPageSchema(),
+  { fallbackSelection: batucadaPageSelection }
+);
 const [batucadaEcosystemPage, batucadaEcosystemPageEn] = pageSingle(
   "batucadaEcosystemPage",
   batucadaEcosystemPageSelection,
@@ -610,6 +656,14 @@ const [batucadaHistoryPage, batucadaHistoryPageEn] = pageSingle(
   "batucadaHistoryPage",
   batucadaHistoryPageSelection,
   BatucadaHistoryPageSchema()
+);
+/* `optional`: el tipo es nuevo. Si la web se despliega antes que el CMS que lo
+   trae, la página sale con su contenido local en vez de tumbar el build. */
+const [batucadaPedagogyPage, batucadaPedagogyPageEn] = pageSingle(
+  "batucadaPedagogyPage",
+  batucadaPedagogyPageSelection,
+  BatucadaPedagogyPageSchema(),
+  { optional: true }
 );
 const [globalSettings, globalSettingsEn] = pageSingle("global", globalSelection, GlobalSettingsSchema());
 const [legalTransparency, legalTransparencyEn] = pageSingle(
@@ -682,6 +736,8 @@ export const collections = {
   batucadaEcosystemPageEn,
   batucadaHistoryPage,
   batucadaHistoryPageEn,
+  batucadaPedagogyPage,
+  batucadaPedagogyPageEn,
   globalSettings,
   globalSettingsEn,
   legalTransparency,

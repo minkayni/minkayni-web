@@ -295,6 +295,7 @@ export const BatucadaPageSchema = () =>
         methodHeading: SectionHeadingSchema().nullish(),
         methodSteps: z.array(MethodStepSchema().nullable()).nullish(),
         methodNote: z.string().nullish(),
+        methodLink: LinkSchema().nullish(),
         territoryHeading: SectionHeadingSchema().nullish(),
         sectors: z.array(SectorSchema().nullable()).nullish(),
         territoryHint: z.string().nullish(),
@@ -335,6 +336,34 @@ export const BatucadaEcosystemPageSchema = () =>
         seo: SeoSchema().nullish(),
     });
 export type BatucadaEcosystemPage = z.infer<ReturnType<typeof BatucadaEcosystemPageSchema>>;
+
+export const BatucadaPedagogyPageSchema = () =>
+    z.object({
+        ...entryBase,
+        backLink: LinkSchema().nullish(),
+        hero: SectionHeadingSchema().nullish(),
+        pulseline: z.array(ListItemSchema().nullable()).nullish(),
+        cover: media(),
+        /** El PDF del documento, subido a la Media Library. */
+        file: media(),
+        downloadLabel: z.string().nullish(),
+        documentNote: z.string().nullish(),
+        aboutHeading: SectionHeadingSchema().nullish(),
+        aboutBody: z.string().nullish(),
+        questionHeading: SectionHeadingSchema().nullish(),
+        facts: z.array(StatSchema().nullable()).nullish(),
+        chaptersHeading: SectionHeadingSchema().nullish(),
+        chapters: z.array(MethodStepSchema().nullable()).nullish(),
+        teamHeading: SectionHeadingSchema().nullish(),
+        team: z.array(CardSchema().nullable()).nullish(),
+        referencesHeading: SectionHeadingSchema().nullish(),
+        references: z.array(LinkCardSchema().nullable()).nullish(),
+        ctaHeading: SectionHeadingSchema().nullish(),
+        ctaPrimary: LinkSchema().nullish(),
+        ctaSecondary: LinkSchema().nullish(),
+        seo: SeoSchema().nullish(),
+    });
+export type BatucadaPedagogyPage = z.infer<ReturnType<typeof BatucadaPedagogyPageSchema>>;
 
 export const BatucadaHistoryPageSchema = () =>
     z.object({

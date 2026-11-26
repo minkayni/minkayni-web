@@ -33,6 +33,7 @@ type SingleCollection =
     | "batucadaPage"
     | "batucadaEcosystemPage"
     | "batucadaHistoryPage"
+    | "batucadaPedagogyPage"
     | "globalSettings"
     | "legalTransparency"
     | "donatePage";
@@ -45,6 +46,7 @@ const ENTRY_IDS: Record<SingleCollection, string> = {
     batucadaPage: "batucadaPage",
     batucadaEcosystemPage: "batucadaEcosystemPage",
     batucadaHistoryPage: "batucadaHistoryPage",
+    batucadaPedagogyPage: "batucadaPedagogyPage",
     globalSettings: "global",
     legalTransparency: "legalTransparency",
     donatePage: "donatePage",

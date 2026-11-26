@@ -221,6 +221,9 @@ const cartoKey = import.meta.env.PUBLIC_CARTO_KEY ?? "";
                 }
             </ol>
             <p class="mt-[clamp(2rem,4.5vw,3.5rem)] max-w-[56ch] border-l-4 border-accent pl-5 font-black leading-[1.55]" data-bp-hit>{d.methodNote}</p>
+            <div class="mt-[clamp(1.75rem,4vw,3rem)] flex flex-wrap items-center gap-x-6 gap-y-4" data-bp-hit>
+                <a class:list={[bp.textLink, "focus-visible:outline-bp-blue"]} href={d.methodLink.href}>{d.methodLink.text} <span class={bp.textLinkArrow} aria-hidden="true">↘</span></a>
+            </div>
         </section>
 
         <Torn color="var(--bg-black)" border={3} field="ink" />
