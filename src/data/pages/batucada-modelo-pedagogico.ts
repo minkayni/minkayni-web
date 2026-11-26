@@ -82,10 +82,26 @@ export const batucadaModeloPedagogicoFallback = {
     references: [
         {
             eyebrow: "Investigación · CESCU",
-            title: "El conflicto urbano, contado desde los barrios",
+            title: "Centro de Estudios Sociales, Comunitarios y Urbanos",
             text: "El centro de estudios del ecosistema investiga el conflicto que vive Guayaquil desde la experiencia de las juventudes y las madres de los barrios.",
-            href: "https://www.cescu.org",
-            linkText: "Ir a cescu.org",
+            href: "https://cescuestudios.org/quienes-somos/",
+            linkText: "Ir a cescuestudios.org",
+            external: true,
+        },
+        {
+            eyebrow: "Artículo · FLACSO Ecuador",
+            title: "Construir con lo que hay: de la desposesión y la violencia a futuros vivibles",
+            text: "Cristina Cielo, Cristina Vera y Vanessa Bone estudian cómo las ciudades costeras del Ecuador cultivan futuros vivibles. La Batucada Popular aparece como una de sus «infraestructuras afectivas».",
+            href: "https://flacso.edu.ec/LabVIRS/wp-content/uploads/2026/08/Articulo_De-la-desposesion-y-la-violencia-a-futuros-vivibles_Version-Castellano.pdf",
+            linkText: "Leer el artículo (PDF)",
+            external: true,
+        },
+        {
+            eyebrow: "Capítulo · Cultural Anthropology",
+            title: "Coastal Cities in Ecuador: From Dispossession and Violence to Futures We Can Live With",
+            text: "La versión en inglés del mismo estudio, publicada en 2026 en el libro abierto «Capture, Connect, Shift».",
+            href: "https://www.culanth.org/fieldsights/coastal-cities-in-ecuador",
+            linkText: "Leer en culanth.org",
             external: true,
         },
         {
