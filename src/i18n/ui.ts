@@ -223,6 +223,16 @@ export const ui = {
         "pedagogy.browseChapters": "Recorre los capítulos",
         "pedagogy.pauseMotion": "Pausar animación",
         "pedagogy.resumeMotion": "Reanudar animación",
+        "pedagogy.gate.title": "Antes de descargar, síguenos",
+        "pedagogy.gate.body": "El documento es gratuito. A cambio te pedimos que sigas a la Batucada Popular y a la fundación en sus redes.",
+        "pedagogy.gate.account": "{cuenta} en {red}",
+        "pedagogy.gate.pending": "Abre los {n} perfiles para activar la descarga.",
+        "pedagogy.gate.pendingOne": "Abre el perfil que falta para activar la descarga.",
+        "pedagogy.gate.ready": "Gracias. Ya puedes descargar el documento.",
+        "pedagogy.gate.already": "Ya los sigo",
+        "pedagogy.gate.donate": "Si además puedes aportar, nos ayudas a pagar el transporte, el arreglo de los tambores y la alimentación en las actividades.",
+        "pedagogy.gate.donateLink": "Quiero aportar",
+        "pedagogy.gate.close": "Cerrar",
 
         /* Visor de fotos a pantalla completa (mapa de Batucada) */
         "viewer.label": "Visor de fotos",
@@ -541,6 +551,16 @@ export const ui = {
         "pedagogy.browseChapters": "Browse the chapters",
         "pedagogy.pauseMotion": "Pause animation",
         "pedagogy.resumeMotion": "Resume animation",
+        "pedagogy.gate.title": "Before you download, follow us",
+        "pedagogy.gate.body": "The document is free. In return we ask you to follow Batucada Popular and the foundation on social media.",
+        "pedagogy.gate.account": "{cuenta} on {red}",
+        "pedagogy.gate.pending": "Open the {n} profiles to unlock the download.",
+        "pedagogy.gate.pendingOne": "Open the remaining profile to unlock the download.",
+        "pedagogy.gate.ready": "Thank you. You can download the document now.",
+        "pedagogy.gate.already": "I already follow them",
+        "pedagogy.gate.donate": "If you can also donate, you help us pay for transport, drum repairs and food at our activities.",
+        "pedagogy.gate.donateLink": "I want to donate",
+        "pedagogy.gate.close": "Close",
 
         /* Full-screen photo viewer (Batucada map) */
         "viewer.label": "Photo viewer",

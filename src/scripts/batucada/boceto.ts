@@ -24,6 +24,11 @@
      ráfagas de izquierda a derecha y cada mata se inclina cuando le llega,
      con su propio temblor; los árboles apenas se mueven. Una pose nueva por
      cuadro, como todo lo demás.
+   - Tambor: las baquetas tocan un compás de 16 cuadros (un tresillo en la
+     mano derecha y contratiempos en la izquierda). Un cuadro antes de cada
+     golpe la baqueta sube: anticipación.
+   - Escalonado: lo que asoma a la vez entra por orden de lectura, de dos en
+     dos por cuadro como mínimo y nunca en más de cinco cuadros.
    - Pausa: el botón [data-pausa] detiene el reloj y quita `.boceto-activo`
      (todo queda dibujado y quieto). La elección se recuerda. Lo pide WCAG
      2.2.2 para lo que se mueve sin parar más de cinco segundos. */
@@ -31,6 +36,10 @@
 /** Un cuadro, en ms. El mismo valor que `--cuadro` en la página. */
 const CUADRO = 140;
 const CLAVE_PAUSA = "minkayni:modelo-pausa";
+/* El compás del tambor: en qué cuadros golpea cada mano. */
+const COMPAS = 16;
+const GOLPES_DERECHA = [0, 6, 10, 12];
+const GOLPES_IZQUIERDA = [3, 8, 13];
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** Ruido determinista: el mismo dibujo en cada visita. */
@@ -134,7 +143,7 @@ export function initBoceto(): void {
     let vida: IntersectionObserver | null = null;
 
     const marcarVisto = (el: Element, turno: number) => {
-        const espera = Math.min(turno, 7) * CUADRO;
+        const espera = Math.min(turno, 5) * CUADRO;
         (el as HTMLElement | SVGElement).style.setProperty("--turno", `${espera}ms`);
         el.classList.add("visto");
         const parada = el.getAttribute("data-tramo-de");
@@ -212,17 +221,36 @@ export function initBoceto(): void {
         const segundos = (cuadroActual * CUADRO) / 1000;
         hierbas.forEach((hierba) => {
             if (!hierba.zona || !zonasVisibles.has(hierba.zona)) return;
-            const angulo = `${(viento(segundos, hierba.x, hierba.semilla) * hierba.grados).toFixed(1)}deg`;
+            /* poses contadas, no un vaivén continuo: el ángulo salta de medio
+               en medio «grado propio» de cada planta */
+            const paso = hierba.grados / 2;
+            const angulo = `${(Math.round((viento(segundos, hierba.x, hierba.semilla) * hierba.grados) / paso) * paso).toFixed(1)}deg`;
             if (angulo === hierba.ultimo) return;
             hierba.ultimo = angulo;
             hierba.el.style.setProperty("--viento", angulo);
         });
     };
-    const calma = () =>
+    const tambores = Array.from(raiz.querySelectorAll<HTMLElement>("[data-tambor]"));
+    const mano = (golpes: number[], paso: number): string => (golpes.includes(paso) ? "g" : golpes.includes((paso + 1) % COMPAS) ? "p" : "");
+    const tocar = (cuadroActual: number) => {
+        const paso = cuadroActual % COMPAS;
+        const derecha = mano(GOLPES_DERECHA, paso);
+        const izquierda = mano(GOLPES_IZQUIERDA, paso);
+        tambores.forEach((tambor) => {
+            tambor.dataset.d = derecha;
+            tambor.dataset.i = izquierda;
+        });
+    };
+    const calma = () => {
         hierbas.forEach((hierba) => {
             hierba.ultimo = "";
             hierba.el.style.removeProperty("--viento");
         });
+        tambores.forEach((tambor) => {
+            delete tambor.dataset.d;
+            delete tambor.dataset.i;
+        });
+    };
 
     /* Pausa. El botón solo existe para quien ve movimiento. */
     const boton = raiz.querySelector<HTMLButtonElement>("[data-pausa]");
@@ -267,9 +295,11 @@ export function initBoceto(): void {
         raiz.dataset.f = String(cuadro % 3);
         raiz.dataset.p = String(cuadro % 2);
         soplar(cuadro);
+        tocar(cuadro);
         if (!enCola.length) return;
         const lote = enCola.splice(0).sort((a, b) => a.arriba - b.arriba || a.izquierda - b.izquierda);
-        lote.forEach((entrada, turno) => marcarVisto(entrada.el, turno));
+        const porCuadro = Math.max(2, Math.ceil(lote.length / 5));
+        lote.forEach((entrada, indice) => marcarVisto(entrada.el, Math.floor(indice / porCuadro)));
     };
     window.setInterval(tic, CUADRO);
 }

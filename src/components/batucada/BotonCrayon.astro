@@ -10,12 +10,13 @@ interface Props {
     class?: string;
     target?: string;
     rel?: string;
+    [atributo: string]: unknown;
 }
 
-const { href, class: className, target, rel } = Astro.props;
+const { href, class: className, target, rel, ...resto } = Astro.props;
 ---
 
-<a class:list={["boton-crayon re", className]} href={href} target={target} rel={rel}>
+<a class:list={["boton-crayon re", className]} href={href} target={target} rel={rel} {...resto}>
     <span class="boton-fondo tiza" data-hierve="tiza" aria-hidden="true">
         <svg viewBox="0 0 100 40" preserveAspectRatio="none" focusable="false">
             <path class="boton-base" d="M-6 4 L106 1 L-6 13 L106 10 L-6 22 L106 19 L-6 31 L106 28 L-6 40 L106 38"></path>

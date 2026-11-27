@@ -1,0 +1,45 @@
+---
+/* El balde-tambor del documento, con las baquetas sueltas para que toquen.
+
+   El dibujo original trae balde y baquetas en una sola imagen. Aquí el balde es
+   esa imagen sin las baquetas (balde-solo.webp, recortada con un script) y las
+   baquetas son dos trazos vectoriales encima, en las mismas coordenadas, con
+   sus rayitas de golpe. boceto.ts marca el ritmo: en cada cuadro escribe en
+   [data-tambor] qué hace cada mano (`data-i`, `data-d`): "p" prepara (sube
+   más), "g" golpea, vacío espera arriba. El CSS de la página pone la pose.
+
+   Sin movimiento (o sin JavaScript) las baquetas quedan apoyadas en el balde,
+   como en el dibujo. Decorativo: aria-hidden. */
+import BaldeSolo from "@/assets/batucada-popular/modelo/balde-solo.webp";
+import Dibujo from "./Dibujo.astro";
+
+interface Props {
+    ancho: number;
+    class?: string;
+    eager?: boolean;
+}
+
+const { ancho, class: className, eager = false } = Astro.props;
+---
+
+<span class:list={["tambor", className]} data-tambor aria-hidden="true">
+    <Dibujo src={BaldeSolo} ancho={ancho} eager={eager} class="tambor-balde" />
+    <svg class="tambor-baquetas tiza" viewBox="0 0 525 480" focusable="false" data-boceto="trazo" data-hierve="tiza">
+        <g class="baqueta baqueta-i">
+            <path class="trazo" pathLength="1" style="--pasos:2;--espera:8" d="M104 34 L232 174"></path>
+            <path class="trazo punta" pathLength="1" style="--pasos:1;--espera:10" d="M228 170 L238 181"></path>
+        </g>
+        <g class="baqueta baqueta-d">
+            <path class="trazo" pathLength="1" style="--pasos:2;--espera:11" d="M492 66 L360 196"></path>
+            <path class="trazo punta" pathLength="1" style="--pasos:1;--espera:13" d="M364 192 L353 203"></path>
+        </g>
+        <g class="golpe golpe-i">
+            <path d="M236 116 L243 146"></path>
+            <path d="M272 126 L251 150"></path>
+        </g>
+        <g class="golpe golpe-d">
+            <path d="M336 146 L345 170"></path>
+            <path d="M370 132 L362 164"></path>
+        </g>
+    </svg>
+</span>

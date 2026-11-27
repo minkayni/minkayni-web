@@ -24,13 +24,24 @@ export function formatTitle(raw: string, accentClass = ""): string {
  * Como formatTitle(), pero cada palabra va en su propio `<span class="pal">`
  * con su turno en `--i`, para animarlas una a una. El acento envuelve sus
  * palabras y lleva en `--i` el turno que sigue a la última.
+ *
+ * `maxTurnos` acota el escalonado: un título largo reparte sus palabras en
+ * ese número de turnos (varias entran a la vez) para que la entrada no se
+ * alargue con cada palabra de más.
  */
-export function formatTitleWords(raw: string, accentClass = ""): string {
+export function formatTitleWords(raw: string, accentClass = "", maxTurnos = Infinity): string {
+    const total = raw.replace(/\*/g, "").split(/\s+/).filter(Boolean).length;
+    const escala = total - 1 > maxTurnos ? maxTurnos / (total - 1) : 1;
+    let cuenta = 0;
     let turno = 0;
     const palabras = (texto: string): string =>
         texto
             .split(/( +)/)
-            .map((trozo) => (trozo.trim() ? `<span class="pal" style="--i:${turno++}">${escapeHtml(trozo)}</span>` : trozo))
+            .map((trozo) => {
+                if (!trozo.trim()) return trozo;
+                turno = Math.round(cuenta++ * escala);
+                return `<span class="pal" style="--i:${turno}">${escapeHtml(trozo)}</span>`;
+            })
             .join("");
     return raw
         .split(/\r?\n/)
@@ -41,7 +52,7 @@ export function formatTitleWords(raw: string, accentClass = ""): string {
                     const acento = /^\*([^*\n]+)\*$/.exec(parte);
                     if (!acento) return palabras(parte);
                     const dentro = palabras(acento[1]);
-                    return accentClass ? `<span class="${accentClass}" style="--i:${turno}">${dentro}</span>` : dentro;
+                    return accentClass ? `<span class="${accentClass}" style="--i:${turno + 1}">${dentro}</span>` : dentro;
                 })
                 .join("")
         )
