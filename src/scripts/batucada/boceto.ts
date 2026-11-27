@@ -232,13 +232,29 @@ export function initBoceto(): void {
     };
     const tambores = Array.from(raiz.querySelectorAll<HTMLElement>("[data-tambor]"));
     const mano = (golpes: number[], paso: number): string => (golpes.includes(paso) ? "g" : golpes.includes((paso + 1) % COMPAS) ? "p" : "");
+    /* Con el cursor (o el foco) sobre un tambor o sobre lo que lo contiene,
+       ese tambor redobla: una mano por cuadro. El reloj es el mismo; cambia
+       cuántos golpes caben en el compás. En pantalla táctil no hay cursor
+       que acercar, y un toque no lo dispara. */
+    const redoblan = new Set<HTMLElement>();
+    tambores.forEach((tambor) => {
+        const zona = tambor.parentElement ?? tambor;
+        zona.addEventListener("pointerenter", (evento) => {
+            if ((evento as PointerEvent).pointerType !== "touch") redoblan.add(tambor);
+        });
+        zona.addEventListener("pointerleave", () => redoblan.delete(tambor));
+        zona.addEventListener("focusin", () => redoblan.add(tambor));
+        zona.addEventListener("focusout", () => redoblan.delete(tambor));
+    });
     const tocar = (cuadroActual: number) => {
         const paso = cuadroActual % COMPAS;
         const derecha = mano(GOLPES_DERECHA, paso);
         const izquierda = mano(GOLPES_IZQUIERDA, paso);
+        const par = cuadroActual % 2 === 0;
         tambores.forEach((tambor) => {
-            tambor.dataset.d = derecha;
-            tambor.dataset.i = izquierda;
+            const redoble = redoblan.has(tambor);
+            tambor.dataset.d = redoble ? (par ? "g" : "p") : derecha;
+            tambor.dataset.i = redoble ? (par ? "p" : "g") : izquierda;
         });
     };
     const calma = () => {

@@ -131,6 +131,33 @@ const plantas: { x: number; caida: number; pendiente: number; src: ImageMetadata
 ];
 /* La portada también descarga el documento, si lo hay. */
 const Cuadernillo = pdfUrl ? "a" : "figure";
+/* Los logotipos de las redes del aviso, dibujados a mano como el resto:
+   cada uno es una lista de [trazo, cuadros que tarda]. Una red que no esté
+   aquí lleva un corazón. */
+const iconosRed: Record<string, [string, number][]> = {
+    instagram: [
+        ["M15 6 C22 5 27 5 33 6 C39 7 42 10 42 15 C43 22 43 27 42 33 C41 39 38 42 33 42 C26 43 21 43 15 42 C10 41 6 38 6 33 C5 26 5 21 6 15 C7 10 10 7 16 6", 4],
+        ["M24 15 C29 15 33 19 33 24 C33 29 29 33 24 33 C19 33 15 29 15 24 C15 19 19 15 25 15", 3],
+        ["M34.6 12.8 L35 13.2", 1],
+    ],
+    tiktok: [
+        ["M27 6 L27 31 C27 37 22 41 17 40 C12 39 10 34 13 30 C15 27 19 26 22 27", 4],
+        ["M27 7 C28 13 32 17 39 17", 2],
+    ],
+    facebook: [
+        ["M32 8 C25 6 21 10 21 17 L21 42", 3],
+        ["M13 23 L31 23", 1],
+    ],
+};
+const corazon: [string, number][] = [["M24 40 C10 30 6 20 12 13 C17 8 23 11 24 17 C25 11 31 8 36 13 C42 20 38 30 24 40", 4]];
+const iconoRed = (red: string) => {
+    let espera = 0;
+    return (iconosRed[red.toLowerCase()] ?? corazon).map(([d, pasos]) => {
+        const trazo = { d, pasos, espera };
+        espera += pasos;
+        return trazo;
+    });
+};
 /* El alta del boletín va directa al CMS (POST /api/subscribers): es la
    única escritura que la web le hace, y por eso la única ruta pública. */
 const altaBoletin = import.meta.env.STRAPI_URL ? new URL("/api/subscribers", import.meta.env.STRAPI_URL).href : "";
@@ -560,48 +587,64 @@ const anclas = [
             pdfUrl && (
                 <dialog class="retribucion" data-retribucion aria-labelledby="retribucion-title">
                     <div class="retribucion-hoja">
-                        <form method="dialog">
+                        <form class="contents" method="dialog">
                             <button class="retribucion-cerrar" aria-label={t("pedagogy.gate.close")}>
                                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                     <path d="M5 5 L19 19 M19 5 L5 19" />
                                 </svg>
                             </button>
                         </form>
-                        <h2 id="retribucion-title" class="crayon titulo-m">
-                            <span class="tinta tiza-suave">{t("pedagogy.gate.title")}</span>
-                        </h2>
-                        <p class:list={[bp.body, "mt-3"]}>{t("pedagogy.gate.body")}</p>
+
+                        <div class="retribucion-pide">
+                        <div class="retribucion-cabeza">
+                            {/* el tambor de la portada, en su esquina: redobla si se le acerca el cursor */}
+                            <span class="retribucion-rincon" aria-hidden="true">
+                                <Tambor ancho={220} eager class="retribucion-tambor" />
+                            </span>
+                            <h2 id="retribucion-title" class="crayon titulo-m">
+                                <span class="tinta tiza-suave">{t("pedagogy.gate.title")}</span>
+                            </h2>
+                            <p class:list={[bp.body, "retribucion-entrada"]}>{t("pedagogy.gate.body")}</p>
+                        </div>
+
                         <ul class="retribucion-cuentas">
                             {cuentasParaSeguir.map((cuenta) => (
                                 <li>
-                                    <a class="cuenta" href={cuenta.href} target="_blank" rel="noopener noreferrer" data-cuenta={cuenta.id}>
+                                    <a class="cuenta re" href={cuenta.href} target="_blank" rel="noopener noreferrer" data-cuenta={cuenta.id}>
+                                        <svg class="garabato tiza-suave cuenta-icono" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                                            {iconoRed(cuenta.red).map((trazo) => <path class="trazo-h" pathLength="1" style={`--pasos:${trazo.pasos};--espera:${trazo.espera}`} d={trazo.d} />)}
+                                        </svg>
+                                        <span class="hand cuenta-nombre">{cuenta.cuenta}</span>
+                                        <span class="hand cuenta-red">
+                                            {cuenta.red}
+                                            <span class="sr-only">{t("transparency.opensNewTab")}</span>
+                                        </span>
                                         <svg class="cuenta-casilla" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
                                             <rect x="3" y="3" width="22" height="22" rx="5" />
                                             <path class="cuenta-visto" pathLength="1" d="M7 15 L12 20 L22 7" />
                                         </svg>
-                                        <span>
-                                            {t("pedagogy.gate.account").replace("{cuenta}", cuenta.cuenta).replace("{red}", cuenta.red)}
-                                            <span class="sr-only">{t("transparency.opensNewTab")}</span>
-                                        </span>
                                     </a>
                                 </li>
                             ))}
                         </ul>
-                        <p class="hand retribucion-pista" role="status" data-retribucion-pista data-faltan={t("pedagogy.gate.pending")} data-falta-una={t("pedagogy.gate.pendingOne")} data-lista={t("pedagogy.gate.ready")}>
-                            {t("pedagogy.gate.pending").replace("{n}", String(cuentasParaSeguir.length))}
-                        </p>
-                        <div class="mt-4 flex flex-col flex-wrap items-stretch gap-x-7 gap-y-3 sm:flex-row sm:items-center">
+
+                        <div class="retribucion-paso">
+                            <p class="hand retribucion-pista" role="status" data-retribucion-pista data-faltan={t("pedagogy.gate.pending")} data-falta-una={t("pedagogy.gate.pendingOne")} data-lista={t("pedagogy.gate.ready")}>
+                                {t("pedagogy.gate.pending").replace("{n}", String(cuentasParaSeguir.length))}
+                            </p>
+                            <button type="button" class="retribucion-ya" data-retribucion-ya>{t("pedagogy.gate.already")}</button>
+                        </div>
+
+                        <div class="retribucion-descarga">
                             <BotonCrayon href={pdfUrl} target="_blank" rel="noopener noreferrer" aria-disabled="true" data-retribucion-descarga>
                                 {d.downloadLabel}
                                 <Garabato tipo="flecha" entrada={false} fino class="boton-flecha" />
                                 <span class="sr-only">{t("transparency.opensPdf")}</span>
                             </BotonCrayon>
-                            <button type="button" class="retribucion-ya" data-retribucion-ya>{t("pedagogy.gate.already")}</button>
                         </div>
-                        <div class="retribucion-aporte">
-                            <p class={bp.body}>{t("pedagogy.gate.donate")}</p>
-                            <EnlaceMano href={localizePath("/donate", locale)} flecha="derecha" class="text-[1.25rem]">{t("pedagogy.gate.donateLink")}</EnlaceMano>
                         </div>
+
+                        <div class="retribucion-ofrece">
                         {
                             altaBoletin && (
                                 <form class="retribucion-boletin" novalidate data-boletin data-destino={altaBoletin} data-origen="modelo-pedagogico" data-idioma={locale}>
@@ -647,6 +690,12 @@ const anclas = [
                                 </form>
                             )
                         }
+
+                        <div class="retribucion-aporte">
+                            <p class={bp.body}>{t("pedagogy.gate.donate")}</p>
+                            <EnlaceMano href={localizePath("/donate", locale)} flecha="derecha" class="text-[1.25rem]">{t("pedagogy.gate.donateLink")}</EnlaceMano>
+                        </div>
+                        </div>
                     </div>
                 </dialog>
             )
@@ -1651,9 +1700,14 @@ const anclas = [
         }
     }
 
-    /* ── Aviso de retribución ────────────────────────────────────────────── */
+    /* ── Aviso de retribución ────────────────────────────────────────────
+       En pantalla ancha cabe entero, sin desplazarse: a la izquierda lo que
+       se pide (seguir las cuentas) y la descarga; a la derecha lo voluntario
+       (el correo y el aporte), tras una raya de puntos. En estrecha va todo
+       en una columna, en el orden en que se lee. */
     [data-modelo] .retribucion {
-        width: min(92vw, 35rem);
+        --hueco: clamp(2rem, 4vw, 3.25rem);
+        width: min(94vw, 58rem);
         max-height: none;
         margin: auto;
         padding: 0.75rem;
@@ -1665,23 +1719,33 @@ const anclas = [
     [data-modelo] .retribucion::backdrop {
         background: rgb(47 45 43 / 0.6);
     }
+    [data-modelo] .retribucion-pide,
+    [data-modelo] .retribucion-ofrece {
+        display: grid;
+        min-width: 0;
+        align-content: start;
+        gap: 1rem;
+    }
     [data-modelo] .retribucion-hoja {
         position: relative;
+        display: grid;
+        gap: 1rem;
         max-height: calc(100svh - 3rem);
-        padding: clamp(1.5rem, 4vw, 2.5rem);
+        padding: clamp(1.25rem, 3vw, 2.25rem);
         overflow: auto;
         border: 3px solid var(--grafito);
         border-radius: 18px 10px 16px 12px / 12px 16px 10px 18px;
         background: var(--papel);
-        rotate: -0.6deg;
+        rotate: -0.4deg;
     }
     html.boceto-activo [data-modelo] .retribucion[open] .retribucion-hoja {
         animation: mp-aparece calc(var(--cuadro) * 3) step-end both;
     }
     [data-modelo] .retribucion-cerrar {
         position: absolute;
-        top: 0.5rem;
-        right: 0.5rem;
+        top: 0.4rem;
+        right: 0.4rem;
+        z-index: 1;
         display: grid;
         width: 2.75rem;
         height: 2.75rem;
@@ -1698,24 +1762,70 @@ const anclas = [
         stroke-width: 3;
         stroke-linecap: round;
     }
+
+    /* cabecera: el tambor en su esquina, el título al lado y la frase debajo */
+    [data-modelo] .retribucion-cabeza {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0.6rem 0.9rem;
+        padding-right: 2rem;
+    }
+    [data-modelo] .retribucion-rincon {
+        display: block;
+        width: clamp(3.6rem, 7vw, 4.8rem);
+        rotate: -8deg;
+    }
+    [data-modelo] .retribucion-tambor {
+        position: relative;
+    }
+    [data-modelo] .retribucion-entrada {
+        grid-column: 1 / -1;
+    }
+
+    /* las cuentas: una ficha por perfil, con el logotipo de su red */
     [data-modelo] .retribucion-cuentas {
         display: grid;
-        margin-top: 1.25rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.6rem;
     }
     [data-modelo] .cuenta {
+        position: relative;
         display: flex;
-        min-height: 3.25rem;
+        height: 100%;
+        flex-direction: column;
         align-items: center;
-        gap: 0.85rem;
-        border-bottom: 2px dotted color-mix(in srgb, var(--grafito-suave) 60%, transparent);
-        font-family: var(--font-hand);
-        font-size: 1.3rem;
-        line-height: 1.2;
+        gap: 0.15rem;
+        padding: 0.85rem 0.35rem 0.7rem;
+        border: 2.5px solid var(--grafito);
+        border-radius: 14px 9px 13px 10px / 10px 13px 9px 14px;
+        background: #fff;
+        text-align: center;
     }
-    [data-modelo] .cuenta:hover span {
-        text-decoration: underline;
-        text-decoration-color: var(--crayon-azul-oscuro);
-        text-underline-offset: 5px;
+    [data-modelo] .retribucion-cuentas li:nth-child(odd) .cuenta {
+        rotate: -0.7deg;
+    }
+    [data-modelo] .retribucion-cuentas li:nth-child(even) .cuenta {
+        rotate: 0.9deg;
+    }
+    [data-modelo] .cuenta-icono {
+        width: 2.3rem;
+        height: 2.3rem;
+        margin-bottom: 0.2rem;
+        color: var(--crayon-morado);
+    }
+    [data-modelo] .cuenta-icono path {
+        stroke-width: 4.2;
+    }
+    [data-modelo] .cuenta-nombre {
+        font-size: 1.1rem;
+        line-height: 1.12;
+        text-wrap: balance;
+    }
+    [data-modelo] .cuenta-red {
+        color: var(--grafito-suave);
+        font-size: 1rem;
+        line-height: 1.15;
     }
     [data-modelo] .cuenta-casilla {
         width: 1.75rem;
@@ -1723,8 +1833,15 @@ const anclas = [
         flex: none;
         overflow: visible;
     }
+    [data-modelo] .cuenta > .cuenta-casilla {
+        position: absolute;
+        top: 0.3rem;
+        right: 0.3rem;
+        width: 1.3rem;
+        height: 1.3rem;
+    }
     [data-modelo] .cuenta-casilla rect {
-        fill: none;
+        fill: #fff;
         stroke: var(--grafito);
         stroke-width: 2.5;
     }
@@ -1741,10 +1858,24 @@ const anclas = [
     [data-modelo] .cuenta.seguida .cuenta-visto {
         stroke-dasharray: 1.2 0;
     }
+    [data-modelo] .cuenta.seguida {
+        background: color-mix(in srgb, var(--crayon-verde) 16%, #fff);
+    }
+    @media (hover: hover) {
+        [data-modelo] .cuenta:hover {
+            background: color-mix(in srgb, var(--crayon-amarillo) 32%, #fff);
+        }
+    }
+
+    [data-modelo] .retribucion-paso {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.1rem 1.25rem;
+    }
     [data-modelo] .retribucion-pista {
-        margin-top: 1.1rem;
         color: var(--grafito-suave);
-        font-size: 1.15rem;
+        font-size: 1.12rem;
         line-height: 1.25;
     }
     html.boceto-activo [data-modelo] .retribucion-pista.aviso {
@@ -1752,6 +1883,23 @@ const anclas = [
     }
     [data-modelo] .retribucion-pista.aviso {
         color: var(--crayon-rosa-oscuro);
+    }
+    [data-modelo] .retribucion-ya {
+        min-height: 2.75rem;
+        color: var(--grafito);
+        font-family: var(--font-hand);
+        font-size: 1.15rem;
+        text-decoration: underline;
+        text-decoration-color: var(--crayon-azul-oscuro);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 5px;
+        cursor: pointer;
+    }
+    [data-modelo] .retribucion-ya[hidden] {
+        display: none;
+    }
+    [data-modelo] .retribucion-descarga {
+        display: flex;
     }
     [data-modelo] .boton-crayon[aria-disabled="true"] {
         cursor: not-allowed;
@@ -1766,20 +1914,6 @@ const anclas = [
     [data-modelo] .boton-crayon[aria-disabled="true"] .boton-chispas {
         display: none;
     }
-    [data-modelo] .retribucion-ya {
-        min-height: 2.75rem;
-        color: var(--grafito);
-        font-family: var(--font-hand);
-        font-size: 1.2rem;
-        text-decoration: underline;
-        text-decoration-color: var(--crayon-azul-oscuro);
-        text-decoration-thickness: 2px;
-        text-underline-offset: 5px;
-        cursor: pointer;
-    }
-    [data-modelo] .retribucion-ya[hidden] {
-        display: none;
-    }
     [data-modelo] .retribucion-cerrar:focus-visible,
     [data-modelo] .retribucion-ya:focus-visible,
     [data-modelo] .cuenta:focus-visible {
@@ -1787,45 +1921,40 @@ const anclas = [
         outline-offset: 3px;
         border-radius: 6px;
     }
+
+    /* lo voluntario: el correo y el aporte */
+    [data-modelo] .retribucion-boletin,
     [data-modelo] .retribucion-aporte {
         display: grid;
-        gap: 0.4rem;
-        margin-top: 1.5rem;
-        padding-top: 1.25rem;
+        justify-items: start;
+        padding-top: 1rem;
         border-top: 2px dotted color-mix(in srgb, var(--grafito-suave) 60%, transparent);
     }
-
-    /* El correo para el boletín: voluntario, y la descarga no depende de él.
-       Aquí nada se mueve salvo el visto de la casilla y el mensaje al llegar. */
-    [data-modelo] .retribucion-boletin {
-        display: grid;
-        justify-items: start;
-        margin-top: 1.5rem;
-        padding-top: 1.25rem;
-        border-top: 2px dotted color-mix(in srgb, var(--grafito-suave) 60%, transparent);
+    [data-modelo] .retribucion-aporte {
+        gap: 0.3rem;
     }
     [data-modelo] .boletin-titulo {
-        font-size: 1.4rem;
+        font-size: 1.35rem;
         line-height: 1.2;
     }
     [data-modelo] .boletin-etiqueta {
-        margin-top: 0.7rem;
+        margin-top: 0.5rem;
         color: var(--grafito-suave);
-        font-size: 1.1rem;
+        font-size: 1.08rem;
         line-height: 1.2;
     }
     [data-modelo] .boletin-fila {
         display: flex;
         width: 100%;
-        flex-wrap: wrap;
-        gap: 0.6rem;
+        gap: 0.5rem;
         margin-top: 0.3rem;
     }
     [data-modelo] .boletin-correo {
+        width: 100%;
         min-width: 0;
         min-height: 3rem;
-        flex: 1 1 13rem;
-        padding: 0.4rem 0.85rem;
+        flex: 1 1 9rem;
+        padding: 0.4rem 0.8rem;
         border: 2.5px solid var(--grafito);
         border-radius: 12px 8px 14px 9px / 9px 13px 8px 12px;
         background: #fff;
@@ -1840,12 +1969,12 @@ const anclas = [
         --peso: 0.012em;
         min-height: 3rem;
         flex: 0 0 auto;
-        padding: 0.4rem 1.25rem;
+        padding: 0.4rem 1.1rem;
         border: 2.5px solid var(--grafito);
         border-radius: 9px 14px 8px 13px / 13px 8px 12px 9px;
         background: var(--crayon-amarillo);
         color: var(--grafito);
-        font-size: 1.25rem;
+        font-size: 1.2rem;
         cursor: pointer;
     }
     @media (hover: hover) {
@@ -1868,32 +1997,29 @@ const anclas = [
         position: relative;
         display: flex;
         align-items: flex-start;
-        gap: 0.7rem;
-        margin-top: 0.9rem;
-        font-size: 1.12rem;
-        line-height: 1.3;
+        gap: 0.65rem;
+        margin-top: 0.75rem;
+        font-size: 1.08rem;
+        line-height: 1.28;
         cursor: pointer;
-    }
-    [data-modelo] .boletin-acepto .cuenta-casilla {
-        margin-top: 0.05rem;
     }
     [data-modelo] .boletin-acepto input:checked + .cuenta-casilla .cuenta-visto {
         stroke-dasharray: 1.2 0;
     }
     [data-modelo] .boletin-datos {
         display: inline-flex;
-        min-height: 2.75rem;
+        min-height: 2.2rem;
         align-items: center;
-        margin-left: 2.45rem;
+        margin-left: 2.4rem;
         color: var(--grafito);
-        font-size: 1.05rem;
+        font-size: 1.02rem;
         text-decoration: underline;
         text-decoration-color: var(--crayon-azul-oscuro);
         text-decoration-thickness: 2px;
         text-underline-offset: 5px;
     }
     [data-modelo] .boletin-estado {
-        font-size: 1.15rem;
+        font-size: 1.12rem;
         line-height: 1.25;
     }
     [data-modelo] .boletin-estado:empty {
@@ -1903,7 +2029,7 @@ const anclas = [
         color: var(--crayon-rosa-oscuro);
     }
     [data-modelo] .boletin-estado.bien {
-        margin-top: 0.5rem;
+        margin-top: 0.4rem;
         color: var(--crayon-verde-oscuro);
     }
     html.boceto-activo [data-modelo] .boletin-estado:is(.error, .bien) {
@@ -1920,6 +2046,40 @@ const anclas = [
         outline: 3px solid var(--crayon-azul-oscuro);
         outline-offset: 3px;
         border-radius: 6px;
+    }
+
+    @media (min-width: 56rem) {
+        [data-modelo] .retribucion-hoja {
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+            align-items: start;
+            gap: 1rem var(--hueco);
+        }
+        /* la raya de puntos entre lo que se pide y lo voluntario */
+        [data-modelo] .retribucion-hoja::before {
+            grid-row: 1;
+            grid-column: 2;
+            align-self: stretch;
+            margin-left: calc(var(--hueco) / -2);
+            border-left: 2px dotted color-mix(in srgb, var(--grafito-suave) 60%, transparent);
+            content: "";
+            pointer-events: none;
+        }
+        [data-modelo] .retribucion-pide {
+            grid-row: 1;
+            grid-column: 1;
+        }
+        [data-modelo] .retribucion-ofrece {
+            grid-row: 1;
+            grid-column: 2;
+            padding-right: 1.25rem;
+        }
+        [data-modelo] .retribucion-cabeza {
+            padding-right: 0;
+        }
+        [data-modelo] .retribucion-boletin {
+            padding-top: 0.4rem;
+            border-top: 0;
+        }
     }
 
     /* En pantallas táctiles el «hover» se queda pegado tras tocar: ahí el
