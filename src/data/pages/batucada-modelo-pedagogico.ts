@@ -77,7 +77,7 @@ export const batucadaModeloPedagogicoFallback = {
     referencesHeading: {
         eyebrow: "Anexos y referencias",
         title: "Para seguir *leyendo.*",
-        body: "Investigaciones y diálogos que acompañan este modelo.",
+        body: "",
     },
     references: [
         {

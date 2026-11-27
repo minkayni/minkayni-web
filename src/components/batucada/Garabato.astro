@@ -96,15 +96,17 @@ interface Props {
     estirar?: boolean;
     entrada?: boolean;
     fino?: boolean;
+    /** Cuadros que espera antes de empezar a dibujarse. */
+    retraso?: number;
     [atributo: string]: unknown;
 }
 
-const { tipo, class: className, color = "currentColor", grosor, estirar = false, entrada = true, fino = false, ...resto } = Astro.props;
+const { tipo, class: className, color = "currentColor", grosor, estirar = false, entrada = true, fino = false, retraso = 0, ...resto } = Astro.props;
 const dibujo = DIBUJOS[tipo];
 const [w, h] = dibujo.caja;
 
 /* Cada trazo espera a que terminen los anteriores. */
-let espera = 0;
+let espera = retraso;
 const trazos = (dibujo.trazos as Trazo[]).map((trazo) => {
     const pasos = trazo.pasos ?? 4;
     const fila = { ...trazo, pasos, espera, ancho: trazo.grosor ?? grosor ?? dibujo.grosor };

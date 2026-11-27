@@ -18,8 +18,12 @@
      puede volver a dibujarlo.
    - `.vivo` en cada [data-hierve] mientras está en pantalla: el trazo «hierve»
      (cambia de filtro con el reloj). Fuera de pantalla, quieto.
-   - El camino del índice y los aros de las cifras se calculan aquí, en
-     píxeles, a partir de dónde quedó cada cosa.
+   - El camino del índice se calcula aquí, en píxeles, a partir de dónde
+     quedó cada parada.
+   - Viento: el césped y las plantas no se mecen todos a la vez. Pasan
+     ráfagas de izquierda a derecha y cada mata se inclina cuando le llega,
+     con su propio temblor; los árboles apenas se mueven. Una pose nueva por
+     cuadro, como todo lo demás.
    - Pausa: el botón [data-pausa] detiene el reloj y quita `.boceto-activo`
      (todo queda dibujado y quieto). La elección se recuerda. Lo pide WCAG
      2.2.2 para lo que se mueve sin parar más de cinco segundos. */
@@ -35,21 +39,13 @@ const ruido = (n: number): number => {
     return x - Math.floor(x);
 };
 
-type Punto = { x: number; y: number };
-
-/** Curva suave que pasa por todos los puntos (Catmull-Rom a Bézier). */
-function curva(puntos: Punto[]): string {
-    let d = `M${puntos[0].x.toFixed(1)} ${puntos[0].y.toFixed(1)}`;
-    for (let i = 0; i < puntos.length - 1; i++) {
-        const p0 = puntos[Math.max(0, i - 1)];
-        const p1 = puntos[i];
-        const p2 = puntos[i + 1];
-        const p3 = puntos[Math.min(puntos.length - 1, i + 2)];
-        const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
-        const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
-        d += ` C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-    }
-    return d;
+/* Cuánto empuja el viento, de -0,4 a 1,5 más o menos, en el instante `t`
+   (segundos) y la posición `x` (0 a la izquierda, 1 a la derecha). Una ráfaga
+   lenta que cruza la pantalla y, encima, un rizo rápido distinto en cada mata. */
+function viento(t: number, x: number, semilla: number): number {
+    const rafaga = Math.max(0, Math.sin(t * 0.55 - x * 2.2 + 0.8)) ** 2;
+    const rizo = Math.sin(t * 2.3 - x * 9 + semilla * 6.283);
+    return rafaga * (0.7 + semilla * 0.6) + rizo * (0.12 + rafaga * 0.3);
 }
 
 function trazo(d: string, pasos: number, grosor?: number): SVGPathElement {
@@ -98,47 +94,6 @@ function trazarCamino(lista: HTMLElement): void {
         const desvioB = (ruido(i + 40) - 0.5) * 44;
         tramo(i, `M${a.x} ${a.y} C${a.x + desvioA} ${a.y + dy * 0.56} ${b.x + desvioB} ${b.y - dy * 0.56} ${b.x} ${b.y}`);
     }
-}
-
-/* Un aro de crayón alrededor de una cifra, a la medida exacta del texto: una
-   vuelta y un poco más, como cuando se rodea algo a mano. */
-function trazarAro(el: HTMLElement, semilla: number): void {
-    const ancho = el.offsetWidth;
-    const alto = el.offsetHeight;
-    if (!ancho || !alto) return;
-    const holguraX = Math.max(14, alto * 0.42);
-    const holguraY = Math.max(8, alto * 0.2);
-    const W = ancho + holguraX * 2;
-    const H = alto + holguraY * 2;
-    const rx = W / 2 - 5;
-    const ry = H / 2 - 5;
-    const vueltas = 1.14;
-    const N = 18;
-    const puntos: Punto[] = Array.from({ length: N + 1 }, (_, i) => {
-        const angulo = -2.3 + (i / N) * Math.PI * 2 * vueltas;
-        const radio = (1 + (ruido(semilla * 31 + i) - 0.5) * 0.1) * (0.94 + (i / N) * 0.08);
-        return { x: W / 2 + Math.cos(angulo) * rx * radio, y: H / 2 + Math.sin(angulo) * ry * radio };
-    });
-
-    let svg = el.querySelector<SVGSVGElement>("svg.aro");
-    const estreno = !svg;
-    if (!svg) {
-        svg = document.createElementNS(SVG_NS, "svg");
-        svg.setAttribute("class", "garabato aro tiza");
-        svg.setAttribute("aria-hidden", "true");
-        svg.setAttribute("focusable", "false");
-        svg.setAttribute("data-boceto", "trazo");
-        svg.setAttribute("data-hierve", "tiza");
-        svg.style.color = el.dataset.aro || "currentColor";
-        el.append(svg);
-    }
-    svg.setAttribute("viewBox", `0 0 ${W.toFixed(1)} ${H.toFixed(1)}`);
-    svg.style.width = `${W}px`;
-    svg.style.height = `${H}px`;
-    svg.style.left = `${-holguraX}px`;
-    svg.style.top = `${-holguraY}px`;
-    svg.replaceChildren(trazo(curva(puntos), 6, Math.max(3, alto * 0.07)));
-    if (estreno) svg.dispatchEvent(new CustomEvent("boceto:nuevo", { bubbles: true }));
 }
 
 export function initBoceto(): void {
@@ -217,21 +172,9 @@ export function initBoceto(): void {
         if (el.hasAttribute("data-hierve")) vida?.observe(el);
     };
 
-    /* Geometría medida: aros y camino. Se rehacen si cambia el tamaño (al
-       llegar las fuentes, al girar el teléfono). */
-    raiz.addEventListener("boceto:nuevo", (evento) => vigilar(evento.target as Element));
+    /* Geometría medida: el camino. Se rehace si cambia el tamaño (al llegar
+       las fuentes, al girar el teléfono). */
     const conMedida = "ResizeObserver" in window;
-    raiz.querySelectorAll<HTMLElement>("[data-aro]").forEach((el, indice) => {
-        trazarAro(el, indice + 1);
-        if (conMedida) {
-            let ancho = el.offsetWidth;
-            new ResizeObserver(() => {
-                if (el.offsetWidth === ancho) return;
-                ancho = el.offsetWidth;
-                trazarAro(el, indice + 1);
-            }).observe(el);
-        }
-    });
     const lista = raiz.querySelector<HTMLElement>(".recorrido-caja");
     if (lista) {
         trazarCamino(lista);
@@ -244,6 +187,43 @@ export function initBoceto(): void {
         }
     }
 
+    /* Lo que mueve el viento: matas de césped, flores y árboles del prado y
+       de la colina. Solo se recalcula lo que está en pantalla. */
+    const hierbas = Array.from(raiz.querySelectorAll<HTMLElement | SVGElement>(".mata, .colina .planta, .pradera .dibujo")).map((el, indice) => {
+        const propio = parseFloat(el.style.getPropertyValue("--x"));
+        const caja = el.getBoundingClientRect();
+        const esMata = el.classList.contains("mata");
+        return {
+            el,
+            zona: el.closest(".pradera, .colina"),
+            x: Number.isFinite(propio) ? propio / 100 : (caja.left + caja.width / 2) / Math.max(1, window.innerWidth),
+            /* el césped se dobla; una flor, menos; un árbol, casi nada */
+            grados: esMata ? 8 : caja.width > 70 ? 1.6 : 4.5,
+            semilla: ruido(indice + 7),
+            ultimo: "",
+        };
+    });
+    const zonasVisibles = new Set<Element>();
+    if (animar && hierbas.length) {
+        const vigia = new IntersectionObserver((lote) => lote.forEach((entrada) => (entrada.isIntersecting ? zonasVisibles.add(entrada.target) : zonasVisibles.delete(entrada.target))), { rootMargin: "80px 0px" });
+        raiz.querySelectorAll(".pradera, .colina").forEach((zona) => vigia.observe(zona));
+    }
+    const soplar = (cuadroActual: number) => {
+        const segundos = (cuadroActual * CUADRO) / 1000;
+        hierbas.forEach((hierba) => {
+            if (!hierba.zona || !zonasVisibles.has(hierba.zona)) return;
+            const angulo = `${(viento(segundos, hierba.x, hierba.semilla) * hierba.grados).toFixed(1)}deg`;
+            if (angulo === hierba.ultimo) return;
+            hierba.ultimo = angulo;
+            hierba.el.style.setProperty("--viento", angulo);
+        });
+    };
+    const calma = () =>
+        hierbas.forEach((hierba) => {
+            hierba.ultimo = "";
+            hierba.el.style.removeProperty("--viento");
+        });
+
     /* Pausa. El botón solo existe para quien ve movimiento. */
     const boton = raiz.querySelector<HTMLButtonElement>("[data-pausa]");
     const rotulo = boton?.querySelector<HTMLElement>("[data-pausa-texto]");
@@ -253,6 +233,7 @@ export function initBoceto(): void {
         if (boton) boton.dataset.estado = valor ? "pausado" : "en-marcha";
         if (boton && rotulo) rotulo.textContent = (valor ? boton.dataset.reanudar : boton.dataset.pausar) ?? rotulo.textContent;
         if (valor) enCola.splice(0).forEach((entrada) => marcarVisto(entrada.el, 0));
+        if (valor) calma();
         if (!recordar) return;
         try {
             window.localStorage.setItem(CLAVE_PAUSA, valor ? "1" : "0");
@@ -285,6 +266,7 @@ export function initBoceto(): void {
         cuadro++;
         raiz.dataset.f = String(cuadro % 3);
         raiz.dataset.p = String(cuadro % 2);
+        soplar(cuadro);
         if (!enCola.length) return;
         const lote = enCola.splice(0).sort((a, b) => a.arriba - b.arriba || a.izquierda - b.izquierda);
         lote.forEach((entrada, turno) => marcarVisto(entrada.el, turno));
