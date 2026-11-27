@@ -1,36 +1,22 @@
 ---
 /* Marco dibujado a crayón alrededor de lo que envuelve: un rectángulo SVG con
-   esquinas redondeadas, trazo grueso y el filtro #crayon de la página del
-   modelo pedagógico (ruido que desplaza y agujerea el trazo). Al ser vectorial
-   escala con el contenido sin repetir ni estirar el dibujo del PDF. El SVG es
-   decorativo; el contenido va en un contenedor relativo por encima. */
+   esquinas redondeadas y trazo grueso. Al ser vectorial escala con el
+   contenido sin repetir ni estirar el dibujo del PDF. La página del modelo
+   pedagógico lo dibuja a saltos cuando asoma (clase `trazo`) y le da la
+   textura con sus filtros `tiza-*`. El SVG es decorativo; el contenido va en
+   un contenedor relativo por encima. */
 interface Props {
     color?: string;
     class?: string;
-    tag?: "div" | "p" | "figure";
+    radio?: number;
 }
 
-const { color = "var(--crayon-azul)", class: className, tag = "div" } = Astro.props;
-const Tag = tag;
+const { color = "var(--crayon-azul)", class: className, radio = 26 } = Astro.props;
 ---
 
-<Tag class:list={["relative", className]}>
-    <svg class="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true" focusable="false">
-        <rect class="marco" style={`stroke:${color}`}></rect>
+<div class:list={["marco relative", className]} data-boceto="trazo">
+    <svg class="marco-svg tiza" aria-hidden="true" focusable="false" data-hierve="tiza">
+        <rect class="trazo" width="100%" height="100%" rx={radio} pathLength="1" style={`stroke:${color};--pasos:8;--espera:0`}></rect>
     </svg>
     <div class="relative"><slot /></div>
-</Tag>
-
-<style>
-    .marco {
-        x: 5px;
-        y: 5px;
-        width: calc(100% - 10px);
-        height: calc(100% - 10px);
-        rx: 26px;
-        fill: none;
-        stroke-width: 7px;
-        stroke-linejoin: round;
-        filter: url(#crayon);
-    }
-</style>
+</div>

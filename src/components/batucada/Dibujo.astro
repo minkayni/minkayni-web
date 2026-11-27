@@ -1,0 +1,55 @@
+---
+/* Una ilustración a crayón del documento que se colorea delante de quien mira.
+
+   La imagen va dentro de un SVG con una máscara: un garabato en zigzag, ancho
+   como la punta de un crayón, que la página dibuja a saltos cuando la
+   ilustración asoma (y otra vez al pasar el cursor por un ancestro `.re`). Lo
+   que el garabato ya pintó deja ver el dibujo; el resto es papel.
+
+   Es decorativa: `aria-hidden`, sin texto alternativo. Las que no son
+   `eager` llevan la dirección en `data-href` y el script se la pone al
+   acercarse (un <image> de SVG no tiene carga diferida propia); sin
+   JavaScript no aparecen, y la página no pierde contenido. */
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { nextId } from "./ids";
+
+interface Props {
+    src: ImageMetadata;
+    /** Ancho en pantalla (px). La imagen se pide a `ancho × densidad`. */
+    ancho: number;
+    /** Píxeles de imagen por píxel de pantalla. La cera comprime mal: los
+        dibujos grandes van con menos. */
+    densidad?: number;
+    class?: string;
+    eager?: boolean;
+    /** Idas y vueltas del crayón. */
+    pasadas?: number;
+    [atributo: string]: unknown;
+}
+
+const { src, ancho, densidad = 2, class: className, eager = false, pasadas = 7, ...resto } = Astro.props;
+const imagen = await getImage({ src, width: Math.min(src.width, Math.round(ancho * densidad)), format: "webp", quality: 70 });
+
+const W = 100;
+const H = Math.round((src.height / src.width) * 10000) / 100;
+const margen = 9;
+const paso = H / pasadas;
+/* Zigzag de lado a lado, bajando un paso en cada pasada; las vueltas no caen
+   todas en el mismo sitio, como cuando se pinta a mano. */
+const puntos = Array.from({ length: pasadas + 2 }, (_, i) => {
+    const desvio = ((i * 37) % 11) - 5;
+    const x = i % 2 === 0 ? -margen + desvio : W + margen + desvio;
+    const y = paso * (i - 0.5);
+    return `${x.toFixed(1)} ${y.toFixed(1)}`;
+});
+const mina = `M${puntos.join(" L")}`;
+const id = nextId("dibujo");
+---
+
+<svg class:list={["dibujo", className]} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false" data-boceto="dibujo" data-hierve="img" {...resto}>
+    <mask id={id} maskUnits="userSpaceOnUse" x={-margen * 2} y={-paso * 2} width={W + margen * 4} height={H + paso * 4}>
+        <path class="dibujo-mina" d={mina} pathLength="1" fill="none" stroke="#fff" stroke-width={paso * 2.4} stroke-linecap="round" stroke-linejoin="round" style={`--pasos:${pasadas + 4};--espera:0`}></path>
+    </mask>
+    <image {...(eager ? { href: imagen.src } : { "data-href": imagen.src })} width={W} height={H} mask={`url(#${id})`}></image>
+</svg>

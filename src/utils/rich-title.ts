@@ -20,6 +20,34 @@ export function formatTitle(raw: string, accentClass = ""): string {
     return withAccent.replace(/\r?\n/g, "<br />");
 }
 
+/**
+ * Como formatTitle(), pero cada palabra va en su propio `<span class="pal">`
+ * con su turno en `--i`, para animarlas una a una. El acento envuelve sus
+ * palabras y lleva en `--i` el turno que sigue a la última.
+ */
+export function formatTitleWords(raw: string, accentClass = ""): string {
+    let turno = 0;
+    const palabras = (texto: string): string =>
+        texto
+            .split(/( +)/)
+            .map((trozo) => (trozo.trim() ? `<span class="pal" style="--i:${turno++}">${escapeHtml(trozo)}</span>` : trozo))
+            .join("");
+    return raw
+        .split(/\r?\n/)
+        .map((linea) =>
+            linea
+                .split(/(\*[^*\n]+\*)/)
+                .map((parte) => {
+                    const acento = /^\*([^*\n]+)\*$/.exec(parte);
+                    if (!acento) return palabras(parte);
+                    const dentro = palabras(acento[1]);
+                    return accentClass ? `<span class="${accentClass}" style="--i:${turno}">${dentro}</span>` : dentro;
+                })
+                .join("")
+        )
+        .join("<br />");
+}
+
 /** Divide un texto largo en párrafos por línea en blanco (para campos text multi-párrafo). */
 export function splitParagraphs(raw: string): string[] {
     return raw

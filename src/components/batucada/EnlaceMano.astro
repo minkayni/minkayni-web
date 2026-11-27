@@ -1,0 +1,39 @@
+---
+/* Enlace escrito a mano: el subrayado es un trazo de crayón que se vuelve a
+   dibujar al pasar el cursor, igual que su flecha. Estilos en la página del
+   modelo pedagógico. */
+interface Props {
+    href: string;
+    class?: string;
+    target?: string;
+    rel?: string;
+    flecha?: "derecha" | "abajo" | "izquierda" | "fuera";
+}
+
+const { href, class: className, target, rel, flecha } = Astro.props;
+---
+
+<a class:list={["enlace-mano re", className]} href={href} target={target} rel={rel}>
+    {
+        flecha === "izquierda" && (
+            <svg class="enlace-flecha izquierda" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path class="trazo-h" pathLength="1" style="--pasos:2;--espera:0" d="M3 12 C8 11 14 13 21 12" />
+                <path class="trazo-h" pathLength="1" style="--pasos:2;--espera:2" d="M14 5 L21 12 L14 19" />
+            </svg>
+        )
+    }
+    <span class="enlace-texto">
+        <slot />
+        <svg class="enlace-raya" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="trazo-h" pathLength="1" style="--pasos:4;--espera:0" d="M2 7 C30 2 48 11 78 6 S130 3 198 7"></path>
+        </svg>
+    </span>
+    {
+        flecha && flecha !== "izquierda" && (
+            <svg class:list={["enlace-flecha", flecha]} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path class="trazo-h" pathLength="1" style="--pasos:2;--espera:2" d="M3 12 C8 11 14 13 21 12" />
+                <path class="trazo-h" pathLength="1" style="--pasos:2;--espera:4" d="M14 5 L21 12 L14 19" />
+            </svg>
+        )
+    }
+</a>

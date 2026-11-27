@@ -1,0 +1,132 @@
+---
+/* Garabatos vectoriales dibujados a mano: sol, estrella, flechas, vistos…
+
+   Cada uno es una lista de trazos en el orden en que los haría una mano. La
+   página los dibuja a saltos (unos 9 cuadros por segundo) cuando asoman, y los
+   vuelve a dibujar al pasar el cursor por un ancestro `.re`. La textura de
+   crayón y el «hervor» del trazo salen de los filtros `tiza-*` que declara la
+   página del modelo pedagógico.
+
+   `entrada={false}`: el garabato está siempre dibujado y solo se rehace con
+   el cursor (flechas de enlaces, subrayados). `fino`: trazo pequeño, sin
+   agujeros ni hervor, para iconos. `estirar`: ocupa la caja que le den
+   (subrayados, olas); solo para trazos casi horizontales. */
+interface Trazo {
+    d: string;
+    /** Cuadros que tarda en dibujarse. */
+    pasos?: number;
+    grosor?: number;
+    rayo?: boolean;
+}
+
+const DIBUJOS = {
+    sol: {
+        caja: [120, 120],
+        grosor: 5,
+        trazos: [
+            { d: "M60 34 C76 33 88 46 87 61 C86 76 74 87 59 86 C44 85 33 73 34 59 C35 45 46 34 62 35", pasos: 5 },
+            { d: "M45 50 L72 43 L43 61 L77 54 L46 72 L74 67", pasos: 4, grosor: 9 },
+            { d: "M60 22 L60 6", pasos: 1, rayo: true },
+            { d: "M87 33 L99 21", pasos: 1, rayo: true },
+            { d: "M98 60 L114 61", pasos: 1, rayo: true },
+            { d: "M87 87 L98 99", pasos: 1, rayo: true },
+            { d: "M60 98 L61 114", pasos: 1, rayo: true },
+            { d: "M33 87 L21 99", pasos: 1, rayo: true },
+            { d: "M22 60 L6 59", pasos: 1, rayo: true },
+            { d: "M33 33 L22 21", pasos: 1, rayo: true },
+        ],
+    },
+    estrella: { caja: [100, 100], grosor: 6, trazos: [{ d: "M50 6 L79 92 L6 38 L95 38 L22 93 L51 5", pasos: 5 }] },
+    visto: { caja: [24, 24], grosor: 3.2, trazos: [{ d: "M4 13 L10 19 L21 5", pasos: 3 }] },
+    flecha: {
+        caja: [24, 24],
+        grosor: 2.6,
+        trazos: [
+            { d: "M3 12 C8 11 14 13 21 12", pasos: 2 },
+            { d: "M14 5 L21 12 L14 19", pasos: 2 },
+        ],
+    },
+    "flecha-curva": {
+        caja: [100, 70],
+        grosor: 4,
+        trazos: [
+            { d: "M8 20 C30 6 62 16 78 52", pasos: 5 },
+            { d: "M60 46 L79 54 L84 34", pasos: 2 },
+        ],
+    },
+    chispa: {
+        caja: [40, 40],
+        grosor: 3.4,
+        trazos: [
+            { d: "M20 4 L20 36", pasos: 1 },
+            { d: "M6 12 L34 28", pasos: 1 },
+            { d: "M34 12 L6 28", pasos: 1 },
+        ],
+    },
+    corazon: { caja: [100, 100], grosor: 6, trazos: [{ d: "M50 84 C14 58 6 30 28 20 C42 14 50 28 50 34 C52 24 62 12 76 20 C96 32 80 60 50 84", pasos: 6 }] },
+    nota: {
+        caja: [100, 100],
+        grosor: 6,
+        trazos: [
+            { d: "M38 80 L38 20 L80 10 L80 68", pasos: 4 },
+            { d: "M38 80 C30 70 16 78 22 88 C28 96 40 90 38 80", pasos: 2 },
+            { d: "M80 68 C72 58 58 66 64 76 C70 84 82 78 80 68", pasos: 2 },
+        ],
+    },
+    espiral: { caja: [100, 100], grosor: 5, trazos: [{ d: "M50 50 C54 44 62 48 60 56 C58 66 44 68 38 58 C32 46 42 32 56 32 C74 32 82 50 76 66 C70 82 48 88 32 78", pasos: 7 }] },
+    rayitas: {
+        caja: [100, 60],
+        grosor: 6,
+        trazos: [
+            { d: "M22 52 L10 30", pasos: 1 },
+            { d: "M50 46 L50 14", pasos: 1 },
+            { d: "M78 52 L90 30", pasos: 1 },
+        ],
+    },
+    cola: { caja: [60, 50], grosor: 5, trazos: [{ d: "M6 2 L14 46 L50 6", pasos: 3 }] },
+    subrayado: { caja: [200, 14], grosor: 4, trazos: [{ d: "M3 8 C30 2 48 12 78 7 S130 3 197 8", pasos: 4 }] },
+    ola: { caja: [400, 16], grosor: 3, trazos: [{ d: "M2 8 C40 1 60 15 100 8 S160 1 200 8 S260 15 300 8 S360 1 398 8", pasos: 6 }] },
+} satisfies Record<string, { caja: [number, number]; grosor: number; trazos: Trazo[] }>;
+
+interface Props {
+    tipo: keyof typeof DIBUJOS;
+    class?: string;
+    color?: string;
+    grosor?: number;
+    estirar?: boolean;
+    entrada?: boolean;
+    fino?: boolean;
+    [atributo: string]: unknown;
+}
+
+const { tipo, class: className, color = "currentColor", grosor, estirar = false, entrada = true, fino = false, ...resto } = Astro.props;
+const dibujo = DIBUJOS[tipo];
+const [w, h] = dibujo.caja;
+
+/* Cada trazo espera a que terminen los anteriores. */
+let espera = 0;
+const trazos = (dibujo.trazos as Trazo[]).map((trazo) => {
+    const pasos = trazo.pasos ?? 4;
+    const fila = { ...trazo, pasos, espera, ancho: trazo.grosor ?? grosor ?? dibujo.grosor };
+    espera += pasos;
+    return fila;
+});
+const clase = entrada ? "trazo" : "trazo-h";
+const sueltos = trazos.filter((trazo) => !trazo.rayo);
+const rayos = trazos.filter((trazo) => trazo.rayo);
+---
+
+<svg
+    class:list={["garabato", fino ? "tiza-suave" : "tiza", className]}
+    viewBox={`0 0 ${w} ${h}`}
+    preserveAspectRatio={estirar ? "none" : undefined}
+    aria-hidden="true"
+    focusable="false"
+    style={`color:${color}`}
+    {...(entrada ? { "data-boceto": "trazo" } : {})}
+    {...(fino ? {} : { "data-hierve": "tiza" })}
+    {...resto}
+>
+    {sueltos.map((trazo) => <path class={clase} d={trazo.d} pathLength="1" stroke-width={trazo.ancho} style={`--pasos:${trazo.pasos};--espera:${trazo.espera}`} />)}
+    {rayos.length > 0 && <g class="rayos">{rayos.map((trazo) => <path class={clase} d={trazo.d} pathLength="1" stroke-width={trazo.ancho} style={`--pasos:${trazo.pasos};--espera:${trazo.espera}`} />)}</g>}
+</svg>
