@@ -233,6 +233,15 @@ export const ui = {
         "pedagogy.gate.donate": "Si además puedes aportar, nos ayudas a pagar el transporte, el arreglo de los tambores y la alimentación en las actividades.",
         "pedagogy.gate.donateLink": "Quiero aportar",
         "pedagogy.gate.close": "Cerrar",
+        "pedagogy.news.title": "¿Te escribimos cuando haya novedades?",
+        "pedagogy.news.email": "Tu correo (opcional)",
+        "pedagogy.news.consent": "Acepto que Fundación Minkayni me escriba a este correo con sus novedades. Puedo pedir la baja cuando quiera.",
+        "pedagogy.news.submit": "Avisarme",
+        "pedagogy.news.sending": "Guardando…",
+        "pedagogy.news.done": "Listo, guardamos tu correo. Te escribiremos cuando haya novedades.",
+        "pedagogy.news.invalid": "Escribe un correo válido.",
+        "pedagogy.news.needConsent": "Marca la casilla para que podamos escribirte.",
+        "pedagogy.news.failed": "No pudimos guardar tu correo. Inténtalo de nuevo en un rato.",
 
         /* Visor de fotos a pantalla completa (mapa de Batucada) */
         "viewer.label": "Visor de fotos",
@@ -561,6 +570,15 @@ export const ui = {
         "pedagogy.gate.donate": "If you can also donate, you help us pay for transport, drum repairs and food at our activities.",
         "pedagogy.gate.donateLink": "I want to donate",
         "pedagogy.gate.close": "Close",
+        "pedagogy.news.title": "Shall we write to you when there is news?",
+        "pedagogy.news.email": "Your email (optional)",
+        "pedagogy.news.consent": "I agree to Fundación Minkayni emailing me its news at this address. I can ask to be removed at any time.",
+        "pedagogy.news.submit": "Keep me posted",
+        "pedagogy.news.sending": "Saving…",
+        "pedagogy.news.done": "Done, we saved your email. We will write to you when there is news.",
+        "pedagogy.news.invalid": "Enter a valid email address.",
+        "pedagogy.news.needConsent": "Tick the box so we can write to you.",
+        "pedagogy.news.failed": "We could not save your email. Please try again in a while.",
 
         /* Full-screen photo viewer (Batucada map) */
         "viewer.label": "Photo viewer",

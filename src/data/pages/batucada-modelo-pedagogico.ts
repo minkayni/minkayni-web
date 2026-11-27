@@ -10,13 +10,12 @@ import Cover from "../../assets/batucada-popular/modelo-pedagogico-portada.webp"
 /** El PDF tal como llega del CMS: basta la URL; el peso (KB) es para la nota. */
 export type PedagogyFile = { url?: string | null; size?: number | null } | null;
 
-/** Cuentas que el aviso de descarga invita a seguir, en este orden. Son las
-    que el sitio ya enlaza en su pie; para sumar otra (por ejemplo las de
-    Minkayni en Instagram o TikTok) basta añadirla aquí. */
+/** Cuentas que el aviso de descarga invita a seguir, en este orden. Para
+    sumar otra (el TikTok de Minkayni cuando exista) basta añadirla aquí. */
 export const cuentasParaSeguir = [
     { id: "instagram-batucada", red: "Instagram", cuenta: "Batucada Popular", href: "https://www.instagram.com/batucada_popular_/" },
     { id: "tiktok-batucada", red: "TikTok", cuenta: "Batucada Popular", href: "https://www.tiktok.com/@batucada.popular" },
-    { id: "facebook-minkayni", red: "Facebook", cuenta: "Fundación Minkayni", href: "https://www.facebook.com/FMinkayni/" },
+    { id: "instagram-minkayni", red: "Instagram", cuenta: "Fundación Minkayni", href: "https://www.instagram.com/minkayni_gye/" },
 ];
 
 export const batucadaModeloPedagogicoFallback = {

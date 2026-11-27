@@ -20,8 +20,12 @@
    - las señales de Google      → scripts/consentimiento.ts
    - la marca de visita         → scripts/visita-config.ts
    - la cortina entre páginas   → components/react/PixelCurtain.tsx
+   - el correo del boletín      → scripts/batucada/retribucion.ts y, en el
+     CMS, src/api/subscriber (qué campos se guardan)
+   - las marcas del modelo pedagógico → scripts/batucada/claves.ts
 ─────────────────────────────────────────────────────────────────────────── */
 import { getLocale } from "../../i18n";
+import { CLAVE_BOLETIN, CLAVE_DESCARGA, CLAVE_PAUSA } from "../../scripts/batucada/claves";
 import { CLAVE_CONSENTIMIENTO } from "../../scripts/consentimiento";
 import { CADUCIDAD_VISITA_MS, CLAVE_VISITA } from "../../scripts/visita-config";
 
@@ -58,8 +62,12 @@ const textos = {
                     "Las señales de publicidad personalizada de Google están apagadas: no se arman audiencias contigo ni se te sigue por otros sitios.",
                     "No hay píxeles de redes sociales, ni mapas de calor, ni grabación de lo que haces en pantalla.",
                     "No se venden ni se ceden datos a terceros.",
-                    "Navegar no pide ningún dato personal: tu correo o tu teléfono solo salen de aquí si decides escribirnos.",
+                    "Navegar no pide ningún dato personal: tu correo o tu teléfono solo salen de aquí si decides escribirnos o dejarnos el correo para recibir novedades.",
                 ],
+            },
+            {
+                title: "Si nos dejas tu correo",
+                body: "En la página del modelo pedagógico de la Batucada Popular puedes dejar tu correo para que la fundación te escriba con sus novedades. Es voluntario: el documento se descarga igual si no lo dejas. Guardamos el correo, la página desde la que lo dejaste, el idioma, y la fecha y el texto del permiso que aceptaste. No guardamos tu dirección IP ni datos de tu navegador. Se guarda en el gestor de contenidos de la fundación y no se comparte con nadie. Para dejar de recibir correos o pedir que lo borremos, escribe a la dirección que aparece en «Tus derechos».",
             },
             {
                 title: "Qué decide el aviso de cookies",
@@ -71,7 +79,7 @@ const textos = {
             },
         ] satisfies Bloque[],
         almacenTitle: "Qué se guarda en tu navegador",
-        almacenIntro: "Además de las cookies de Google —que existen mientras las señales estén concedidas—, el sitio anota tres cosas en el almacenamiento del propio navegador:",
+        almacenIntro: "Además de las cookies de Google —que existen mientras las señales estén concedidas—, el sitio anota estas marcas en el almacenamiento del propio navegador:",
         almacen: [
             { key: CLAVE_CONSENTIMIENTO, where: "localStorage", what: "Tu respuesta al aviso. Se queda hasta que la cambies o borres los datos del sitio." },
             {
@@ -80,8 +88,11 @@ const textos = {
                 what: `La hora de tu última visita, para no repetirte la animación de entrada si vuelves antes de ${horasVisita} horas.`,
             },
             { key: "pixel-curtain", where: "sessionStorage", what: "Una marca que dura lo que la pestaña, para que el paso de una página a otra no parpadee." },
+            { key: CLAVE_DESCARGA, where: "localStorage", what: "Que ya respondiste al aviso de descarga del modelo pedagógico, para no volver a preguntarte." },
+            { key: CLAVE_BOLETIN, where: "localStorage", what: "Que ya dejaste un correo para recibir novedades. Guarda solo esa marca, no el correo." },
+            { key: CLAVE_PAUSA, where: "localStorage", what: "Si pausaste la animación de la página del modelo pedagógico." },
         ] satisfies Almacen[],
-        almacenNota: "Ninguna de las tres es una cookie ni viaja a ningún servidor: se escriben y se leen en tu equipo. Borrar los datos del sitio en tu navegador las elimina. Si tienes JavaScript desactivado no se guarda ninguna, ni se carga medición alguna, y el sitio sigue funcionando.",
+        almacenNota: "Ninguna es una cookie ni viaja a ningún servidor: se escriben y se leen en tu equipo. Borrar los datos del sitio en tu navegador las elimina. Si tienes JavaScript desactivado no se guarda ninguna, ni se carga medición alguna, y el sitio sigue funcionando.",
         derechosTitle: "Tus derechos",
         derechosBody:
             "La Ley Orgánica de Protección de Datos Personales del Ecuador te reconoce el derecho a acceder a tus datos, rectificarlos, eliminarlos, oponerte a su tratamiento, pedir que se suspenda y llevártelos a otro lado. Para ejercer cualquiera de ellos, o para preguntar por lo que dice esta página, escribe a",
@@ -103,8 +114,12 @@ const textos = {
                     "Google's personalised-advertising signals are switched off: you are not built into audiences and you are not followed across other sites.",
                     "There are no social-network pixels, no heatmaps and no session recording.",
                     "No data is sold or handed to third parties.",
-                    "Browsing asks you for nothing personal: your email or phone number leave this site only if you choose to write to us.",
+                    "Browsing asks you for nothing personal: your email or phone number leave this site only if you choose to write to us or to leave your email to receive news.",
                 ],
+            },
+            {
+                title: "If you leave us your email",
+                body: "On the Batucada Popular pedagogical model page you can leave your email so the foundation can write to you with its news. It is voluntary: the document downloads just the same if you do not. We store the email, the page you left it on, the language, and the date and wording of the permission you accepted. We do not store your IP address or anything about your browser. It is kept in the foundation's content manager and is not shared with anyone. To stop receiving emails or to have it deleted, write to the address under “Your rights”.",
             },
             {
                 title: "What the cookie notice decides",
@@ -116,7 +131,7 @@ const textos = {
             },
         ] satisfies Bloque[],
         almacenTitle: "What is stored in your browser",
-        almacenIntro: "Besides Google's cookies — which exist while the signals are granted — the site notes three things in your own browser's storage:",
+        almacenIntro: "Besides Google's cookies — which exist while the signals are granted — the site notes these marks in your own browser's storage:",
         almacen: [
             { key: CLAVE_CONSENTIMIENTO, where: "localStorage", what: "Your answer to the notice. It stays until you change it or clear the site's data." },
             {
@@ -125,8 +140,11 @@ const textos = {
                 what: `The time of your last visit, so the opening animation is not replayed if you come back within ${horasVisita} hours.`,
             },
             { key: "pixel-curtain", where: "sessionStorage", what: "A mark that lasts as long as the tab, so moving from one page to the next does not flicker." },
+            { key: CLAVE_DESCARGA, where: "localStorage", what: "That you already answered the download notice on the pedagogical model page, so it is not shown again." },
+            { key: CLAVE_BOLETIN, where: "localStorage", what: "That you already left an email to receive news. It stores only that mark, not the email." },
+            { key: CLAVE_PAUSA, where: "localStorage", what: "Whether you paused the animation on the pedagogical model page." },
         ] satisfies Almacen[],
-        almacenNota: "None of the three is a cookie and none travels to any server: they are written and read on your own machine. Clearing the site's data in your browser removes them. With JavaScript disabled none is stored, no measurement loads at all, and the site still works.",
+        almacenNota: "None of them is a cookie and none travels to any server: they are written and read on your own machine. Clearing the site's data in your browser removes them. With JavaScript disabled none is stored, no measurement loads at all, and the site still works.",
         derechosTitle: "Your rights",
         derechosBody:
             "Ecuador's Organic Law on the Protection of Personal Data gives you the right to access your data, correct it, delete it, object to its processing, ask for it to be suspended and take it elsewhere. To exercise any of these, or to ask about anything on this page, write to",

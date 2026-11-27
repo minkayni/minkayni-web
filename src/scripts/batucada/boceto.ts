@@ -35,7 +35,7 @@
 
 /** Un cuadro, en ms. El mismo valor que `--cuadro` en la página. */
 const CUADRO = 140;
-const CLAVE_PAUSA = "minkayni:modelo-pausa";
+import { CLAVE_PAUSA } from "./claves";
 /* El compás del tambor: en qué cuadros golpea cada mano. */
 const COMPAS = 16;
 const GOLPES_DERECHA = [0, 6, 10, 12];
