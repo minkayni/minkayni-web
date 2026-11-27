@@ -12,6 +12,10 @@ export type PedagogyFile = { url?: string | null; size?: number | null } | null;
 
 /** Cuentas que el aviso de descarga invita a seguir, en este orden. Para
     sumar otra (el TikTok de Minkayni cuando exista) basta añadirla aquí. */
+/** Quien hizo el diseño gráfico y las ilustraciones del documento, que son
+    también las de esta página. El nombre es el que usa para firmar. */
+export const creditoGrafico = { nombre: "Shoko" };
+
 export const cuentasParaSeguir = [
     { id: "instagram-batucada", red: "Instagram", cuenta: "Batucada Popular", href: "https://www.instagram.com/batucada_popular_/" },
     { id: "tiktok-batucada", red: "TikTok", cuenta: "Batucada Popular", href: "https://www.tiktok.com/@batucada.popular" },

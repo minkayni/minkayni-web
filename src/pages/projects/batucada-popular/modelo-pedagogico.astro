@@ -10,7 +10,7 @@ import EnlaceMano from "@/components/batucada/EnlaceMano.astro";
 import Garabato from "@/components/batucada/Garabato.astro";
 import Tambor from "@/components/batucada/Tambor.astro";
 import { bp } from "@/components/batucada/tokens";
-import { batucadaModeloPedagogicoFallback, cuentasParaSeguir } from "@/data/pages/batucada-modelo-pedagogico";
+import { batucadaModeloPedagogicoFallback, creditoGrafico, cuentasParaSeguir } from "@/data/pages/batucada-modelo-pedagogico";
 import { strapiMediaUrl } from "@/utils/media-url";
 import { loadPageContent } from "@/utils/page-content";
 import { formatTitleWords, splitParagraphs } from "@/utils/rich-title";
@@ -502,6 +502,21 @@ const anclas = [
                     })
                 }
             </dl>
+
+            <!-- El reconocimiento a quien dibujó todo esto, como la firma que se
+                 deja en la esquina de un dibujo: pequeña, torcida y con una de
+                 sus flores al lado. -->
+            <p class="firma-arte" data-boceto="aparece">
+                <Dibujo src={FlorRosa} ancho={45} class="firma-arte-flor" />
+                <span class="hand firma-arte-rotulo">
+                    {t("pedagogy.artCredit")}
+                    <span class="sr-only">: </span>
+                </span>
+                <span class="crayon firma-arte-nombre">
+                    <span class="tiza-suave" data-hierve="suave">{creditoGrafico.nombre}</span>
+                    <Garabato tipo="subrayado" estirar fino class="firma-arte-raya" color="var(--crayon-rosa)" grosor={6} />
+                </span>
+            </p>
         </section>
 
         <!-- ============ PARA SEGUIR LEYENDO ============ -->
@@ -1161,6 +1176,42 @@ const anclas = [
         left: 0;
         width: 100%;
         height: 0.42rem;
+    }
+
+    /* la firma de quien dibujó, en su esquina */
+    [data-modelo] .firma-arte {
+        display: grid;
+        width: fit-content;
+        grid-template-columns: auto auto;
+        align-items: end;
+        column-gap: 0.7rem;
+        margin-top: clamp(2.5rem, 5vw, 4rem);
+        margin-left: auto;
+        rotate: -2deg;
+    }
+    [data-modelo] .firma-arte-flor {
+        width: 2.4rem;
+        grid-row: 1 / span 2;
+    }
+    [data-modelo] .firma-arte-rotulo {
+        color: var(--grafito-suave);
+        font-size: 1.1rem;
+        line-height: 1.2;
+    }
+    [data-modelo] .firma-arte-nombre {
+        --peso: 0.02em;
+        position: relative;
+        justify-self: start;
+        padding-bottom: 0.45rem;
+        font-size: clamp(1.7rem, 1.4rem + 1vw, 2.3rem);
+        line-height: 1;
+    }
+    [data-modelo] .firma-arte-raya {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 0.45rem;
     }
 
     /* ── Conversemos ─────────────────────────────────────────────────────
