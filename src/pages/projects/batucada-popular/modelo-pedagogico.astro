@@ -595,106 +595,93 @@ const anclas = [
                             </button>
                         </form>
 
-                        <div class="retribucion-pide">
-                        <div class="retribucion-cabeza">
-                            {/* el tambor de la portada, en su esquina: redobla si se le acerca el cursor */}
-                            <span class="retribucion-rincon" aria-hidden="true">
-                                <Tambor ancho={220} eager class="retribucion-tambor" />
-                            </span>
-                            <h2 id="retribucion-title" class="crayon titulo-m">
-                                <span class="tinta tiza-suave">{t("pedagogy.gate.title")}</span>
-                            </h2>
-                            <p class:list={[bp.body, "retribucion-entrada"]}>{t("pedagogy.gate.body")}</p>
+                        {/* Por qué se pide: el tambor de la portada en su esquina (redobla si se le acerca el cursor) y dos párrafos. */}
+                        <div class="retribucion-razon">
+                            <div class="retribucion-cabeza">
+                                <span class="retribucion-rincon" aria-hidden="true">
+                                    <Tambor ancho={220} eager class="retribucion-tambor" />
+                                </span>
+                                <h2 id="retribucion-title" class="crayon titulo-m">
+                                    <span class="tinta tiza-suave">{t("pedagogy.gate.title")}</span>
+                                </h2>
+                            </div>
+                            <p class={bp.body}>{t("pedagogy.gate.body")}</p>
+                            <p class={bp.body}>{t("pedagogy.gate.body2")}</p>
                         </div>
 
-                        <ul class="retribucion-cuentas">
-                            {cuentasParaSeguir.map((cuenta) => (
-                                <li>
-                                    <a class="cuenta re" href={cuenta.href} target="_blank" rel="noopener noreferrer" data-cuenta={cuenta.id}>
-                                        <svg class="garabato tiza-suave cuenta-icono" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                                            {iconoRed(cuenta.red).map((trazo) => <path class="trazo-h" pathLength="1" style={`--pasos:${trazo.pasos};--espera:${trazo.espera}`} d={trazo.d} />)}
-                                        </svg>
-                                        <span class="hand cuenta-nombre">{cuenta.cuenta}</span>
-                                        <span class="hand cuenta-red">
-                                            {cuenta.red}
-                                            <span class="sr-only">{t("transparency.opensNewTab")}</span>
-                                        </span>
-                                        <svg class="cuenta-casilla" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
-                                            <rect x="3" y="3" width="22" height="22" rx="5" />
-                                            <path class="cuenta-visto" pathLength="1" d="M7 15 L12 20 L22 7" />
-                                        </svg>
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
+                        {/* Qué se pide: abrir los perfiles y un correo. El botón es un enlace de verdad; el formulario solo existe para que Enter en el correo lo pulse. */}
+                        <form class="retribucion-pasos" novalidate data-boletin data-destino={altaBoletin} data-origen="modelo-pedagogico" data-idioma={locale}>
+                            <h3 class="hand retribucion-paso">{t("pedagogy.gate.follow")}</h3>
+                            <ul class="retribucion-cuentas">
+                                {cuentasParaSeguir.map((cuenta) => (
+                                    <li>
+                                        <a class="cuenta re" href={cuenta.href} target="_blank" rel="noopener noreferrer" data-cuenta={cuenta.id}>
+                                            <svg class="garabato tiza-suave cuenta-icono" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                                                {iconoRed(cuenta.red).map((trazo) => <path class="trazo-h" pathLength="1" style={`--pasos:${trazo.pasos};--espera:${trazo.espera}`} d={trazo.d} />)}
+                                            </svg>
+                                            <span class="hand cuenta-nombre">{cuenta.cuenta}</span>
+                                            <span class="hand cuenta-red">
+                                                {cuenta.red}
+                                                <span class="sr-only">{t("transparency.opensNewTab")}</span>
+                                            </span>
+                                            <svg class="cuenta-casilla" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+                                                <rect x="3" y="3" width="22" height="22" rx="5" />
+                                                <path class="cuenta-visto" pathLength="1" d="M7 15 L12 20 L22 7" />
+                                            </svg>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
 
-                        <div class="retribucion-paso">
-                            <p class="hand retribucion-pista" role="status" data-retribucion-pista data-faltan={t("pedagogy.gate.pending")} data-falta-una={t("pedagogy.gate.pendingOne")} data-lista={t("pedagogy.gate.ready")}>
+                            <label class="hand retribucion-paso" for="boletin-correo">{t("pedagogy.news.email")}</label>
+                            <input id="boletin-correo" class="boletin-correo" type="email" name="email" autocomplete="email" inputmode="email" spellcheck="false" maxlength="254" required aria-describedby="retribucion-pista" />
+                            {/* Campo trampa: una persona no lo ve ni llega a él con el teclado. */}
+                            <div class="boletin-trampa" aria-hidden="true">
+                                <label>
+                                    Web
+                                    <input type="text" name="website" tabindex="-1" autocomplete="off" />
+                                </label>
+                            </div>
+                            {/* El boletín, según desde dónde nos lean (scripts/batucada/region.ts): la casilla es lo que se ve si el script no decide otra cosa. */}
+                            <label class="hand boletin-acepto" data-boletin-casilla>
+                                <input class="sr-only" type="checkbox" name="consent" />
+                                <svg class="cuenta-casilla" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+                                    <rect x="3" y="3" width="22" height="22" rx="5" />
+                                    <path class="cuenta-visto" pathLength="1" d="M7 15 L12 20 L22 7" />
+                                </svg>
+                                <span>{t("pedagogy.news.consent")}</span>
+                            </label>
+                            <p class="hand boletin-aviso" data-boletin-aviso hidden>{t("pedagogy.news.notice")}</p>
+                            <a class="hand boletin-datos" href={`${localizePath("/transparencia", locale)}#datos`} target="_blank" rel="noopener">
+                                {t("cookies.more")}
+                                <span class="sr-only">{t("transparency.opensNewTab")}</span>
+                            </a>
+
+                            <div class="retribucion-descarga">
+                                <BotonCrayon href={pdfUrl} target="_blank" rel="noopener noreferrer" aria-disabled="true" data-retribucion-descarga>
+                                    {d.downloadLabel}
+                                    <Garabato tipo="flecha" entrada={false} fino class="boton-flecha" />
+                                    <span class="sr-only">{t("transparency.opensPdf")}</span>
+                                </BotonCrayon>
+                            </div>
+                            <p
+                                id="retribucion-pista"
+                                class="hand retribucion-pista"
+                                role="status"
+                                data-retribucion-pista
+                                data-faltan={t("pedagogy.gate.pending")}
+                                data-falta-una={t("pedagogy.gate.pendingOne")}
+                                data-correo={t("pedagogy.gate.needEmail")}
+                                data-lista={t("pedagogy.gate.ready")}
+                                data-gracias={t("pedagogy.gate.thanks")}
+                            >
                                 {t("pedagogy.gate.pending").replace("{n}", String(cuentasParaSeguir.length))}
                             </p>
-                            <button type="button" class="retribucion-ya" data-retribucion-ya>{t("pedagogy.gate.already")}</button>
-                        </div>
-
-                        <div class="retribucion-descarga">
-                            <BotonCrayon href={pdfUrl} target="_blank" rel="noopener noreferrer" aria-disabled="true" data-retribucion-descarga>
-                                {d.downloadLabel}
-                                <Garabato tipo="flecha" entrada={false} fino class="boton-flecha" />
-                                <span class="sr-only">{t("transparency.opensPdf")}</span>
-                            </BotonCrayon>
-                        </div>
-                        </div>
-
-                        <div class="retribucion-ofrece">
-                        {
-                            altaBoletin && (
-                                <form class="retribucion-boletin" novalidate data-boletin data-destino={altaBoletin} data-origen="modelo-pedagogico" data-idioma={locale}>
-                                    <h3 class="hand boletin-titulo">{t("pedagogy.news.title")}</h3>
-                                    <label class="hand boletin-etiqueta" for="boletin-correo">
-                                        {t("pedagogy.news.email")}
-                                    </label>
-                                    <div class="boletin-fila">
-                                        <input id="boletin-correo" class="boletin-correo" type="email" name="email" autocomplete="email" inputmode="email" spellcheck="false" maxlength="254" aria-describedby="boletin-estado" />
-                                        <button type="submit" class="crayon boletin-enviar" data-enviando={t("pedagogy.news.sending")}>
-                                            {t("pedagogy.news.submit")}
-                                        </button>
-                                    </div>
-                                    {/* Campo trampa: una persona no lo ve ni llega a él con el teclado. */}
-                                    <div class="boletin-trampa" aria-hidden="true">
-                                        <label>
-                                            Web
-                                            <input type="text" name="website" tabindex="-1" autocomplete="off" />
-                                        </label>
-                                    </div>
-                                    <label class="hand boletin-acepto">
-                                        <input class="sr-only" type="checkbox" name="consent" />
-                                        <svg class="cuenta-casilla" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
-                                            <rect x="3" y="3" width="22" height="22" rx="5" />
-                                            <path class="cuenta-visto" pathLength="1" d="M7 15 L12 20 L22 7" />
-                                        </svg>
-                                        <span data-boletin-permiso>{t("pedagogy.news.consent")}</span>
-                                    </label>
-                                    <a class="hand boletin-datos" href={`${localizePath("/transparencia", locale)}#datos`} target="_blank" rel="noopener">
-                                        {t("cookies.more")}
-                                        <span class="sr-only">{t("transparency.opensNewTab")}</span>
-                                    </a>
-                                    <p
-                                        id="boletin-estado"
-                                        class="hand boletin-estado"
-                                        role="status"
-                                        data-boletin-estado
-                                        data-listo={t("pedagogy.news.done")}
-                                        data-invalido={t("pedagogy.news.invalid")}
-                                        data-permiso={t("pedagogy.news.needConsent")}
-                                        data-fallo={t("pedagogy.news.failed")}
-                                    />
-                                </form>
-                            )
-                        }
+                        </form>
 
                         <div class="retribucion-aporte">
                             <p class={bp.body}>{t("pedagogy.gate.donate")}</p>
                             <EnlaceMano href={localizePath("/donate", locale)} flecha="derecha" class="text-[1.25rem]">{t("pedagogy.gate.donateLink")}</EnlaceMano>
-                        </div>
                         </div>
                     </div>
                 </dialog>
@@ -1701,13 +1688,13 @@ const anclas = [
     }
 
     /* ── Aviso de retribución ────────────────────────────────────────────
-       En pantalla ancha cabe entero, sin desplazarse: a la izquierda lo que
-       se pide (seguir las cuentas) y la descarga; a la derecha lo voluntario
-       (el correo y el aporte), tras una raya de puntos. En estrecha va todo
-       en una columna, en el orden en que se lee. */
+       En pantalla ancha cabe entero, sin desplazarse: a la izquierda por qué
+       se pide (y, debajo, el aporte, que es voluntario); a la derecha qué se
+       pide, en el orden en que se hace: los perfiles, el correo y el botón.
+       En estrecha va todo en una columna: por qué, qué, y el aporte al final. */
     [data-modelo] .retribucion {
         --hueco: clamp(2rem, 4vw, 3.25rem);
-        width: min(94vw, 58rem);
+        width: min(94vw, 60rem);
         max-height: none;
         margin: auto;
         padding: 0.75rem;
@@ -1719,17 +1706,10 @@ const anclas = [
     [data-modelo] .retribucion::backdrop {
         background: rgb(47 45 43 / 0.6);
     }
-    [data-modelo] .retribucion-pide,
-    [data-modelo] .retribucion-ofrece {
-        display: grid;
-        min-width: 0;
-        align-content: start;
-        gap: 1rem;
-    }
     [data-modelo] .retribucion-hoja {
         position: relative;
         display: grid;
-        gap: 1rem;
+        gap: 1.25rem;
         max-height: calc(100svh - 3rem);
         padding: clamp(1.25rem, 3vw, 2.25rem);
         overflow: auto;
@@ -1763,12 +1743,18 @@ const anclas = [
         stroke-linecap: round;
     }
 
-    /* cabecera: el tambor en su esquina, el título al lado y la frase debajo */
+    /* por qué: el tambor en su esquina, el título al lado y el texto debajo */
+    [data-modelo] .retribucion-razon {
+        display: grid;
+        min-width: 0;
+        align-content: start;
+        gap: 0.7rem;
+    }
     [data-modelo] .retribucion-cabeza {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         align-items: center;
-        gap: 0.6rem 0.9rem;
+        gap: 0.9rem;
         padding-right: 2rem;
     }
     [data-modelo] .retribucion-rincon {
@@ -1779,15 +1765,27 @@ const anclas = [
     [data-modelo] .retribucion-tambor {
         position: relative;
     }
-    [data-modelo] .retribucion-entrada {
-        grid-column: 1 / -1;
-    }
 
-    /* las cuentas: una ficha por perfil, con el logotipo de su red */
+    /* qué: los perfiles, el correo y el botón */
+    [data-modelo] .retribucion-pasos {
+        display: grid;
+        min-width: 0;
+        align-content: start;
+        justify-items: start;
+    }
+    [data-modelo] .retribucion-paso {
+        font-size: 1.3rem;
+        line-height: 1.2;
+    }
+    [data-modelo] label.retribucion-paso {
+        margin-top: 1.1rem;
+    }
     [data-modelo] .retribucion-cuentas {
         display: grid;
+        width: 100%;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0.6rem;
+        margin-top: 0.6rem;
     }
     [data-modelo] .cuenta {
         position: relative;
@@ -1867,39 +1865,65 @@ const anclas = [
         }
     }
 
-    [data-modelo] .retribucion-paso {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 0.1rem 1.25rem;
-    }
-    [data-modelo] .retribucion-pista {
-        color: var(--grafito-suave);
-        font-size: 1.12rem;
-        line-height: 1.25;
-    }
-    html.boceto-activo [data-modelo] .retribucion-pista.aviso {
-        animation: mp-aparece calc(var(--cuadro) * 3) step-end both;
-    }
-    [data-modelo] .retribucion-pista.aviso {
-        color: var(--crayon-rosa-oscuro);
-    }
-    [data-modelo] .retribucion-ya {
-        min-height: 2.75rem;
+    [data-modelo] .boletin-correo {
+        width: 100%;
+        min-height: 3rem;
+        margin-top: 0.45rem;
+        padding: 0.4rem 0.8rem;
+        border: 2.5px solid var(--grafito);
+        border-radius: 12px 8px 14px 9px / 9px 13px 8px 12px;
+        background: #fff;
         color: var(--grafito);
         font-family: var(--font-hand);
-        font-size: 1.15rem;
+        font-size: 1.25rem;
+    }
+    [data-modelo] .boletin-correo[aria-invalid="true"] {
+        border-color: var(--crayon-rosa-oscuro);
+    }
+    [data-modelo] .boletin-trampa {
+        position: absolute;
+        left: -200vw;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+    [data-modelo] .boletin-acepto,
+    [data-modelo] .boletin-aviso {
+        margin-top: 0.7rem;
+        font-size: 1.08rem;
+        line-height: 1.28;
+    }
+    [data-modelo] .boletin-acepto {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        cursor: pointer;
+    }
+    [data-modelo] :is(.boletin-acepto, .boletin-aviso)[hidden] {
+        display: none;
+    }
+    [data-modelo] .boletin-aviso {
+        color: var(--grafito-suave);
+    }
+    [data-modelo] .boletin-acepto input:checked + .cuenta-casilla .cuenta-visto {
+        stroke-dasharray: 1.2 0;
+    }
+    [data-modelo] .boletin-datos {
+        display: inline-flex;
+        min-height: 2.2rem;
+        align-items: center;
+        color: var(--grafito);
+        font-size: 1.02rem;
         text-decoration: underline;
         text-decoration-color: var(--crayon-azul-oscuro);
         text-decoration-thickness: 2px;
         text-underline-offset: 5px;
-        cursor: pointer;
     }
-    [data-modelo] .retribucion-ya[hidden] {
-        display: none;
-    }
+
     [data-modelo] .retribucion-descarga {
         display: flex;
+        margin-top: 0.6rem;
     }
     [data-modelo] .boton-crayon[aria-disabled="true"] {
         cursor: not-allowed;
@@ -1914,133 +1938,31 @@ const anclas = [
     [data-modelo] .boton-crayon[aria-disabled="true"] .boton-chispas {
         display: none;
     }
-    [data-modelo] .retribucion-cerrar:focus-visible,
-    [data-modelo] .retribucion-ya:focus-visible,
-    [data-modelo] .cuenta:focus-visible {
-        outline: 3px solid var(--crayon-azul-oscuro);
-        outline-offset: 3px;
-        border-radius: 6px;
-    }
-
-    /* lo voluntario: el correo y el aporte */
-    [data-modelo] .retribucion-boletin,
-    [data-modelo] .retribucion-aporte {
-        display: grid;
-        justify-items: start;
-        padding-top: 1rem;
-        border-top: 2px dotted color-mix(in srgb, var(--grafito-suave) 60%, transparent);
-    }
-    [data-modelo] .retribucion-aporte {
-        gap: 0.3rem;
-    }
-    [data-modelo] .boletin-titulo {
-        font-size: 1.35rem;
-        line-height: 1.2;
-    }
-    [data-modelo] .boletin-etiqueta {
-        margin-top: 0.5rem;
+    [data-modelo] .retribucion-pista {
+        margin-top: 0.6rem;
         color: var(--grafito-suave);
-        font-size: 1.08rem;
-        line-height: 1.2;
-    }
-    [data-modelo] .boletin-fila {
-        display: flex;
-        width: 100%;
-        gap: 0.5rem;
-        margin-top: 0.3rem;
-    }
-    [data-modelo] .boletin-correo {
-        width: 100%;
-        min-width: 0;
-        min-height: 3rem;
-        flex: 1 1 9rem;
-        padding: 0.4rem 0.8rem;
-        border: 2.5px solid var(--grafito);
-        border-radius: 12px 8px 14px 9px / 9px 13px 8px 12px;
-        background: #fff;
-        color: var(--grafito);
-        font-family: var(--font-hand);
-        font-size: 1.25rem;
-    }
-    [data-modelo] .boletin-correo[aria-invalid="true"] {
-        border-color: var(--crayon-rosa-oscuro);
-    }
-    [data-modelo] .boletin-enviar {
-        --peso: 0.012em;
-        min-height: 3rem;
-        flex: 0 0 auto;
-        padding: 0.4rem 1.1rem;
-        border: 2.5px solid var(--grafito);
-        border-radius: 9px 14px 8px 13px / 13px 8px 12px 9px;
-        background: var(--crayon-amarillo);
-        color: var(--grafito);
-        font-size: 1.2rem;
-        cursor: pointer;
-    }
-    @media (hover: hover) {
-        [data-modelo] .boletin-enviar:hover {
-            background: var(--crayon-azul);
-        }
-    }
-    [data-modelo] .boletin-enviar[aria-disabled="true"] {
-        background: #f0ece3;
-        cursor: progress;
-    }
-    [data-modelo] .boletin-trampa {
-        position: absolute;
-        left: -200vw;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-    }
-    [data-modelo] .boletin-acepto {
-        position: relative;
-        display: flex;
-        align-items: flex-start;
-        gap: 0.65rem;
-        margin-top: 0.75rem;
-        font-size: 1.08rem;
-        line-height: 1.28;
-        cursor: pointer;
-    }
-    [data-modelo] .boletin-acepto input:checked + .cuenta-casilla .cuenta-visto {
-        stroke-dasharray: 1.2 0;
-    }
-    [data-modelo] .boletin-datos {
-        display: inline-flex;
-        min-height: 2.2rem;
-        align-items: center;
-        margin-left: 2.4rem;
-        color: var(--grafito);
-        font-size: 1.02rem;
-        text-decoration: underline;
-        text-decoration-color: var(--crayon-azul-oscuro);
-        text-decoration-thickness: 2px;
-        text-underline-offset: 5px;
-    }
-    [data-modelo] .boletin-estado {
         font-size: 1.12rem;
         line-height: 1.25;
     }
-    [data-modelo] .boletin-estado:empty {
-        display: none;
-    }
-    [data-modelo] .boletin-estado.error {
-        color: var(--crayon-rosa-oscuro);
-    }
-    [data-modelo] .boletin-estado.bien {
-        margin-top: 0.4rem;
-        color: var(--crayon-verde-oscuro);
-    }
-    html.boceto-activo [data-modelo] .boletin-estado:is(.error, .bien) {
+    html.boceto-activo [data-modelo] .retribucion-pista.aviso {
         animation: mp-aparece calc(var(--cuadro) * 3) step-end both;
     }
-    /* guardado el correo, quedan el título y el agradecimiento */
-    [data-modelo] .retribucion-boletin.guardado > :not(.boletin-titulo, .boletin-estado) {
-        display: none;
+    [data-modelo] .retribucion-pista.aviso {
+        color: var(--crayon-rosa-oscuro);
     }
+
+    /* lo voluntario: el aporte */
+    [data-modelo] .retribucion-aporte {
+        display: grid;
+        justify-items: start;
+        gap: 0.3rem;
+        padding-top: 1rem;
+        border-top: 2px dotted color-mix(in srgb, var(--grafito-suave) 60%, transparent);
+    }
+
+    [data-modelo] .retribucion-cerrar:focus-visible,
+    [data-modelo] .cuenta:focus-visible,
     [data-modelo] .boletin-correo:focus-visible,
-    [data-modelo] .boletin-enviar:focus-visible,
     [data-modelo] .boletin-datos:focus-visible,
     [data-modelo] .boletin-acepto input:focus-visible + .cuenta-casilla {
         outline: 3px solid var(--crayon-azul-oscuro);
@@ -2050,13 +1972,16 @@ const anclas = [
 
     @media (min-width: 56rem) {
         [data-modelo] .retribucion-hoja {
-            grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-            align-items: start;
-            gap: 1rem var(--hueco);
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-rows: auto 1fr;
+            grid-template-areas:
+                "razon pasos"
+                "aporte pasos";
+            gap: 1.25rem var(--hueco);
         }
-        /* la raya de puntos entre lo que se pide y lo voluntario */
+        /* la raya de puntos entre el porqué y lo que se pide */
         [data-modelo] .retribucion-hoja::before {
-            grid-row: 1;
+            grid-row: 1 / -1;
             grid-column: 2;
             align-self: stretch;
             margin-left: calc(var(--hueco) / -2);
@@ -2064,21 +1989,20 @@ const anclas = [
             content: "";
             pointer-events: none;
         }
-        [data-modelo] .retribucion-pide {
-            grid-row: 1;
-            grid-column: 1;
-        }
-        [data-modelo] .retribucion-ofrece {
-            grid-row: 1;
-            grid-column: 2;
-            padding-right: 1.25rem;
+        [data-modelo] .retribucion-razon {
+            grid-area: razon;
         }
         [data-modelo] .retribucion-cabeza {
             padding-right: 0;
         }
-        [data-modelo] .retribucion-boletin {
+        [data-modelo] .retribucion-pasos {
+            grid-area: pasos;
             padding-top: 0.4rem;
-            border-top: 0;
+            padding-right: 1.25rem;
+        }
+        [data-modelo] .retribucion-aporte {
+            grid-area: aporte;
+            align-self: end;
         }
     }
 

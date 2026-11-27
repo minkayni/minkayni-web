@@ -20,12 +20,13 @@
    - las señales de Google      → scripts/consentimiento.ts
    - la marca de visita         → scripts/visita-config.ts
    - la cortina entre páginas   → components/react/PixelCurtain.tsx
-   - el correo del boletín      → scripts/batucada/retribucion.ts y, en el
-     CMS, src/api/subscriber (qué campos se guardan)
+   - el correo del modelo pedagógico y el boletín → scripts/batucada/
+     retribucion.ts y region.ts; en el CMS, src/api/subscriber y
+     src/utils/subscribers.js (qué se guarda y quién queda en el boletín)
    - las marcas del modelo pedagógico → scripts/batucada/claves.ts
 ─────────────────────────────────────────────────────────────────────────── */
 import { getLocale } from "../../i18n";
-import { CLAVE_BOLETIN, CLAVE_DESCARGA, CLAVE_PAUSA } from "../../scripts/batucada/claves";
+import { CLAVE_DESCARGA, CLAVE_PAUSA } from "../../scripts/batucada/claves";
 import { CLAVE_CONSENTIMIENTO } from "../../scripts/consentimiento";
 import { CADUCIDAD_VISITA_MS, CLAVE_VISITA } from "../../scripts/visita-config";
 
@@ -62,12 +63,12 @@ const textos = {
                     "Las señales de publicidad personalizada de Google están apagadas: no se arman audiencias contigo ni se te sigue por otros sitios.",
                     "No hay píxeles de redes sociales, ni mapas de calor, ni grabación de lo que haces en pantalla.",
                     "No se venden ni se ceden datos a terceros.",
-                    "Navegar no pide ningún dato personal: tu correo o tu teléfono solo salen de aquí si decides escribirnos o dejarnos el correo para recibir novedades.",
+                    "Navegar no pide ningún dato personal: tu correo o tu teléfono solo salen de aquí si decides escribirnos o descargar el modelo pedagógico, que pide un correo.",
                 ],
             },
             {
-                title: "Si nos dejas tu correo",
-                body: "En la página del modelo pedagógico de la Batucada Popular puedes dejar tu correo para que la fundación te escriba con sus novedades. Es voluntario: el documento se descarga igual si no lo dejas. Guardamos el correo, la página desde la que lo dejaste, el idioma, y la fecha y el texto del permiso que aceptaste. No guardamos tu dirección IP ni datos de tu navegador. Se guarda en el gestor de contenidos de la fundación y no se comparte con nadie. Para dejar de recibir correos o pedir que lo borremos, escribe a la dirección que aparece en «Tus derechos».",
+                title: "Si descargas el modelo pedagógico",
+                body: "Para descargar el modelo pedagógico de la Batucada Popular te pedimos un correo, y a esa dirección te enviamos también el documento. Además, al descargarlo quedas en el boletín de la fundación; el aviso lo dice junto al botón. Si nos lees desde el Espacio Económico Europeo, el Reino Unido o Suiza no te suscribimos salvo que marques la casilla. Para saber cuál de las dos reglas te toca miramos la zona horaria de tu navegador y el país desde el que llega la petición; no guardamos ninguno de los dos, solo qué regla se aplicó. Guardamos el correo, la página desde la que lo dejaste, el idioma, si recibes el boletín, y la fecha y el texto que viste. No guardamos tu dirección IP ni datos de tu navegador. Se guarda en el gestor de contenidos de la fundación y no se comparte con nadie. El correo con el documento trae un enlace para darte de baja del boletín, y puedes pedirnos que borremos tu correo en la dirección que aparece en «Tus derechos».",
             },
             {
                 title: "Qué decide el aviso de cookies",
@@ -88,8 +89,7 @@ const textos = {
                 what: `La hora de tu última visita, para no repetirte la animación de entrada si vuelves antes de ${horasVisita} horas.`,
             },
             { key: "pixel-curtain", where: "sessionStorage", what: "Una marca que dura lo que la pestaña, para que el paso de una página a otra no parpadee." },
-            { key: CLAVE_DESCARGA, where: "localStorage", what: "Que ya respondiste al aviso de descarga del modelo pedagógico, para no volver a preguntarte." },
-            { key: CLAVE_BOLETIN, where: "localStorage", what: "Que ya dejaste un correo para recibir novedades. Guarda solo esa marca, no el correo." },
+            { key: CLAVE_DESCARGA, where: "localStorage", what: "Que ya respondiste al aviso de descarga del modelo pedagógico, para no volver a preguntarte. Guarda solo esa marca, no el correo." },
             { key: CLAVE_PAUSA, where: "localStorage", what: "Si pausaste la animación de la página del modelo pedagógico." },
         ] satisfies Almacen[],
         almacenNota: "Ninguna es una cookie ni viaja a ningún servidor: se escriben y se leen en tu equipo. Borrar los datos del sitio en tu navegador las elimina. Si tienes JavaScript desactivado no se guarda ninguna, ni se carga medición alguna, y el sitio sigue funcionando.",
@@ -114,12 +114,12 @@ const textos = {
                     "Google's personalised-advertising signals are switched off: you are not built into audiences and you are not followed across other sites.",
                     "There are no social-network pixels, no heatmaps and no session recording.",
                     "No data is sold or handed to third parties.",
-                    "Browsing asks you for nothing personal: your email or phone number leave this site only if you choose to write to us or to leave your email to receive news.",
+                    "Browsing asks you for nothing personal: your email or phone number leave this site only if you choose to write to us or to download the pedagogical model, which asks for an email.",
                 ],
             },
             {
-                title: "If you leave us your email",
-                body: "On the Batucada Popular pedagogical model page you can leave your email so the foundation can write to you with its news. It is voluntary: the document downloads just the same if you do not. We store the email, the page you left it on, the language, and the date and wording of the permission you accepted. We do not store your IP address or anything about your browser. It is kept in the foundation's content manager and is not shared with anyone. To stop receiving emails or to have it deleted, write to the address under “Your rights”.",
+                title: "If you download the pedagogical model",
+                body: "To download the Batucada Popular pedagogical model we ask for an email, and we also send the document to that address. Downloading it also adds you to the foundation's newsletter; the notice says so next to the button. If you read us from the European Economic Area, the United Kingdom or Switzerland we do not subscribe you unless you tick the box. To know which of the two rules applies we look at your browser's time zone and at the country the request comes from; we store neither, only which rule was applied. We store the email, the page you left it on, the language, whether you receive the newsletter, and the date and wording you saw. We do not store your IP address or anything about your browser. It is kept in the foundation's content manager and is not shared with anyone. The email that carries the document includes a link to unsubscribe from the newsletter, and you can ask us to delete your email at the address under “Your rights”.",
             },
             {
                 title: "What the cookie notice decides",
@@ -140,8 +140,7 @@ const textos = {
                 what: `The time of your last visit, so the opening animation is not replayed if you come back within ${horasVisita} hours.`,
             },
             { key: "pixel-curtain", where: "sessionStorage", what: "A mark that lasts as long as the tab, so moving from one page to the next does not flicker." },
-            { key: CLAVE_DESCARGA, where: "localStorage", what: "That you already answered the download notice on the pedagogical model page, so it is not shown again." },
-            { key: CLAVE_BOLETIN, where: "localStorage", what: "That you already left an email to receive news. It stores only that mark, not the email." },
+            { key: CLAVE_DESCARGA, where: "localStorage", what: "That you already answered the download notice on the pedagogical model page, so it is not shown again. It stores only that mark, not the email." },
             { key: CLAVE_PAUSA, where: "localStorage", what: "Whether you paused the animation on the pedagogical model page." },
         ] satisfies Almacen[],
         almacenNota: "None of them is a cookie and none travels to any server: they are written and read on your own machine. Clearing the site's data in your browser removes them. With JavaScript disabled none is stored, no measurement loads at all, and the site still works.",
