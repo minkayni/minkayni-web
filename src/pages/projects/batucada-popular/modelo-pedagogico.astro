@@ -595,17 +595,14 @@ const anclas = [
                             </button>
                         </form>
 
-                        {/* Por qué se pide: el tambor de la portada en su esquina (redobla si se le acerca el cursor) y dos párrafos. */}
+                        {/* Por qué se pide. */}
                         <div class="retribucion-razon">
-                            <div class="retribucion-cabeza">
-                                <span class="retribucion-rincon" aria-hidden="true">
-                                    <Tambor ancho={220} eager class="retribucion-tambor" />
-                                </span>
-                                <h2 id="retribucion-title" class="crayon titulo-m">
-                                    <span class="tinta tiza-suave">{t("pedagogy.gate.title")}</span>
-                                </h2>
-                            </div>
-                            <p class={bp.body}>{t("pedagogy.gate.body")}</p>
+                            <h2 id="retribucion-title" class="crayon titulo-m retribucion-titulo">
+                                <span class="tinta tiza-suave">{t("pedagogy.gate.title")}</span>
+                            </h2>
+                            <p class={bp.body}>
+                                {t("pedagogy.gate.body")} <strong class="font-bold">{t("pedagogy.gate.free")}</strong>
+                            </p>
                             <p class={bp.body}>{t("pedagogy.gate.body2")}</p>
                         </div>
 
@@ -663,6 +660,8 @@ const anclas = [
                                     <Garabato tipo="flecha" entrada={false} fino class="boton-flecha" />
                                     <span class="sr-only">{t("transparency.opensPdf")}</span>
                                 </BotonCrayon>
+                                {/* El tambor de la portada espera junto al botón: redobla cuando ya se puede descargar, y también si el cursor o el foco llegan al botón. */}
+                                <Tambor ancho={220} eager class="retribucion-tambor" />
                             </div>
                             <p
                                 id="retribucion-pista"
@@ -1743,27 +1742,15 @@ const anclas = [
         stroke-linecap: round;
     }
 
-    /* por qué: el tambor en su esquina, el título al lado y el texto debajo */
+    /* por qué: el título y dos párrafos */
     [data-modelo] .retribucion-razon {
         display: grid;
         min-width: 0;
         align-content: start;
         gap: 0.7rem;
     }
-    [data-modelo] .retribucion-cabeza {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: center;
-        gap: 0.9rem;
+    [data-modelo] .retribucion-titulo {
         padding-right: 2rem;
-    }
-    [data-modelo] .retribucion-rincon {
-        display: block;
-        width: clamp(3.6rem, 7vw, 4.8rem);
-        rotate: -8deg;
-    }
-    [data-modelo] .retribucion-tambor {
-        position: relative;
     }
 
     /* qué: los perfiles, el correo y el botón */
@@ -1921,9 +1908,39 @@ const anclas = [
         text-underline-offset: 5px;
     }
 
+    /* el botón y, a su lado, el tambor que lo anuncia */
     [data-modelo] .retribucion-descarga {
         display: flex;
+        align-items: flex-end;
+        gap: 0.9rem;
         margin-top: 0.6rem;
+    }
+    [data-modelo] .retribucion-tambor {
+        position: relative;
+        width: clamp(3.8rem, 7vw, 5rem);
+        flex: none;
+        margin-bottom: 0.1rem;
+        rotate: 7deg;
+    }
+    /* en pantalla estrecha no cabe al lado sin partir el rótulo del botón en
+       tres renglones: se sube a su esquina */
+    @media (max-width: 30rem) {
+        [data-modelo] .retribucion-descarga {
+            position: relative;
+            width: 100%;
+            margin-top: 1.4rem;
+        }
+        [data-modelo] .retribucion-descarga .boton-crayon {
+            flex: 1 1 auto;
+        }
+        [data-modelo] .retribucion-tambor {
+            position: absolute;
+            top: -2.5rem;
+            right: 0.5rem;
+            z-index: 1;
+            width: 3.9rem;
+            margin: 0;
+        }
     }
     [data-modelo] .boton-crayon[aria-disabled="true"] {
         cursor: not-allowed;
@@ -1992,7 +2009,7 @@ const anclas = [
         [data-modelo] .retribucion-razon {
             grid-area: razon;
         }
-        [data-modelo] .retribucion-cabeza {
+        [data-modelo] .retribucion-titulo {
             padding-right: 0;
         }
         [data-modelo] .retribucion-pasos {

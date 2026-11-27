@@ -53,6 +53,8 @@ export function initRetribucion(): void {
     const aviso = dialogo.querySelector<HTMLElement>("[data-boletin-aviso]");
     const trampa = dialogo.querySelector<HTMLInputElement>('input[name="website"]');
     const cuentas = Array.from(dialogo.querySelectorAll<HTMLAnchorElement>("[data-cuenta]"));
+    /* el tambor de junto al botón: boceto.ts lo hace redoblar con `data-redoble` */
+    const tambor = dialogo.querySelector<HTMLElement>("[data-tambor]");
     if (!descarga || !pista) return;
 
     let libre = recuerda(CLAVE_DESCARGA);
@@ -74,6 +76,8 @@ export function initRetribucion(): void {
         const listo = pendientes === 0 && correoValido();
         if (libre || listo) descarga.removeAttribute("aria-disabled");
         else descarga.setAttribute("aria-disabled", "true");
+        /* redoble de tambor mientras está todo listo y falta pulsar */
+        tambor?.toggleAttribute("data-redoble", listo && !libre);
         if (libre) return;
         if (pendientes > 1) decir(pista.dataset.faltan?.replace("{n}", String(pendientes)), alerta);
         else if (pendientes === 1) decir(pista.dataset.faltaUna, alerta);
@@ -135,6 +139,7 @@ export function initRetribucion(): void {
         enviar();
         libre = true;
         anota(CLAVE_DESCARGA);
+        tambor?.removeAttribute("data-redoble");
         decir(pista.dataset.gracias);
     });
     /* Enter en el correo equivale a pulsar el botón. */

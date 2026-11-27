@@ -233,7 +233,8 @@ export function initBoceto(): void {
     const tambores = Array.from(raiz.querySelectorAll<HTMLElement>("[data-tambor]"));
     const mano = (golpes: number[], paso: number): string => (golpes.includes(paso) ? "g" : golpes.includes((paso + 1) % COMPAS) ? "p" : "");
     /* Con el cursor (o el foco) sobre un tambor o sobre lo que lo contiene,
-       ese tambor redobla: una mano por cuadro. El reloj es el mismo; cambia
+       ese tambor redobla: una mano por cuadro. También redobla el que lleve
+       `data-redoble` (el del aviso de descarga, cuando ya se puede descargar). El reloj es el mismo; cambia
        cuántos golpes caben en el compás. En pantalla táctil no hay cursor
        que acercar, y un toque no lo dispara. */
     const redoblan = new Set<HTMLElement>();
@@ -252,7 +253,7 @@ export function initBoceto(): void {
         const izquierda = mano(GOLPES_IZQUIERDA, paso);
         const par = cuadroActual % 2 === 0;
         tambores.forEach((tambor) => {
-            const redoble = redoblan.has(tambor);
+            const redoble = redoblan.has(tambor) || tambor.hasAttribute("data-redoble");
             tambor.dataset.d = redoble ? (par ? "g" : "p") : derecha;
             tambor.dataset.i = redoble ? (par ? "p" : "g") : izquierda;
         });
