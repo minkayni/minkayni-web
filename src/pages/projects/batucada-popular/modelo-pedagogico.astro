@@ -101,6 +101,31 @@ const paradaArte: Record<number, { src: ImageMetadata; ancho: number }> = {
     10: { src: Libros, ancho: 140 },
 };
 
+/* La colina del final. El pie empieza con una cúpula (DomeSeparator): una
+   elipse de 140vw de ancho, con 300 px de semieje vertical en móvil y 700 px
+   desde md, cuyo punto más alto queda a 150/300 px del final del artículo. El
+   bosque se planta sobre esa curva: para cada posición x (en % del ancho) se
+   calcula cuánto ha caído la elipse y con qué pendiente, y el CSS pone la
+   planta ahí, inclinada como el suelo. */
+const enArco = (x: number) => {
+    const u = (x - 50) / 70;
+    const raiz = Math.sqrt(1 - u * u);
+    return { x, caida: Number((1 - raiz).toFixed(4)), pendiente: Number((u / raiz).toFixed(4)) };
+};
+const matas = Array.from({ length: 17 }, (_, i) => enArco(i * 6.25));
+const plantas: { x: number; caida: number; pendiente: number; src: ImageMetadata; ancho: number; clase: string }[] = [
+    { ...enArco(7), src: Arbol1, ancho: 130, clase: "w-[clamp(4.5rem,9vw,8rem)]" },
+    { ...enArco(18), src: FlorRosa, ancho: 45, clase: "w-[clamp(2rem,3vw,2.6rem)]" },
+    { ...enArco(28), src: Libros, ancho: 120, clase: "w-[clamp(4rem,7vw,6.5rem)]" },
+    { ...enArco(39), src: FlorMorada, ancho: 50, clase: "w-[clamp(2rem,3.2vw,2.8rem)]" },
+    { ...enArco(61), src: FloresAmarillas, ancho: 110, clase: "w-[clamp(3.5rem,6vw,5.5rem)]" },
+    { ...enArco(72), src: FlorAmarilla, ancho: 60, clase: "w-[clamp(2.2rem,3.6vw,3.2rem)]" },
+    { ...enArco(83), src: Arbol2, ancho: 115, clase: "w-[clamp(4rem,8vw,7rem)]" },
+    { ...enArco(93), src: Arbol1, ancho: 130, clase: "w-[clamp(4rem,8vw,7rem)]" },
+];
+/* La portada también descarga el documento, si lo hay. */
+const Cuadernillo = pdfUrl ? "a" : "figure";
+
 const crayones = ["var(--crayon-azul-oscuro)", "var(--crayon-morado)", "var(--crayon-verde-oscuro)", "var(--crayon-rosa-oscuro)"];
 const inclinaciones = ["-rotate-[1.2deg]", "rotate-[0.8deg]", "-rotate-[0.5deg]", "rotate-[1.4deg]"];
 const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
@@ -132,10 +157,14 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
                 </filter>
             ))
         }
-        <filter id="tiza-suave" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="9" result="onda"></feTurbulence>
-            <feDisplacementMap in="SourceGraphic" in2="onda" scale="1.6" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
-        </filter>
+        {
+            [9, 21, 37].map((semilla, indice) => (
+                <filter id={indice === 0 ? "tiza-suave" : `tiza-suave-${indice + 1}`} x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed={semilla} result="onda" />
+                    <feDisplacementMap in="SourceGraphic" in2="onda" scale="1.6" xChannelSelector="R" yChannelSelector="G" />
+                </filter>
+            ))
+        }
     </svg>
 
     <article class="papel overflow-clip" data-modelo>
@@ -145,7 +174,17 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
 
             <div class="relative grid items-center gap-[clamp(2.5rem,5vw,5rem)] pb-[clamp(2rem,4vw,3.5rem)] lg:grid-cols-[minmax(0,1.2fr)_minmax(16rem,0.5fr)]">
                 <div class="min-w-0">
-                    <EnlaceMano href={d.backLink.href} flecha="izquierda" class="text-[1.2rem]">{d.backLink.text}</EnlaceMano>
+                    <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-1">
+                        <EnlaceMano href={d.backLink.href} flecha="izquierda" class="text-[1.2rem]">{d.backLink.text}</EnlaceMano>
+                        <!-- WCAG 2.2.2: lo que se mueve sin parar se puede pausar. Lo muestra boceto.ts. -->
+                        <button type="button" class="pausa" hidden data-pausa data-pausar={t("pedagogy.pauseMotion")} data-reanudar={t("pedagogy.resumeMotion")}>
+                            <svg class="pausa-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path class="pausa-barras" d="M8 5 L8 19 M16 5 L16 19"></path>
+                                <path class="pausa-triangulo" d="M8 5 L19 12 L8 19 Z"></path>
+                            </svg>
+                            <span data-pausa-texto>{t("pedagogy.pauseMotion")}</span>
+                        </button>
+                    </div>
                     <div class="mt-[clamp(1.25rem,3vw,2.25rem)]"><p class="resaltador" data-boceto="sello">{d.hero.eyebrow}</p></div>
                     <h1 id="modelo-title" class="crayon titulo-xl mt-[clamp(0.5rem,1.5vw,1.25rem)] max-w-[15ch]" data-boceto="titulo">
                         <span class="tinta tiza" data-hierve="tiza" set:html={formatTitleWords(d.hero.title, "marca")} />
@@ -167,30 +206,31 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
                     {pdfUrl && documentNote && <p class="hand mt-4 text-[1.1rem] text-[var(--grafito-suave)]" data-boceto="aparece">{documentNote}</p>}
                 </div>
 
-                <figure class="cuadernillo re relative mx-auto w-full max-w-[19rem] lg:max-w-none">
+                <Cuadernillo class:list={["cuadernillo relative mx-auto block w-full max-w-[19rem] lg:max-w-none", pdfUrl && "re"]} {...(pdfUrl ? { href: pdfUrl, target: "_blank", rel: "noopener noreferrer" } : {})}>
+                    {pdfUrl && <span class="sr-only">{d.downloadLabel} {t("transparency.opensPdf")}</span>}
                     <div>
                         <div class="relative">
-                            <span class="hoja hoja-2 tiza-suave" aria-hidden="true"></span>
-                            <span class="hoja hoja-1 tiza-suave" aria-hidden="true"></span>
+                            <span class="hoja hoja-2 tiza-suave" data-hierve="suave" aria-hidden="true"></span>
+                            <span class="hoja hoja-1 tiza-suave" data-hierve="suave" aria-hidden="true"></span>
                             <div class="hoja-portada">
                                 <CmsImage media={d.cover} fallback={d.coverLocalImage} alt={t("alt.pedagogyCover")} class="block aspect-[900/1273] h-auto w-full object-cover" widths={[360, 540, 720]} sizes="(min-width: 64em) 26vw, 19rem" loading="eager" />
                             </div>
                         </div>
                     </div>
-                    <Dibujo src={Balde} ancho={150} eager class="re absolute -bottom-7 -left-8 w-[clamp(5.5rem,9vw,8.5rem)] -rotate-[8deg]" />
+                    <Dibujo src={Balde} ancho={150} eager class="balde absolute -bottom-7 -left-8 w-[clamp(5.5rem,9vw,8.5rem)] -rotate-[8deg]" />
                     <Garabato tipo="rayitas" class="absolute -left-10 bottom-[clamp(4.2rem,7vw,6.6rem)] w-[clamp(3rem,5vw,4.5rem)] -rotate-[14deg]" color="var(--grafito)" />
-                    <Dibujo src={FlorAmarilla} ancho={90} eager class="re absolute -top-9 -right-3 w-[clamp(3.4rem,5vw,4.6rem)] rotate-[10deg]" />
+                    <Dibujo src={FlorAmarilla} ancho={90} eager class="absolute -top-9 -right-3 w-[clamp(3.4rem,5vw,4.6rem)] rotate-[10deg]" />
                     <Garabato tipo="nota" class="absolute -right-9 top-[42%] w-[clamp(2rem,3vw,2.8rem)] rotate-[12deg]" color="var(--crayon-rosa)" />
-                </figure>
+                </Cuadernillo>
             </div>
 
             {
                 palabras.length > 0 && (
                     <ul class="palabras relative flex flex-wrap items-end gap-x-[clamp(1.25rem,3vw,2.75rem)] gap-y-4 pb-[clamp(2.5rem,5vw,4rem)]">
                         {palabras.map((palabra, indice) => (
-                            <li class:list={["palabra re", inclinaciones[indice % inclinaciones.length]]} style={`color:${crayones[indice % crayones.length]}`}>
+                            <li class:list={["palabra", inclinaciones[indice % inclinaciones.length]]} style={`color:${crayones[indice % crayones.length]}`}>
                                 <span class="crayon titulo-s">
-                                    <span class="tinta tiza-suave">{palabra}</span>
+                                    <span class="tinta tiza-suave" data-hierve="suave">{palabra}</span>
                                 </span>
                                 <Garabato tipo="subrayado" estirar class="palabra-raya" />
                             </li>
@@ -218,19 +258,19 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
                     <h2 id="documento-title" class="crayon titulo-l mt-3" data-boceto="titulo">
                         <span class="tinta tiza" data-hierve="tiza" set:html={formatTitleWords(d.aboutHeading.title, "marca")} />
                     </h2>
-                    <Dibujo src={JohannaFlores} ancho={300} densidad={1.3} class="re mt-8 hidden w-[min(100%,19rem)] -rotate-[2deg] lg:block" />
+                    <Dibujo src={JohannaFlores} ancho={300} densidad={1.3} class="mt-8 hidden w-[min(100%,19rem)] -rotate-[2deg] lg:block" />
                 </div>
                 <div class="grid min-w-0 max-w-[62ch] gap-5 lg:col-span-7 lg:pt-3">
                     {aboutParagraphs.map((paragraph, indice) => <p class:list={[indice === 0 ? "text-[clamp(1.2rem,1.1rem+0.6vw,1.5rem)] leading-[1.55] text-pretty" : bp.body]} data-boceto="aparece">{paragraph}</p>)}
                 </div>
             </div>
 
-            <aside class="pregunta re relative mt-[clamp(3.5rem,7vw,6rem)] -rotate-[0.7deg] lg:ml-[12%] lg:mr-[3%]" aria-labelledby="pregunta-title">
+            <aside class="pregunta relative mt-[clamp(3.5rem,7vw,6rem)] -rotate-[0.7deg] lg:ml-[12%] lg:mr-[3%]" aria-labelledby="pregunta-title">
                 <Dibujo src={FlorAzul} ancho={300} densidad={1} class="pointer-events-none absolute -right-[4.5rem] -top-[5.5rem] w-[clamp(11rem,22vw,19rem)] opacity-70" />
+                <h3 id="pregunta-title" class="resaltador absolute -top-5 left-4 z-[1] max-w-[85%] sm:left-8" data-boceto="sello">{d.questionHeading.eyebrow}</h3>
                 <CrayonFrame class="px-[clamp(1.5rem,4vw,3.5rem)] pt-[clamp(2.5rem,4.5vw,3.5rem)] pb-[clamp(1.75rem,3.5vw,2.75rem)]">
                     <p class="hand text-[clamp(1.5rem,1.1rem+1.6vw,2.5rem)] leading-[1.28] text-pretty" data-boceto="aparece">{d.questionHeading.title}</p>
                 </CrayonFrame>
-                <h3 id="pregunta-title" class="resaltador absolute -top-5 left-4 z-[1] max-w-[85%] sm:left-8" data-boceto="sello">{d.questionHeading.eyebrow}</h3>
                 <Garabato tipo="chispa" class="absolute -left-6 -bottom-6 w-9 rotate-[10deg]" color="var(--crayon-rosa)" />
                 <Garabato tipo="espiral" class="absolute -bottom-9 right-[18%] w-11" color="var(--crayon-morado)" grosor={6} />
             </aside>
@@ -238,13 +278,13 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
             <dl class="datos mt-[clamp(4rem,8vw,6.5rem)] grid grid-cols-2 gap-x-[clamp(1.5rem,4vw,3rem)] gap-y-12 px-[clamp(0.75rem,2vw,1.5rem)] lg:grid-cols-4">
                 {
                     d.facts.map((fact, indice) => (
-                        <div class:list={["dato re flex flex-col items-start gap-4", escalones[indice % escalones.length], inclinaciones[indice % inclinaciones.length]]} data-boceto="aparece">
+                        <div class:list={["dato flex flex-col-reverse items-start gap-4", escalones[indice % escalones.length], inclinaciones[indice % inclinaciones.length]]} data-boceto="aparece">
+                            <dt class="hand max-w-[20ch] text-[clamp(1.15rem,1rem+0.5vw,1.45rem)] leading-[1.25]">{fact.label}</dt>
                             <dd class="crayon titulo-dato">
                                 <span class="con-aro" data-aro={crayones[indice % crayones.length]}>
-                                    <span class="tinta tiza-suave">{fact.value}</span>
+                                    <span class="tinta tiza-suave" data-hierve="suave">{fact.value}</span>
                                 </span>
                             </dd>
-                            <dt class="hand max-w-[20ch] text-[clamp(1.15rem,1rem+0.5vw,1.45rem)] leading-[1.25]">{fact.label}</dt>
                         </div>
                     ))
                 }
@@ -261,11 +301,12 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
                 <p class:list={[bp.body, "mt-5 max-w-[56ch]"]} data-boceto="aparece">{d.chaptersHeading.body}</p>
             </div>
 
-            <ol class="recorrido relative mt-[clamp(3rem,6vw,5rem)]">
+            <div class="recorrido-caja relative mt-[clamp(3rem,6vw,5rem)]">
                 <svg class="camino" aria-hidden="true" focusable="false"></svg>
+                <ol class="recorrido">
                 {
                     chapters.map((chapter, indice) => (
-                        <li class:list={["parada re", indice % 2 === 0 ? "parada-izq" : "parada-der"]} data-boceto="aparece" data-tramo-de={indice}>
+                        <li class:list={["parada", indice % 2 === 0 ? "parada-izq" : "parada-der"]} data-boceto="aparece" data-tramo-de={indice}>
                             <div class="parada-marca">
                                 <Garabato tipo="estrella" class="parada-estrella" color="var(--crayon-amarillo)" grosor={9} />
                                 <span class="crayon parada-num" aria-hidden="true">
@@ -274,28 +315,29 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
                             </div>
                             <div class="parada-texto">
                                 <h3 class="crayon titulo-m">
-                                    <span class="tinta tiza-suave">{chapter.title}</span>
+                                    <span class="tinta tiza-suave" data-hierve="suave">{chapter.title}</span>
                                 </h3>
                                 <p class="mt-2 text-[1.05rem] leading-[1.55] text-[var(--grafito-suave)] text-pretty">{chapter.text}</p>
                             </div>
-                            {paradaArte[indice] && <Dibujo src={paradaArte[indice].src} ancho={paradaArte[indice].ancho} class="parada-dibujo re" />}
+                            {paradaArte[indice] && <Dibujo src={paradaArte[indice].src} ancho={paradaArte[indice].ancho} class="parada-dibujo" />}
                         </li>
                     ))
                 }
-            </ol>
+                </ol>
+            </div>
         </section>
 
         <!-- ============ QUIÉNES LO HICIERON ============ -->
         <section class:list={[bp.block, "pt-0 lg:pt-0"]} aria-labelledby="equipo-title">
             <div class="grid items-center gap-[clamp(2.5rem,5vw,5rem)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-                <figure class="re relative mx-auto w-full max-w-[36rem] rotate-[0.8deg]">
+                <figure class="relative mx-auto w-full max-w-[36rem] rotate-[0.8deg]">
                     <Dibujo src={EscenaArbolSol} ancho={560} densidad={1.15} pasadas={9} class="w-full" />
                     <div class="absolute bottom-[6%] left-1/2 w-[86%] -translate-x-1/2">
                         <div>
                             <Image src={GrupoUcg} alt={t("alt.pedagogyTeam")} width={1101} widths={[480, 760, 1101]} sizes="(min-width: 64em) 38vw, 78vw" class="block h-auto w-full" loading="lazy" />
                         </div>
                     </div>
-                    <Dibujo src={SelloUcg} ancho={150} pasadas={5} class="re absolute -right-2 -top-5 w-[clamp(5rem,9vw,7.5rem)] rotate-[12deg] sm:-right-6" />
+                    <Dibujo src={SelloUcg} ancho={150} pasadas={5} class="absolute -right-2 -top-5 w-[clamp(5rem,9vw,7.5rem)] rotate-[12deg] sm:-right-6" />
                 </figure>
                 <div class="min-w-0">
                     <p class="resaltador" data-boceto="sello">{d.teamHeading.eyebrow}</p>
@@ -316,7 +358,7 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
                                             <dd class="mt-2">
                                                 <ul class="lista-clase grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
                                                     {lista.map((nombre) => (
-                                                        <li class="re flex items-baseline gap-2 text-[1.05rem] leading-[1.45]">
+                                                        <li class="flex items-baseline gap-2 text-[1.05rem] leading-[1.45]">
                                                             <Garabato tipo="visto" fino class="relative top-[0.2em] w-[1.05em] flex-none" color="var(--crayon-verde-oscuro)" />
                                                             {nombre}
                                                         </li>
@@ -354,7 +396,7 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
                             <p class="lectura-tipo"><span class="resaltador">{reference.eyebrow}</span></p>
                             <div class="min-w-0">
                                 <h3 class="crayon titulo-m">
-                                    <span class="tinta tiza-suave">{reference.title}</span>
+                                    <span class="tinta tiza-suave" data-hierve="suave">{reference.title}</span>
                                 </h3>
                                 <p class="mt-2 max-w-[60ch] text-[1.05rem] leading-[1.6] text-pretty">{reference.text}</p>
                             </div>
@@ -371,8 +413,8 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
         <!-- ============ CONVERSEMOS ============ -->
         <section class:list={[bp.block, "relative pt-0 pb-0 lg:pt-0"]} aria-labelledby="modelo-cta-title">
             <div class="grid items-end gap-x-[clamp(1rem,3vw,2.5rem)] gap-y-6 lg:grid-cols-[minmax(9rem,0.3fr)_minmax(0,1fr)]">
-                <Dibujo src={Habla} ancho={240} densidad={1.4} class="re order-2 w-[clamp(8rem,17vw,15rem)] -rotate-[4deg] lg:order-1 lg:mb-[-1rem]" />
-                <div class="globo re relative order-1 rotate-[0.6deg] lg:order-2">
+                <Dibujo src={Habla} ancho={240} densidad={1.4} class="order-2 w-[clamp(8rem,17vw,15rem)] -rotate-[4deg] lg:order-1 lg:mb-[-1rem]" />
+                <div class="globo relative order-1 rotate-[0.6deg] lg:order-2">
                     <CrayonFrame color="var(--crayon-morado)" radio={34} class="px-[clamp(1.5rem,4vw,3.5rem)] py-[clamp(2rem,4vw,3.25rem)]">
                         <p class="resaltador" data-boceto="sello">{d.ctaHeading.eyebrow}</p>
                         <h2 id="modelo-cta-title" class="crayon titulo-l mt-3" data-boceto="titulo">
@@ -388,15 +430,18 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
                 </div>
             </div>
 
-            <div class="pradera mt-[clamp(3rem,6vw,5rem)] [--pradera-alto:clamp(6rem,11vw,9rem)]" aria-hidden="true">
-                <Dibujo src={Libros} ancho={120} class="absolute bottom-[1.6rem] left-[3%] w-[clamp(4.5rem,8vw,7rem)]" />
-                <Dibujo src={Arbol1} ancho={130} class="absolute bottom-[1.6rem] left-[22%] hidden w-[clamp(4.5rem,9vw,8rem)] sm:block" />
-                <Dibujo src={FlorRosa} ancho={45} class="absolute bottom-[1.3rem] left-[45%] w-[clamp(2rem,3vw,2.6rem)]" />
-                <Dibujo src={FloresAmarillas} ancho={110} class="absolute bottom-[1.2rem] right-[24%] w-[clamp(4rem,7vw,6rem)]" />
-                <Dibujo src={Arbol2} ancho={115} class="absolute bottom-[1.5rem] right-[4%] w-[clamp(4rem,8vw,7rem)]" />
+            <!-- El bosque crece sobre la cúpula con la que empieza el pie: cada
+                 planta y cada mata de césped va en su punto de la curva. -->
+            <div class="colina" aria-hidden="true">
+                {
+                    plantas.map((planta) => (
+                        <span class="planta" style={`--x:${planta.x}%;--caida:${planta.caida};--pendiente:${planta.pendiente}`}>
+                            <Dibujo src={planta.src} ancho={planta.ancho} class={planta.clase} />
+                        </span>
+                    ))
+                }
+                {matas.map((mata) => <span class="mata" style={`--x:${mata.x}%;--caida:${mata.caida};--pendiente:${mata.pendiente}`} />)}
             </div>
-            <!-- Sitio para el arco del footer (DomeSeparator absoluto: 150px en móvil, 300px desde md) -->
-            <div class="h-[170px] md:h-[330px]" aria-hidden="true"></div>
         </section>
     </article>
 </PageLayout>
@@ -813,9 +858,14 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
         [data-modelo] .parada-izq .parada-texto {
             grid-column: 4 / span 7;
         }
+        /* (texto siempre alineado a la izquierda: se lee mejor que un párrafo
+           con el margen izquierdo dentado; solo cambia de lado el bloque) */
         [data-modelo] .parada-der .parada-texto {
             grid-column: 3 / span 7;
-            text-align: right;
+            justify-self: end;
+        }
+        [data-modelo] .parada-texto {
+            max-width: 36rem;
         }
         [data-modelo] .parada-der .parada-marca {
             grid-column: 10 / span 1;
@@ -1082,19 +1132,14 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
             calc(3rem - 4px) bottom;
     }
 
-    /* ── El cursor vuelve a dibujar lo que toca ──────────────────────────
-       `.re` marca la zona sensible (también con el foco del teclado). */
-    html.boceto-activo [data-modelo] .re:is(:hover, :focus-visible) :is(.trazo, .trazo-h, .dibujo-mina),
-    html.boceto-activo [data-modelo] .boton-crayon:is(:hover, :focus-visible) .boton-color {
+    /* ── El cursor redibuja lo que se puede pulsar ───────────────────────
+       Solo reacciona lo que lleva a algún sitio: botones, enlaces, la portada
+       (descarga el documento) y los renglones de lectura (todo el renglón es
+       enlace). `.re` marca esas zonas; vale igual el foco del teclado. Las
+       ilustraciones sueltas no hacen nada al pasar por encima. */
+    html.boceto-activo [data-modelo] .re:is(:hover, :focus-visible, :focus-within) :is(.trazo, .trazo-h) {
         visibility: visible;
         animation: mp-trazo-b calc(var(--cuadro) * var(--pasos, 4)) steps(var(--pasos, 4), end) calc(var(--cuadro) * var(--espera, 0)) both;
-    }
-    /* el título bajo el cursor vuelve a pasar por lápiz, crayón y resaltador */
-    html.boceto-activo [data-modelo] [data-boceto="titulo"].hecho:hover .pal {
-        animation: mp-palabra-b calc(var(--cuadro) * 3) step-end calc(var(--cuadro) * var(--i, 0)) both;
-    }
-    html.boceto-activo [data-modelo] [data-boceto="titulo"].hecho:hover .marca {
-        animation: mp-marca-b calc(var(--cuadro) * 4) steps(4, end) calc(var(--cuadro) * (var(--i, 6) + 2)) both;
     }
     /* las hojas del cuadernillo se abren en dos cuadros */
     [data-modelo] .cuadernillo .hoja {
@@ -1102,24 +1147,196 @@ const escalones = ["lg:mt-0", "lg:mt-10", "lg:mt-3", "lg:mt-14"];
             rotate calc(var(--cuadro) * 2) steps(2, end),
             translate calc(var(--cuadro) * 2) steps(2, end);
     }
-    [data-modelo] .cuadernillo:hover .hoja-1 {
+    [data-modelo] .cuadernillo.re:is(:hover, :focus-visible) .hoja-1 {
         rotate: -8deg;
         translate: -18px 8px;
     }
-    [data-modelo] .cuadernillo:hover .hoja-2 {
+    [data-modelo] .cuadernillo.re:is(:hover, :focus-visible) .hoja-2 {
         rotate: 10deg;
         translate: 22px 10px;
     }
-    /* la parada bajo el cursor: su número cabecea, una pose por cuadro */
-    html.boceto-activo [data-modelo][data-p="0"] .parada:hover .parada-num {
-        rotate: -7deg;
+    @media (prefers-reduced-motion: reduce) {
+        [data-modelo] .cuadernillo .hoja {
+            transition: none;
+        }
     }
-    html.boceto-activo [data-modelo][data-p="1"] .parada:hover .parada-num {
-        rotate: 6deg;
+    /* ── Lo pequeño también hierve con el reloj ─────────────────────────── */
+    html.boceto-activo [data-modelo][data-f="1"] [data-hierve="suave"].vivo {
+        filter: url(#tiza-suave-2);
+    }
+    html.boceto-activo [data-modelo][data-f="2"] [data-hierve="suave"].vivo {
+        filter: url(#tiza-suave-3);
+    }
+    /* la mancha del resaltador respira; el texto no se mueve */
+    html.boceto-activo [data-modelo][data-p="1"] .resaltador {
+        background-size: 104% 110%;
+    }
+
+    /* ── Botón ───────────────────────────────────────────────────────────
+       El azul entra y sale con una transición a saltos: se puede interrumpir
+       a medias y vuelve por donde vino. */
+    [data-modelo] .boton-color {
+        visibility: visible;
+        stroke-linecap: butt;
+        stroke-dasharray: 0 1.2;
+        transition: stroke-dasharray calc(var(--cuadro) * 5) steps(5, end);
+    }
+    [data-modelo] .boton-crayon:is(:hover, :focus-visible) .boton-color {
+        stroke-dasharray: 1.2 0;
+    }
+    [data-modelo] .boton-chispas {
+        position: absolute;
+        top: -1.55rem;
+        right: -0.9rem;
+        width: 2.6rem;
+        height: 2.4rem;
+        overflow: visible;
+        opacity: 0;
+        pointer-events: none;
+    }
+    [data-modelo] .boton-chispas path {
+        fill: none;
+        stroke: var(--grafito);
+        stroke-width: 3.2;
+        stroke-linecap: round;
+    }
+    [data-modelo] .boton-crayon:is(:hover, :focus-visible) .boton-chispas {
+        opacity: 1;
+    }
+    /* con movimiento: las rayitas alternan dos dibujos y la flecha empuja */
+    html.boceto-activo [data-modelo][data-p="1"] .boton-crayon:is(:hover, :focus-visible) .boton-chispas {
+        rotate: 9deg;
+        scale: 1.18;
+    }
+    html.boceto-activo [data-modelo][data-p="1"] .boton-crayon:is(:hover, :focus-visible) .boton-flecha {
+        translate: 0 4px;
+    }
+    [data-modelo] .boton-crayon:active {
+        translate: 2px 3px;
+    }
+    [data-modelo] .boton-crayon:active .boton-fondo {
+        background: var(--crayon-azul);
+    }
+    /* la flecha de un enlace empuja hacia donde lleva */
+    html.boceto-activo [data-modelo][data-p="1"] .enlace-mano:is(:hover, :focus-visible) .enlace-flecha {
+        translate: 3px 0;
+    }
+    html.boceto-activo [data-modelo][data-p="1"] .enlace-mano:is(:hover, :focus-visible) .enlace-flecha.abajo {
+        translate: 0 3px;
+    }
+    html.boceto-activo [data-modelo][data-p="1"] .enlace-mano:is(:hover, :focus-visible) .enlace-flecha.izquierda {
+        translate: -3px 0;
+    }
+    html.boceto-activo [data-modelo][data-p="1"] .enlace-mano:is(:hover, :focus-visible) .enlace-flecha.fuera {
+        translate: 2px -2px;
+    }
+    /* la portada es un tambor: al pasar por ella, el balde suena */
+    html.boceto-activo [data-modelo][data-p="1"] .cuadernillo.re:is(:hover, :focus-visible) .balde {
+        translate: 0 -5px;
+    }
+    [data-modelo] .cuadernillo.re:focus-visible {
+        outline: 3px solid var(--crayon-azul-oscuro);
+        outline-offset: 10px;
+        border-radius: 6px;
+    }
+
+    /* Renglón de lectura: todo el renglón lleva al enlace */
+    [data-modelo] .lectura-enlace::after {
+        position: absolute;
+        inset: 0;
+        content: "";
+    }
+    [data-modelo] .lectura:is(:hover, :focus-within) .lectura-ola {
+        color: var(--crayon-azul-oscuro) !important;
+    }
+
+    /* ── Pausa ───────────────────────────────────────────────────────────── */
+    [data-modelo] .pausa {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        gap: 0.45rem;
+        color: var(--grafito-suave);
+        font-family: var(--font-hand);
+        font-size: 1.1rem;
+        line-height: 1;
+        cursor: pointer;
+    }
+    [data-modelo] .pausa[hidden] {
+        display: none;
+    }
+    [data-modelo] .pausa:hover {
+        color: var(--grafito);
+    }
+    [data-modelo] .pausa:focus-visible {
+        outline: 3px solid var(--crayon-azul-oscuro);
+        outline-offset: 4px;
+        border-radius: 6px;
+    }
+    [data-modelo] .pausa-icono {
+        width: 1.15em;
+        height: 1.15em;
+        overflow: visible;
+    }
+    [data-modelo] .pausa-icono path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    [data-modelo] .pausa-triangulo,
+    [data-modelo] .pausa[data-estado="pausado"] .pausa-barras {
+        display: none;
+    }
+    [data-modelo] .pausa[data-estado="pausado"] .pausa-triangulo {
+        display: inline;
+    }
+
+    /* ── La colina: el bosque sobre el arco del pie ──────────────────────
+       --b es el semieje vertical de la cúpula y --tope, dónde queda su punto
+       más alto dentro de esta caja (ver `enArco` arriba). */
+    [data-modelo] .colina {
+        --alto: 170px;
+        --b: 300px;
+        --tope: 20px;
+        position: relative;
+        z-index: 2;
+        height: var(--alto);
+        margin-top: clamp(6rem, 11vw, 9rem);
+        margin-inline: calc(-1 * max(1.25rem, (100vw - 1480px) / 2));
+        pointer-events: none;
+    }
+    @media (min-width: 48rem) {
+        [data-modelo] .colina {
+            --alto: 330px;
+            --b: 700px;
+            --tope: 30px;
+        }
+    }
+    [data-modelo] .planta,
+    [data-modelo] .mata {
+        position: absolute;
+        top: calc(var(--tope) + var(--b) * var(--caida));
+        left: var(--x);
+        transform-origin: 50% 100%;
+        rotate: atan2(calc(var(--b) * var(--pendiente)), 70vw);
+    }
+    [data-modelo] .planta {
+        translate: -50% calc(-100% + 0.55rem);
+    }
+    [data-modelo] .mata {
+        width: clamp(5.5rem, 9vw, 9rem);
+        aspect-ratio: 202 / 105;
+        background: url("/batucada/modelo/cesped-chico.webp") center bottom / contain no-repeat;
+        translate: -50% calc(-100% + 0.95rem);
+    }
+    html.boceto-activo [data-modelo][data-p="1"] .mata {
+        translate: calc(-50% + 2px) calc(-100% + 0.95rem);
     }
 
     @media (prefers-reduced-motion: reduce) {
-        [data-modelo] .cuadernillo .hoja {
+        [data-modelo] .boton-color {
             transition: none;
         }
     }

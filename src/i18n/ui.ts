@@ -221,6 +221,8 @@ export const ui = {
 
         /* Modelo pedagógico de la Batucada */
         "pedagogy.browseChapters": "Recorre los capítulos",
+        "pedagogy.pauseMotion": "Pausar animación",
+        "pedagogy.resumeMotion": "Reanudar animación",
 
         /* Visor de fotos a pantalla completa (mapa de Batucada) */
         "viewer.label": "Visor de fotos",
@@ -537,6 +539,8 @@ export const ui = {
 
         /* Batucada's pedagogical model */
         "pedagogy.browseChapters": "Browse the chapters",
+        "pedagogy.pauseMotion": "Pause animation",
+        "pedagogy.resumeMotion": "Resume animation",
 
         /* Full-screen photo viewer (Batucada map) */
         "viewer.label": "Photo viewer",

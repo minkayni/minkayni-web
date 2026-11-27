@@ -19,10 +19,14 @@
    - `.vivo` en cada [data-hierve] mientras está en pantalla: el trazo «hierve»
      (cambia de filtro con el reloj). Fuera de pantalla, quieto.
    - El camino del índice y los aros de las cifras se calculan aquí, en
-     píxeles, a partir de dónde quedó cada cosa. */
+     píxeles, a partir de dónde quedó cada cosa.
+   - Pausa: el botón [data-pausa] detiene el reloj y quita `.boceto-activo`
+     (todo queda dibujado y quieto). La elección se recuerda. Lo pide WCAG
+     2.2.2 para lo que se mueve sin parar más de cinco segundos. */
 
 /** Un cuadro, en ms. El mismo valor que `--cuadro` en la página. */
 const CUADRO = 140;
+const CLAVE_PAUSA = "minkayni:modelo-pausa";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** Ruido determinista: el mismo dibujo en cada visita. */
@@ -189,6 +193,7 @@ export function initBoceto(): void {
 
     /* Lo que asoma espera al siguiente cuadro del reloj para entrar. */
     const enCola: { el: Element; arriba: number; izquierda: number }[] = [];
+    let pausado = false;
 
     if (animar) {
         entradas = new IntersectionObserver(
@@ -198,7 +203,7 @@ export function initBoceto(): void {
                     entradas?.unobserve(entrada.target);
                     /* Con la pestaña oculta el navegador frena los temporizadores:
                        nadie mira, así que entra ya y no espera al reloj. */
-                    if (document.hidden) marcarVisto(entrada.target, 0);
+                    if (document.hidden || pausado) marcarVisto(entrada.target, 0);
                     else enCola.push({ el: entrada.target, arriba: entrada.boundingClientRect.top, izquierda: entrada.boundingClientRect.left });
                 });
             },
@@ -227,7 +232,7 @@ export function initBoceto(): void {
             }).observe(el);
         }
     });
-    const lista = raiz.querySelector<HTMLElement>(".recorrido");
+    const lista = raiz.querySelector<HTMLElement>(".recorrido-caja");
     if (lista) {
         trazarCamino(lista);
         if (conMedida) {
@@ -239,7 +244,35 @@ export function initBoceto(): void {
         }
     }
 
-    if (animar) html.classList.add("boceto-activo");
+    /* Pausa. El botón solo existe para quien ve movimiento. */
+    const boton = raiz.querySelector<HTMLButtonElement>("[data-pausa]");
+    const rotulo = boton?.querySelector<HTMLElement>("[data-pausa-texto]");
+    const pausar = (valor: boolean, recordar: boolean) => {
+        pausado = valor;
+        html.classList.toggle("boceto-activo", animar && !valor);
+        if (boton) boton.dataset.estado = valor ? "pausado" : "en-marcha";
+        if (boton && rotulo) rotulo.textContent = (valor ? boton.dataset.reanudar : boton.dataset.pausar) ?? rotulo.textContent;
+        if (valor) enCola.splice(0).forEach((entrada) => marcarVisto(entrada.el, 0));
+        if (!recordar) return;
+        try {
+            window.localStorage.setItem(CLAVE_PAUSA, valor ? "1" : "0");
+        } catch {
+            /* sin almacenamiento: la pausa dura lo que la visita */
+        }
+    };
+    let recordada = false;
+    try {
+        recordada = window.localStorage.getItem(CLAVE_PAUSA) === "1";
+    } catch {
+        /* sin almacenamiento */
+    }
+    if (animar) {
+        pausar(recordada, false);
+        if (boton) {
+            boton.hidden = false;
+            boton.addEventListener("click", () => pausar(!pausado, true));
+        }
+    }
     html.classList.add("boceto-listo");
     raiz.querySelectorAll("[data-boceto], [data-hierve]").forEach(vigilar);
     if (!animar) return;
@@ -248,6 +281,7 @@ export function initBoceto(): void {
        lo frena, y lo que quedara en cola entra en cuanto vuelve a marcar. */
     let cuadro = 0;
     const tic = () => {
+        if (pausado) return;
         cuadro++;
         raiz.dataset.f = String(cuadro % 3);
         raiz.dataset.p = String(cuadro % 2);

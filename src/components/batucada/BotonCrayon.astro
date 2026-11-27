@@ -1,7 +1,10 @@
 ---
-/* Botón pintado a crayón: un fondo amarillo hecho de pasadas y un borde a
-   mano. Al pasar el cursor (o al enfocarlo con el teclado) otro crayón, azul,
-   lo vuelve a pintar encima a saltos. Estilos en la página del modelo. */
+/* Botón pintado a crayón. En reposo: fondo amarillo hecho de pasadas y borde a
+   mano. Al pasar el cursor o enfocarlo con el teclado, cuadro a cuadro:
+   el borde se vuelve a trazar, otro crayón (azul) lo pinta encima de lado a
+   lado y saltan tres rayitas de énfasis, como en un cómic. Al salir, el azul
+   se despinta por donde vino. Al pulsar se hunde un cuadro. Estilos y
+   animación en la página del modelo pedagógico. */
 interface Props {
     href: string;
     class?: string;
@@ -13,12 +16,19 @@ const { href, class: className, target, rel } = Astro.props;
 ---
 
 <a class:list={["boton-crayon re", className]} href={href} target={target} rel={rel}>
-    <span class="boton-fondo" aria-hidden="true">
+    <span class="boton-fondo tiza" data-hierve="tiza" aria-hidden="true">
         <svg viewBox="0 0 100 40" preserveAspectRatio="none" focusable="false">
             <path class="boton-base" d="M-6 4 L106 1 L-6 13 L106 10 L-6 22 L106 19 L-6 31 L106 28 L-6 40 L106 38"></path>
-            <path class="boton-color" pathLength="1" style="--pasos:6;--espera:0" d="M106 5 L-6 2 L106 15 L-6 11 L106 25 L-6 21 L106 35 L-6 31 L106 42"></path>
+            <path class="boton-color" pathLength="1" d="M-6 3 L106 7 L-6 12 L106 17 L-6 22 L106 27 L-6 32 L106 37 L-6 42"></path>
         </svg>
     </span>
-    <svg class="boton-borde tiza-suave" aria-hidden="true" focusable="false"><rect width="100%" height="100%" rx="13"></rect></svg>
+    <svg class="boton-borde tiza-suave" data-hierve="suave" aria-hidden="true" focusable="false">
+        <rect class="trazo-h" width="100%" height="100%" rx="13" pathLength="1" style="--pasos:5;--espera:0"></rect>
+    </svg>
+    <svg class="boton-chispas" viewBox="0 0 44 40" aria-hidden="true" focusable="false">
+        <path d="M6 30 L2 14"></path>
+        <path d="M20 26 L22 6"></path>
+        <path d="M34 32 L42 18"></path>
+    </svg>
     <span class="boton-texto"><slot /></span>
 </a>
