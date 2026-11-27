@@ -987,7 +987,7 @@ const giros = [-3, 2.5, -1.5, 3.5];
     /* Terminada la entrada, todo queda dibujado y quieto, listo para el cursor */
     html.boceto-activo [data-modelo] .hecho .trazo,
     html.boceto-activo [data-modelo] .hecho .dibujo-mina,
-    html.boceto-activo [data-modelo] .hecho .pal,
+    html.boceto-activo [data-modelo] [data-boceto="titulo"].visto.hecho .pal,
     html.boceto-activo [data-modelo] [data-boceto].hecho {
         visibility: visible;
         animation: none;
