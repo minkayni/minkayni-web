@@ -11,6 +11,10 @@
 @theme {
     --font-display: "Aristotelica Pro Display", "Aristotelica Pro Display Fallback", "Aristotelica Pro Display Fallback Android", "Nunito", system-ui, sans-serif;
     --font-OI: "Sao Torpes", system-ui, sans-serif;
+    /* Modelo pedagógico de la Batucada: títulos a crayón y rótulos a mano
+       (Gochi Hand y Patrick Hand, OFL; ver assets/fonts). */
+    --font-crayon: "Gochi Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+    --font-hand: "Patrick Hand", "Bradley Hand", "Segoe Print", cursive;
     --color-primary: var(--primary);
     --color-secondary: var(--secondary);
     /* Azul de marca para texto pequeño (eyebrows, notas): el celeste #3fa9f5

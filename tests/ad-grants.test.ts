@@ -45,7 +45,10 @@ const KB = 1024;
     paginarla, no subir el número. */
 const MAX_HTML = 320 * KB;
 /** Todas las fuentes de la build juntas. Sin recortar eran 1.222 KB. */
-const MAX_FUENTES_TOTAL = 420 * KB;
+/* 2026-11-27: +20 KB por las dos letras a mano del modelo pedagógico de la
+   Batucada (Gochi Hand 18 KB y Patrick Hand 12 KB). El navegador solo las
+   descarga en esa página, que es la única que las usa. */
+const MAX_FUENTES_TOTAL = 440 * KB;
 /** Un peso suelto. Sin recortar, cada uno rondaba los 70 KB. */
 const MAX_FUENTE = 30 * KB;
 /** Todo el JavaScript emitido. No se carga entero en ninguna página, pero

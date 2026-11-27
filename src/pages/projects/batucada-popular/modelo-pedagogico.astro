@@ -1,24 +1,51 @@
 ---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
 import PageLayout from "@/layouts/PageLayout.astro";
 import CmsImage from "@/components/CmsImage.astro";
-import Pulseline from "@/components/batucada/Pulseline.astro";
-import Torn from "@/components/batucada/Torn.astro";
+import CrayonFrame from "@/components/batucada/CrayonFrame.astro";
 import { bp } from "@/components/batucada/tokens";
 import { batucadaModeloPedagogicoFallback } from "@/data/pages/batucada-modelo-pedagogico";
 import { strapiMediaUrl } from "@/utils/media-url";
 import { loadPageContent } from "@/utils/page-content";
 import { formatTitle, splitParagraphs } from "@/utils/rich-title";
 import { getLocale, useTranslations } from "../../../i18n";
+import Arbol1 from "@/assets/batucada-popular/modelo/arbol-1.webp";
+import Arbol2 from "@/assets/batucada-popular/modelo/arbol-2.webp";
+import Balde from "@/assets/batucada-popular/modelo/balde.webp";
+import EscenaArbolSol from "@/assets/batucada-popular/modelo/escena-arbol-sol.webp";
+import FlorAmarilla from "@/assets/batucada-popular/modelo/flor-amarilla.webp";
+import FlorMorada from "@/assets/batucada-popular/modelo/flor-morada.webp";
+import FlorRosa from "@/assets/batucada-popular/modelo/flor-rosa.webp";
+import FloresAmarillas from "@/assets/batucada-popular/modelo/flores-amarillas.webp";
+import GrupoUcg from "@/assets/batucada-popular/modelo/grupo-ucg.webp";
+import Guirnalda from "@/assets/batucada-popular/modelo/guirnalda.webp";
+import Habla from "@/assets/batucada-popular/modelo/habla.webp";
+import LeeFlores from "@/assets/batucada-popular/modelo/lee-flores.webp";
+import LibroAbierto from "@/assets/batucada-popular/modelo/libro-abierto.webp";
+import Libros from "@/assets/batucada-popular/modelo/libros.webp";
+import LineaTiempo2022 from "@/assets/batucada-popular/modelo/lt-2022.webp";
+import LineaTiempo2024 from "@/assets/batucada-popular/modelo/lt-2024.webp";
+import RamoAzul from "@/assets/batucada-popular/modelo/ramo-azul.webp";
+import SelloUcg from "@/assets/batucada-popular/modelo/sello-ucg.webp";
+import SiluetaCian from "@/assets/batucada-popular/modelo/silueta-cian.webp";
 
-/* Contenido: single type `batucada-pedagogy-page` en Strapi, con fallback local. */
+/* Contenido: single type `batucada-pedagogy-page` en Strapi, con fallback local.
+
+   La piel de esta página sigue la línea gráfica del propio documento: papel
+   blanco, títulos a crayón (Gochi Hand), etiquetas de resaltador amarillo,
+   marcos dibujados a mano y las ilustraciones del PDF (árboles, flores, césped,
+   el balde-tambor, las siluetas que hablan). Las ilustraciones son del
+   documento, obra de la Universidad Casa Grande para la Batucada; los marcos
+   y el resaltador se aplican con `border-image` y fondos para que escalen con
+   el texto. Todo lo decorativo va con alt vacío. */
 const locale = getLocale(Astro.url);
 const t = useTranslations(locale);
 const d = await loadPageContent("batucadaPedagogyPage", batucadaModeloPedagogicoFallback, locale);
 
-/* El PDF vive en la Media Library del CMS (pesa más de lo que Cloudflare
-   admite dentro del sitio) y se sirve por el proxy /media. Sin archivo no hay
-   botón: la página sigue contando el documento, pero no promete una descarga
-   que no existe. */
+/* El PDF vive en la Media Library del CMS y se sirve por el proxy /media. Sin
+   archivo no hay botón: la página cuenta el documento, pero no promete una
+   descarga que no existe. */
 const pdfUrl = d.file?.url ? strapiMediaUrl(d.file.url, import.meta.env.STRAPI_URL ?? "", 0) : "";
 /* Strapi guarda el peso en KB decimales (bytes / 1000). */
 const megabytes = d.file?.size ? Math.round(d.file.size / 1000) : 0;
@@ -29,174 +56,388 @@ const chapters = d.chapters.filter((chapter) => chapter?.title);
 const team = d.team.filter((entry) => entry?.title && entry?.description);
 const references = d.references.filter((reference) => reference?.title && reference?.href);
 
-const cardShadows = ["shadow-[6px_6px_0_var(--color-bp-blue)]", "rotate-[0.6deg] shadow-[6px_6px_0_var(--accent)]", "-rotate-[0.6deg] shadow-[6px_6px_0_var(--bg-black)]"];
+/* Dibujos al margen del índice (solo en pantallas anchas): cada uno al lado
+   del capítulo que ilustra en el documento. */
+const marginArt: Record<number, { src: ImageMetadata; width: number; rotate: string }> = {
+    0: { src: LineaTiempo2022, width: 190, rotate: "-rotate-3" },
+    1: { src: Balde, width: 120, rotate: "rotate-6" },
+    3: { src: LineaTiempo2024, width: 190, rotate: "rotate-2" },
+    5: { src: LeeFlores, width: 170, rotate: "-rotate-2" },
+    8: { src: SiluetaCian, width: 120, rotate: "rotate-3" },
+    10: { src: LibroAbierto, width: 130, rotate: "-rotate-6" },
+};
+
+const tilts = ["rotate-[0.6deg]", "-rotate-[0.8deg]", "rotate-[0.3deg]"];
 ---
 
 <PageLayout title={t("page.batucadaPedagogy")} showHero={false} description={d.seo.metaDescription}>
-    <article class="overflow-clip bg-white text-black">
-        <header
-            class:list={[bp.edge, bp.fieldInk, "grid items-center gap-[clamp(2.25rem,5vw,4.5rem)] pt-[calc(90px+clamp(2.25rem,5vw,4.5rem))] pb-[clamp(3rem,6vw,5.5rem)] lg:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.5fr)]"]}
-            aria-labelledby="modelo-title"
-        >
-            <div class="min-w-0">
-                <a class="inline-flex min-h-11 items-center gap-2 border-b-2 border-current text-[0.78rem] font-black uppercase tracking-[0.14em] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-bp-blue" href={d.backLink.href} data-bp-hero><span aria-hidden="true">←</span> {d.backLink.text}</a>
-                <p class:list={[bp.eyebrow, "mt-[clamp(1rem,2.5vw,2rem)] text-bp-blue"]} data-bp-hero>{d.hero.eyebrow}</p>
-                <h1 id="modelo-title" class="font-bp mt-[clamp(1rem,2.5vw,2rem)] max-w-[15ch] text-balance text-[clamp(2.2rem,4.6vw,5rem)] uppercase leading-[0.96] tracking-[-0.03em]" data-bp-hero set:html={formatTitle(d.hero.title, "text-bp-blue")} />
-                <p class:list={[bp.body, "mt-7 max-w-[58ch]"]} data-bp-hero>{d.hero.body}</p>
+    <!-- Textura de crayón para los títulos: ruido que desplaza y agujerea el
+         trazo. Un solo filtro para toda la página. -->
+    <svg aria-hidden="true" width="0" height="0" class="absolute" focusable="false">
+        <filter id="crayon" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" result="papel"></feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="papel" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="trazo"></feDisplacementMap>
+            <feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="2" seed="3" result="grano"></feTurbulence>
+            <feColorMatrix in="grano" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.4 -0.5" result="huecos"></feColorMatrix>
+            <feComposite in="trazo" in2="huecos" operator="in"></feComposite>
+        </filter>
+    </svg>
 
-                <div class="mt-[clamp(1.75rem,4vw,3rem)] flex flex-col flex-wrap items-stretch gap-x-6 gap-y-4 sm:flex-row sm:items-center" data-bp-hero>
-                    {
-                        pdfUrl && (
-                            <a class:list={[bp.button, "bg-accent text-black hover:shadow-[5px_5px_0_var(--bg-white)] focus-visible:outline-accent"]} href={pdfUrl} target="_blank" rel="noopener noreferrer">
-                                {d.downloadLabel} <span class="ml-2" aria-hidden="true">↓</span>
-                                <span class="sr-only">{t("transparency.opensPdf")}</span>
-                            </a>
-                        )
-                    }
-                    <a class:list={[bp.textLink, "justify-center focus-visible:outline-bp-blue"]} href="#capitulos">{t("pedagogy.browseChapters")} <span class={bp.textLinkArrow} aria-hidden="true">↘</span></a>
+    <article class="papel overflow-clip text-[var(--grafito)]" data-modelo>
+        <!-- ============ PORTADA ============ -->
+        <header class:list={[bp.edge, "relative pt-[calc(90px+clamp(2rem,5vw,4rem))]"]} aria-labelledby="modelo-title">
+            <div class="grid items-center gap-[clamp(2.5rem,5vw,4.5rem)] pb-[clamp(3rem,7vw,6rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.6fr)]">
+                <div class="min-w-0">
+                    <a class="hand inline-flex min-h-11 items-center gap-2 text-[1.15rem] text-[var(--crayon-azul-oscuro)] underline decoration-wavy decoration-2 underline-offset-[6px] hover:text-[var(--grafito)] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[var(--crayon-azul)]" href={d.backLink.href} data-bp-hero>
+                        <span aria-hidden="true">←</span>
+                        {d.backLink.text}
+                    </a>
+                    <p class="resaltador mt-[clamp(1.25rem,3vw,2.25rem)]" data-bp-hero>{d.hero.eyebrow}</p>
+                    <h1 id="modelo-title" class="crayon mt-[clamp(0.75rem,2vw,1.5rem)] max-w-[16ch] text-balance text-[clamp(2.5rem,5.6vw,5.4rem)] leading-[1.02]" data-bp-hero>
+                        <span set:html={formatTitle(d.hero.title, "marca")} />
+                    </h1>
+                    <p class:list={[bp.body, "mt-[clamp(1.5rem,3vw,2.25rem)] max-w-[56ch]"]} data-bp-hero>{d.hero.body}</p>
+
+                    <div class="mt-[clamp(1.75rem,4vw,3rem)] flex flex-col flex-wrap items-stretch gap-x-6 gap-y-4 sm:flex-row sm:items-center" data-bp-hero>
+                        {
+                            pdfUrl && (
+                                <a class="boton-crayon" href={pdfUrl} target="_blank" rel="noopener noreferrer">
+                                    {d.downloadLabel} <span aria-hidden="true">↓</span>
+                                    <span class="sr-only">{t("transparency.opensPdf")}</span>
+                                </a>
+                            )
+                        }
+                        <a class="hand group inline-flex min-h-11 items-center justify-center gap-2 text-[1.3rem] text-[var(--grafito)] underline decoration-[var(--crayon-azul)] decoration-wavy decoration-2 underline-offset-[7px] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[var(--crayon-azul)]" href="#capitulos">
+                            {t("pedagogy.browseChapters")} <span class="spring text-[1.2em] group-hover:translate-y-[0.2rem] motion-reduce:transition-none" aria-hidden="true">↓</span>
+                        </a>
+                    </div>
+                    {pdfUrl && documentNote && <p class="hand mt-4 text-[1.1rem] text-[var(--grafito-suave)]" data-bp-hero>{documentNote}</p>}
                 </div>
-                {pdfUrl && documentNote && <p class="mt-4 text-[0.82rem] font-black uppercase tracking-[0.12em] text-bp-dim" data-bp-hero>{documentNote}</p>}
+
+                <figure class="relative mx-auto w-full max-w-[21rem] lg:max-w-none" data-bp-hero>
+                    <CrayonFrame class="rotate-[1.5deg] p-[clamp(0.9rem,2vw,1.3rem)]">
+                        <CmsImage media={d.cover} fallback={d.coverLocalImage} alt={t("alt.pedagogyCover")} class="block aspect-[900/1273] h-auto w-full object-cover" widths={[360, 540, 720]} sizes="(min-width: 64em) 28vw, 21rem" loading="eager" />
+                    </CrayonFrame>
+                    <Image src={Balde} alt="" width={150} class="sticker absolute -bottom-6 -left-7 w-[clamp(5.5rem,9vw,8rem)] -rotate-[8deg]" loading="eager" />
+                    <Image src={FlorAmarilla} alt="" width={120} class="sticker absolute -top-8 -right-4 w-[clamp(3.5rem,5vw,4.5rem)] rotate-[10deg]" loading="eager" />
+                    <Image src={FlorRosa} alt="" width={90} class="sticker absolute top-[38%] -right-7 w-[clamp(2.4rem,3.6vw,3.2rem)] -rotate-[12deg]" loading="eager" />
+                </figure>
             </div>
 
-            <figure class:list={[bp.visual, "mx-auto w-full max-w-[22rem] rotate-[1.4deg] lg:mr-[clamp(1.25rem,2.5vw,2.5rem)] lg:max-w-none"]} data-bp-hero>
-                <span class:list={[bp.echoPlate, "border-white bg-bp-blue"]} aria-hidden="true"></span>
-                <div class:list={[bp.frame, "aspect-[900/1273] border-white"]}>
-                    <span class:list={[bp.tape, bp.tapeTL]} aria-hidden="true"></span>
-                    <CmsImage media={d.cover} fallback={d.coverLocalImage} alt={t("alt.pedagogyCover")} class="block h-full w-full object-cover" widths={[360, 540, 720]} sizes="(min-width: 64em) 26vw, 22rem" loading="eager" />
-                    <span class:list={[bp.tape, bp.tapeBR]} aria-hidden="true"></span>
-                </div>
-            </figure>
+            <!-- Pradera: el horizonte dibujado que cierra la portada del documento -->
+            <div class="pradera" aria-hidden="true">
+                <Image src={Arbol1} alt="" width={194} class="absolute bottom-[1.6rem] left-[4%] w-[clamp(4.5rem,9vw,8rem)]" loading="eager" />
+                <Image src={Arbol2} alt="" width={176} class="absolute bottom-[1.8rem] left-[15%] hidden w-[clamp(4rem,8vw,7rem)] sm:block" loading="eager" />
+                <Image src={FlorMorada} alt="" width={95} class="absolute bottom-[1.4rem] left-[36%] w-[clamp(2rem,3.4vw,3rem)]" loading="eager" />
+                <Image src={FlorAmarilla} alt="" width={119} class="absolute bottom-[1.2rem] right-[22%] w-[clamp(2.4rem,4vw,3.6rem)]" loading="eager" />
+                <Image src={Arbol2} alt="" width={176} class="absolute bottom-[1.5rem] right-[4%] w-[clamp(4rem,8vw,7rem)]" loading="eager" />
+                <Image src={FlorRosa} alt="" width={87} class="absolute bottom-[1.3rem] right-[13%] w-[clamp(2rem,3vw,2.6rem)]" loading="eager" />
+            </div>
         </header>
-
-        <Pulseline items={d.pulseline.map((item) => item.text ?? "")} />
 
         <!-- ============ EL DOCUMENTO ============ -->
         <section class={bp.block} aria-labelledby="documento-title" data-bp-scene>
-            <div class="grid items-start gap-[clamp(2.25rem,5vw,4.5rem)] lg:grid-cols-[minmax(0,1.08fr)_minmax(20rem,0.92fr)]">
+            <div class="grid items-start gap-[clamp(2.5rem,5vw,4.5rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)]">
                 <div class="min-w-0">
-                    <p class:list={[bp.eyebrow, "text-primary"]} data-bp-hit>{d.aboutHeading.eyebrow}</p>
-                    <h2 data-scroll-float id="documento-title" class:list={[bp.h2, "max-w-[15ch]"]} data-bp-hit set:html={formatTitle(d.aboutHeading.title, "text-primary")} />
+                    <p class="resaltador" data-bp-hit>{d.aboutHeading.eyebrow}</p>
+                    <h2 data-scroll-float id="documento-title" class="crayon mt-4 max-w-[18ch] text-balance text-[clamp(2rem,4.2vw,3.9rem)] leading-[1.05]" data-bp-hit>
+                        <span set:html={formatTitle(d.aboutHeading.title, "marca")} />
+                    </h2>
                     <div class="mt-7 grid max-w-[60ch] gap-5">
                         {aboutParagraphs.map((paragraph) => <p class={bp.body} data-bp-hit>{paragraph}</p>)}
                     </div>
                 </div>
 
-                <aside class:list={[bp.note, "lg:mt-[clamp(2rem,5vw,4.5rem)]"]} data-bp-hit aria-labelledby="pregunta-title">
-                    <span class:list={[bp.tape, bp.tapeTL]} aria-hidden="true"></span>
-                    <h3 id="pregunta-title" class:list={[bp.eyebrow, "text-primary"]}>{d.questionHeading.eyebrow}</h3>
-                    <p class="mt-5 font-display text-[clamp(1.2rem,1.1rem+0.6vw,1.55rem)] font-black leading-[1.35] text-pretty">{d.questionHeading.title}</p>
-                    <span class:list={[bp.tape, bp.tapeBR]} aria-hidden="true"></span>
+                <aside class="relative mt-6 lg:mt-[clamp(2.5rem,6vw,5rem)]" data-bp-hit aria-labelledby="pregunta-title">
+                    <h3 id="pregunta-title" class="resaltador absolute -top-5 left-4 z-[1] max-w-[85%] sm:left-6">{d.questionHeading.eyebrow}</h3>
+                    <CrayonFrame class="px-[clamp(1.5rem,3vw,2.5rem)] pt-[clamp(2.25rem,4vw,3rem)] pb-[clamp(1.5rem,3vw,2.25rem)]">
+                        <p class="hand text-[clamp(1.35rem,1.2rem+0.7vw,1.8rem)] leading-[1.4] text-pretty">{d.questionHeading.title}</p>
+                    </CrayonFrame>
+                    <Image src={Guirnalda} alt="" width={465} class="pointer-events-none absolute -bottom-9 right-2 w-[clamp(9rem,18vw,15rem)]" loading="lazy" />
                 </aside>
             </div>
 
-            <dl class="mt-[clamp(2.5rem,6vw,5rem)] grid grid-cols-2 gap-x-[clamp(1.25rem,3vw,2.5rem)] gap-y-8 border-t-[3px] border-black pt-[clamp(1.5rem,3vw,2.25rem)] lg:grid-cols-4" data-bp-clave>
+            <dl class="mt-[clamp(3rem,7vw,6rem)] grid grid-cols-2 gap-x-[clamp(1rem,3vw,2.5rem)] gap-y-10 lg:grid-cols-4" data-bp-clave>
                 {
-                    d.facts.map((fact) => (
-                        <div class="flex flex-col-reverse justify-end gap-2">
-                            <dt class="max-w-[22ch] text-[0.95rem] leading-[1.45]">{fact.label}</dt>
-                            <dd class="font-bp text-[clamp(1.6rem,3.2vw,3.1rem)] leading-none tracking-[-0.03em] text-primary">{fact.value}</dd>
+                    d.facts.map((fact, index) => (
+                        <div class:list={["flex flex-col items-start gap-1", tilts[index % tilts.length]]}>
+                            <dd class="crayon dato text-[clamp(2.2rem,4.4vw,4rem)] leading-none text-[var(--crayon-azul-oscuro)]">{fact.value}</dd>
+                            <dt class="hand max-w-[20ch] text-[clamp(1.1rem,1rem+0.4vw,1.35rem)] leading-[1.3]">{fact.label}</dt>
                         </div>
                     ))
                 }
             </dl>
         </section>
 
-        <Torn color="var(--bg-white)" border={1} field="none" />
+        <!-- ============ ÍNDICE ============ -->
+        <section id="capitulos" class:list={[bp.block, "relative scroll-mt-[92px] pt-0 lg:pt-0"]} aria-labelledby="capitulos-title" data-bp-scene>
+            <p class="resaltador" data-bp-hit>{d.chaptersHeading.eyebrow}</p>
+            <h2 data-scroll-float id="capitulos-title" class="crayon mt-4 max-w-[16ch] text-balance text-[clamp(2rem,4.2vw,3.9rem)] leading-[1.05]" data-bp-hit>
+                <span set:html={formatTitle(d.chaptersHeading.title, "marca")} />
+            </h2>
+            <p class:list={[bp.body, "mt-5 max-w-[58ch]"]} data-bp-hit>{d.chaptersHeading.body}</p>
 
-        <!-- ============ CAPÍTULOS ============ -->
-        <section id="capitulos" class:list={[bp.block, bp.fieldInk, "scroll-mt-[92px]"]} aria-labelledby="capitulos-title" data-bp-scene>
-            <p class:list={[bp.eyebrow, "text-bp-blue"]} data-bp-hit>{d.chaptersHeading.eyebrow}</p>
-            <h2 data-scroll-float id="capitulos-title" class:list={[bp.h2, "max-w-[15ch]"]} data-bp-hit set:html={formatTitle(d.chaptersHeading.title, "text-bp-blue")} />
-            <p class:list={[bp.body, "mt-5 max-w-[58ch] text-bp-dim"]} data-bp-hit>{d.chaptersHeading.body}</p>
-
-            <ol class="mt-[clamp(2rem,4.5vw,3.5rem)] border-t-[3px] border-white" data-bp-clave>
+            <ol class="mt-[clamp(2rem,4.5vw,3.5rem)] max-w-[52rem] lg:mr-[clamp(12rem,22vw,18rem)]" data-bp-clave>
                 {
-                    chapters.map((chapter) => (
-                        <li class="grid grid-cols-[3.5rem_minmax(0,1fr)] items-baseline gap-x-5 gap-y-[0.4rem] border-b-2 border-dashed border-white/30 py-[clamp(1.15rem,2vw,1.6rem)] sm:grid-cols-[3.5rem_minmax(13rem,0.62fr)_minmax(0,1fr)]">
-                            <span class="font-bp row-span-2 text-[1.35rem] text-bp-blue sm:row-span-1" aria-hidden="true">
+                    chapters.map((chapter, index) => (
+                        <li class="relative grid grid-cols-[2.4rem_minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b-2 border-dotted border-[var(--grafito-suave)]/60 py-[clamp(1.1rem,2vw,1.5rem)]">
+                            <svg class="estrella row-span-2 w-[2rem] self-start" viewBox="0 0 48 48" aria-hidden="true">
+                                <path d="M24 4 L30 18 L45 19 L33 29 L37 44 L24 36 L11 44 L15 29 L3 19 L18 18 Z" fill="var(--crayon-amarillo)" stroke="var(--crayon-amarillo-oscuro)" stroke-width="2.5" stroke-linejoin="round" />
+                            </svg>
+                            <h3 class="crayon text-[clamp(1.35rem,1.6vw,1.85rem)] leading-[1.15]">{chapter.title}</h3>
+                            <span class="hand text-[1.35rem] text-[var(--crayon-azul-oscuro)]" aria-hidden="true">
                                 {chapter.number}
                             </span>
-                            <h3 class="font-display text-[clamp(1.2rem,1.4vw,1.55rem)] font-black leading-[1.2]">{chapter.title}</h3>
-                            <p class="col-start-2 max-w-[58ch] text-base leading-[1.55] text-bp-dim sm:col-start-auto">{chapter.text}</p>
+                            <p class="col-start-2 max-w-[58ch] text-[1.02rem] leading-[1.55] text-[var(--grafito-suave)] sm:col-end-4">{chapter.text}</p>
+                            {marginArt[index] && <Image src={marginArt[index].src} alt="" width={marginArt[index].width} class:list={["pointer-events-none absolute left-[calc(100%+clamp(1.5rem,3vw,3rem))] top-1/2 hidden -translate-y-1/2 lg:block", marginArt[index].rotate]} style={`width:${marginArt[index].width}px`} loading="lazy" />}
                         </li>
                     ))
                 }
             </ol>
+            <Image src={FloresAmarillas} alt="" width={411} class="pointer-events-none absolute right-[max(1.25rem,calc((100vw-1480px)/2))] bottom-0 hidden w-[clamp(7rem,12vw,11rem)] lg:block" loading="lazy" />
         </section>
-
-        <Torn color="var(--bg-black)" border={3} field="ink" />
 
         <!-- ============ QUIÉNES LO HICIERON ============ -->
-        <section class={bp.block} aria-labelledby="equipo-title" data-bp-scene>
-            <p class:list={[bp.eyebrow, "text-primary"]} data-bp-hit>{d.teamHeading.eyebrow}</p>
-            <h2 data-scroll-float id="equipo-title" class:list={[bp.h2, "max-w-[14ch]"]} data-bp-hit set:html={formatTitle(d.teamHeading.title, "text-primary")} />
-            <p class:list={[bp.body, "mt-7 max-w-[62ch]"]} data-bp-hit>{d.teamHeading.body}</p>
-
-            <dl class="mt-[clamp(2rem,4.5vw,3.5rem)] border-t-[3px] border-black" data-bp-clave>
-                {
-                    team.map((entry) => (
-                        <div class="grid gap-x-[clamp(1.5rem,4vw,3.5rem)] gap-y-2 border-b-2 border-dashed border-black/25 py-[clamp(1.15rem,2vw,1.6rem)] sm:grid-cols-[minmax(13rem,0.42fr)_minmax(0,1fr)]">
-                            <dt class:list={[bp.eyebrow, "leading-[1.5] text-primary"]}>{entry.title}</dt>
-                            <dd class="max-w-[62ch] text-[1.05rem] leading-[1.6]">{entry.description}</dd>
-                        </div>
-                    ))
-                }
-            </dl>
+        <section class:list={[bp.block, "pt-0 lg:pt-0"]} aria-labelledby="equipo-title" data-bp-scene>
+            <div class="grid items-center gap-[clamp(2.5rem,5vw,4.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+                <figure class="relative mx-auto w-full max-w-[36rem]" data-bp-hit>
+                    <Image src={EscenaArbolSol} alt="" width={720} widths={[480, 720]} sizes="(min-width: 64em) 36rem, 90vw" quality={72} class="block h-auto w-full" loading="lazy" />
+                    <Image src={GrupoUcg} alt={t("alt.pedagogyTeam")} width={1101} widths={[480, 760, 1101]} sizes="(min-width: 64em) 40vw, 80vw" class="absolute bottom-[6%] left-1/2 w-[86%] -translate-x-1/2" loading="lazy" />
+                    <Image src={SelloUcg} alt="" width={287} class="sticker absolute -right-2 -top-4 w-[clamp(5rem,9vw,7.5rem)] rotate-[12deg] sm:-right-6" loading="lazy" />
+                </figure>
+                <div class="min-w-0">
+                    <p class="resaltador" data-bp-hit>{d.teamHeading.eyebrow}</p>
+                    <h2 data-scroll-float id="equipo-title" class="crayon mt-4 max-w-[16ch] text-balance text-[clamp(2rem,4.2vw,3.9rem)] leading-[1.05]" data-bp-hit>
+                        <span set:html={formatTitle(d.teamHeading.title, "marca")} />
+                    </h2>
+                    <p class:list={[bp.body, "mt-6 max-w-[58ch]"]} data-bp-hit>{d.teamHeading.body}</p>
+                    <dl class="mt-[clamp(1.75rem,3.5vw,2.75rem)] grid gap-5" data-bp-clave>
+                        {
+                            team.map((entry) => (
+                                <div class="grid gap-1 border-l-[5px] border-[var(--crayon-verde)] pl-5">
+                                    <dt class="hand text-[1.25rem] leading-[1.3] text-[var(--crayon-morado)]">{entry.title}</dt>
+                                    <dd class="max-w-[60ch] text-[1.02rem] leading-[1.6]">{entry.description}</dd>
+                                </div>
+                            ))
+                        }
+                    </dl>
+                </div>
+            </div>
         </section>
 
-        <Torn color="var(--bg-white)" border={2} field="none" />
-
         <!-- ============ ANEXOS Y REFERENCIAS ============ -->
-        <section id="referencias" class:list={[bp.block, bp.fieldPurple, "scroll-mt-[92px]"]} aria-labelledby="referencias-title" data-bp-scene>
-            <p class={bp.eyebrow} data-bp-hit>{d.referencesHeading.eyebrow}</p>
-            <h2 data-scroll-float id="referencias-title" class:list={[bp.h2, "max-w-[14ch]"]} data-bp-hit set:html={formatTitle(d.referencesHeading.title, "text-accent")} />
+        <section id="referencias" class:list={[bp.block, "relative scroll-mt-[92px] pt-0 lg:pt-0"]} aria-labelledby="referencias-title" data-bp-scene>
+            <p class="resaltador" data-bp-hit>{d.referencesHeading.eyebrow}</p>
+            <h2 data-scroll-float id="referencias-title" class="crayon mt-4 max-w-[16ch] text-balance text-[clamp(2rem,4.2vw,3.9rem)] leading-[1.05]" data-bp-hit>
+                <span set:html={formatTitle(d.referencesHeading.title, "marca")} />
+            </h2>
             <p class:list={[bp.body, "mt-5 max-w-[56ch]"]} data-bp-hit>{d.referencesHeading.body}</p>
 
-            <ul class="mt-[clamp(2rem,4.5vw,3.5rem)] grid grid-cols-[repeat(auto-fit,minmax(min(19rem,100%),1fr))] gap-[clamp(1.5rem,2.5vw,2.25rem)]" data-bp-clave>
+            <ul class="mt-[clamp(2.5rem,5vw,4rem)] grid grid-cols-[repeat(auto-fit,minmax(min(19rem,100%),1fr))] gap-x-[clamp(1.5rem,3vw,2.5rem)] gap-y-[clamp(2.5rem,4vw,3.5rem)]" data-bp-clave>
                 {
-                    references.map((reference, index) => (
-                        <li class:list={["grid content-start gap-4 border-[3px] border-black bg-white p-[clamp(1.5rem,2.5vw,2rem)] text-black", cardShadows[index % 3]]}>
-                            <p class:list={[bp.eyebrow, "text-primary"]}>{reference.eyebrow}</p>
-                            <h3 class="font-display text-[clamp(1.3rem,1.5vw,1.6rem)] font-black leading-[1.2]">{reference.title}</h3>
-                            <p class="text-base leading-[1.6]">{reference.text}</p>
-                            <a
-                                href={reference.href}
-                                target={reference.external ? "_blank" : undefined}
-                                rel={reference.external ? "noopener noreferrer" : undefined}
-                                class="mt-1 inline-flex min-h-11 w-fit items-center gap-2 border-b-2 border-current text-[0.78rem] font-black uppercase tracking-[0.14em] text-primary transition hover:text-black focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-primary"
-                            >
-                                {reference.linkText || reference.title} <span aria-hidden="true">{reference.external ? "↗" : "→"}</span>
-                                {reference.external && <span class="sr-only">{t("transparency.opensNewTab")}</span>}
-                            </a>
-                        </li>
-                    ))
+                    references.map((reference, index) => {
+                        /* Alternan el marco de flores del documento (border-image) y el
+                           marco a crayón vectorial, en azul o verde. */
+                        const flowers = index % 3 === 1;
+                        const Card = flowers ? "div" : CrayonFrame;
+                        return (
+                            <li class:list={["relative", tilts[index % tilts.length]]}>
+                                <Card class:list={["grid content-start gap-3 pt-[clamp(2rem,3vw,2.5rem)] pb-[clamp(1.5rem,2.5vw,2rem)]", flowers ? "crayon-frame-purple px-[clamp(2.75rem,4vw,3.25rem)]" : "px-[clamp(1.5rem,2.5vw,2rem)]"]} {...(flowers ? {} : { color: index % 3 === 0 ? "var(--crayon-azul)" : "var(--crayon-verde)" })}>
+                                    <h3 class="crayon text-[clamp(1.35rem,1.6vw,1.75rem)] leading-[1.15]">{reference.title}</h3>
+                                    <p class="text-[1.02rem] leading-[1.6]">{reference.text}</p>
+                                    <a
+                                        href={reference.href}
+                                        target={reference.external ? "_blank" : undefined}
+                                        rel={reference.external ? "noopener noreferrer" : undefined}
+                                        class="hand mt-1 inline-flex min-h-11 w-fit items-center gap-2 text-[1.25rem] text-[var(--crayon-azul-oscuro)] underline decoration-wavy decoration-2 underline-offset-[6px] hover:text-[var(--grafito)] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[var(--crayon-azul)]"
+                                    >
+                                        {reference.linkText || reference.title} <span aria-hidden="true">{reference.external ? "↗" : "→"}</span>
+                                        {reference.external && <span class="sr-only">{t("transparency.opensNewTab")}</span>}
+                                    </a>
+                                </Card>
+                                <p class="resaltador absolute -top-4 left-4 max-w-[85%]">{reference.eyebrow}</p>
+                            </li>
+                        );
+                    })
                 }
             </ul>
         </section>
 
-        <Torn color="var(--primary)" border={1} flip field="purple" />
+        <!-- ============ CONVERSEMOS ============ -->
+        <section class:list={[bp.block, "relative pt-0 pb-0 lg:pt-0"]} aria-labelledby="modelo-cta-title" data-bp-scene>
+            <div class="grid items-center gap-[clamp(2rem,4vw,3.5rem)] lg:grid-cols-[minmax(10rem,0.35fr)_minmax(0,1fr)]">
+                <Image src={Habla} alt="" width={356} class="mx-auto w-[clamp(9rem,18vw,15rem)] -rotate-[4deg]" loading="lazy" data-bp-hit />
+                <div class="text-center lg:text-left">
+                    <p class="resaltador" data-bp-hit>{d.ctaHeading.eyebrow}</p>
+                    <h2 data-scroll-float id="modelo-cta-title" class="crayon mt-4 max-w-[16ch] text-balance text-[clamp(2.2rem,4.8vw,4.6rem)] leading-[1.02] lg:max-w-none" data-bp-hit>
+                        <span set:html={formatTitle(d.ctaHeading.title, "marca")} />
+                    </h2>
+                    <div class="mt-[clamp(1.75rem,3.5vw,2.75rem)] flex flex-col flex-wrap items-stretch justify-center gap-x-6 gap-y-4 sm:flex-row sm:items-center lg:justify-start" data-bp-hit>
+                        <a class="boton-crayon" href={d.ctaPrimary.href} target="_blank" rel="noopener noreferrer">{d.ctaPrimary.text}</a>
+                        <a class="hand group inline-flex min-h-11 items-center justify-center gap-2 text-[1.3rem] text-[var(--grafito)] underline decoration-[var(--crayon-azul)] decoration-wavy decoration-2 underline-offset-[7px] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[var(--crayon-azul)]" href={d.ctaSecondary.href}>
+                            <span class="spring text-[1.2em] group-hover:-translate-x-[0.2rem] motion-reduce:transition-none" aria-hidden="true">←</span> {d.ctaSecondary.text}
+                        </a>
+                    </div>
+                </div>
+            </div>
 
-        <section
-            class:list={[bp.block, bp.fieldBlue, bp.predome, "grid items-center gap-[clamp(2.25rem,5vw,4.5rem)]", "[background-image:url(/batucada/semitono-soft.webp),var(--bp-rings-br)] [background-size:cover,auto] [background-blend-mode:multiply,normal]"]}
-            aria-labelledby="modelo-cta-title"
-            data-bp-scene
-        >
-            <div>
-                <p class={bp.eyebrow} data-bp-hit>{d.ctaHeading.eyebrow}</p>
-                <h2 data-scroll-float id="modelo-cta-title" class:list={[bp.riso, "font-bp mt-4 max-w-[14ch] text-balance text-[clamp(2.2rem,4.4vw,5rem)] uppercase leading-[0.96] tracking-[-0.03em]"]} data-bp-hit set:html={formatTitle(d.ctaHeading.title)} />
+            <div class="pradera mt-[clamp(3rem,6vw,5rem)] [--pradera-alto:clamp(6rem,11vw,9rem)]" aria-hidden="true">
+                <Image src={Libros} alt="" width={206} class="absolute bottom-[1.6rem] left-[3%] w-[clamp(4.5rem,8vw,7rem)]" loading="lazy" />
+                <Image src={Arbol1} alt="" width={194} class="absolute bottom-[1.6rem] left-[22%] hidden w-[clamp(4.5rem,9vw,8rem)] sm:block" loading="lazy" />
+                <Image src={FlorRosa} alt="" width={87} class="absolute bottom-[1.3rem] left-[45%] w-[clamp(2rem,3vw,2.6rem)]" loading="lazy" />
+                <Image src={RamoAzul} alt="" width={662} class="absolute bottom-[1.2rem] right-[24%] w-[clamp(4rem,7vw,6rem)]" loading="lazy" />
+                <Image src={Arbol2} alt="" width={176} class="absolute bottom-[1.5rem] right-[4%] w-[clamp(4rem,8vw,7rem)]" loading="lazy" />
             </div>
-            <div class="flex flex-col flex-wrap items-stretch gap-x-6 gap-y-4 text-center sm:flex-row sm:items-center sm:text-left" data-bp-hit>
-                <a class:list={[bp.button, bp.buttonInk, "focus-visible:outline-black"]} href={d.ctaPrimary.href} target="_blank" rel="noopener noreferrer">{d.ctaPrimary.text}</a>
-                <a class:list={[bp.textLink, "justify-center focus-visible:outline-black"]} href={d.ctaSecondary.href}>{d.ctaSecondary.text} <span class={bp.textLinkArrow} aria-hidden="true">↖</span></a>
-            </div>
+            <!-- Sitio para el arco del footer (DomeSeparator absoluto: 150px en móvil, 300px desde md) -->
+            <div class="h-[170px] md:h-[330px]" aria-hidden="true"></div>
         </section>
     </article>
 </PageLayout>
 
+<style>
+    /* Paleta de la caja de crayones del documento. Los dos azules: el claro es
+       el de la Batucada (fondos, marcos); el oscuro, su versión legible como
+       texto sobre papel (4,6:1). */
+    [data-modelo] {
+        --papel: #fffdf8;
+        --grafito: #3a3a3a;
+        --grafito-suave: #6b6b6b;
+        --crayon-azul: #29aae1;
+        --crayon-azul-oscuro: #1a7fb0;
+        --crayon-amarillo: #ffd43b;
+        --crayon-amarillo-oscuro: #e0b100;
+        --crayon-verde: #5cb85c;
+        --crayon-morado: #7c3fbf;
+        --crayon-rosa: #f06595;
+    }
+    .papel {
+        background-color: var(--papel);
+        /* fibra del papel: grano muy fino, sin coste por cuadro */
+        background-image: var(--bp-noise);
+        background-blend-mode: soft-light;
+    }
+
+    .crayon {
+        font-family: var(--font-crayon);
+        font-weight: 400;
+        letter-spacing: 0.005em;
+        filter: url(#crayon);
+    }
+    .hand {
+        font-family: var(--font-hand);
+    }
+    /* `*acento*` del título: resaltador amarillo detrás de la palabra, como
+       los subrayados del documento. */
+    .crayon :global(.marca) {
+        background: linear-gradient(transparent 38%, var(--crayon-amarillo) 40%, var(--crayon-amarillo) 88%, transparent 90%);
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+        padding-inline: 0.08em;
+        margin-inline: -0.08em;
+    }
+    .dato {
+        filter: none;
+    }
+
+    /* Etiqueta de resaltador (la mancha amarilla del PDF como fondo) */
+    .resaltador {
+        display: inline-block;
+        padding: 0.55em 1.1em 0.6em;
+        font-family: var(--font-hand);
+        font-size: 1.15rem;
+        line-height: 1.1;
+        color: var(--grafito);
+        background: url("/batucada/modelo/resaltador.webp") center / 100% 100% no-repeat;
+        rotate: -1.5deg;
+    }
+
+    /* Marco de flores del documento, estirado por border-image: sus esquinas
+       son flores y hojas, así que el tramo recto se repite sin que se note. El
+       marco liso azul del PDF no aguanta ese trato (la curva de la esquina es
+       más ancha que el corte), por eso los demás marcos los dibuja
+       CrayonFrame.astro en vectorial. */
+    .crayon-frame-purple {
+        background: var(--papel);
+        border-style: solid;
+        border-width: 22px;
+        border-image-source: url("/batucada/modelo/marco-morado.webp");
+        border-image-slice: 70;
+        border-image-width: 22px;
+        border-image-repeat: round;
+    }
+
+    /* Botón: cartel pintado a mano, sombra dura al color del crayón */
+    .boton-crayon {
+        display: inline-flex;
+        min-height: 3rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border: 3px solid var(--grafito);
+        border-radius: 14px 6px 12px 8px / 8px 12px 6px 14px;
+        background: var(--crayon-amarillo);
+        color: var(--grafito);
+        font-family: var(--font-hand);
+        font-size: 1.35rem;
+        line-height: 1;
+        box-shadow: 4px 4px 0 var(--crayon-azul);
+        transition:
+            translate var(--spring-press-duration) var(--ease-spring-press),
+            box-shadow var(--spring-press-duration) var(--ease-spring-press),
+            rotate var(--spring-press-duration) var(--ease-spring-press);
+    }
+    .boton-crayon:hover {
+        translate: -2px -2px;
+        rotate: -1deg;
+        box-shadow: 7px 7px 0 var(--crayon-azul);
+    }
+    .boton-crayon:focus-visible {
+        outline: 3px solid var(--crayon-azul);
+        outline-offset: 4px;
+    }
+
+    /* Pegatinas: responden al cursor con un resorte, nunca con curva fija */
+    .sticker {
+        transition:
+            rotate var(--spring-bouncy-duration) var(--ease-spring-bouncy),
+            scale var(--spring-bouncy-duration) var(--ease-spring-bouncy);
+    }
+    figure:hover .sticker {
+        scale: 1.08;
+    }
+
+    /* Pradera: césped repetido con los árboles y flores encima */
+    .pradera {
+        --pradera-alto: clamp(5.5rem, 10vw, 8.5rem);
+        position: relative;
+        margin-inline: calc(-1 * max(1.25rem, (100vw - 1480px) / 2));
+        height: var(--pradera-alto);
+        background:
+            url("/batucada/modelo/cesped-chico.webp") left bottom / auto 42% repeat-x,
+            url("/batucada/modelo/cesped-grande.webp") 3rem bottom / auto 58% repeat-x;
+    }
+
+    /* Estrella del índice: el mismo crayón, un poco inclinada cada una */
+    .estrella {
+        filter: url(#crayon);
+        rotate: -8deg;
+    }
+    li:nth-child(even) .estrella {
+        rotate: 7deg;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .boton-crayon,
+        .sticker {
+            transition: none;
+        }
+    }
+</style>
+
 <script>
-    import { initBatucadaAnchors, initBatucadaMotion, initPulseline } from "../../../scripts/batucada/motion";
+    import { initBatucadaAnchors, initBatucadaMotion } from "../../../scripts/batucada/motion";
 
     initBatucadaAnchors();
     initBatucadaMotion();
-    initPulseline();
 </script>

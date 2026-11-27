@@ -1,0 +1,36 @@
+---
+/* Marco dibujado a crayón alrededor de lo que envuelve: un rectángulo SVG con
+   esquinas redondeadas, trazo grueso y el filtro #crayon de la página del
+   modelo pedagógico (ruido que desplaza y agujerea el trazo). Al ser vectorial
+   escala con el contenido sin repetir ni estirar el dibujo del PDF. El SVG es
+   decorativo; el contenido va en un contenedor relativo por encima. */
+interface Props {
+    color?: string;
+    class?: string;
+    tag?: "div" | "p" | "figure";
+}
+
+const { color = "var(--crayon-azul)", class: className, tag = "div" } = Astro.props;
+const Tag = tag;
+---
+
+<Tag class:list={["relative", className]}>
+    <svg class="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true" focusable="false">
+        <rect class="marco" style={`stroke:${color}`}></rect>
+    </svg>
+    <div class="relative"><slot /></div>
+</Tag>
+
+<style>
+    .marco {
+        x: 5px;
+        y: 5px;
+        width: calc(100% - 10px);
+        height: calc(100% - 10px);
+        rx: 26px;
+        fill: none;
+        stroke-width: 7px;
+        stroke-linejoin: round;
+        filter: url(#crayon);
+    }
+</style>

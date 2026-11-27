@@ -23,6 +23,8 @@ import displayCss from "../assets/fonts/Aristotelica_Pro_Display_WEBFONT/Aristot
 import textCss from "../assets/fonts/Aristotelica_Pro_Text_WEBFONT/AristotelicaProText.css?raw";
 import saoCss from "../assets/fonts/SaoTorpes_WEBFONT/SaoTorpes.css?raw";
 import gothicCss from "../assets/fonts/SpecialGothic_WEBFONT/SpecialGothic.css?raw";
+import gochiCss from "../assets/fonts/GochiHand_WEBFONT/GochiHand.css?raw";
+import patrickCss from "../assets/fonts/PatrickHand_WEBFONT/PatrickHand.css?raw";
 
 /* Solo los archivos que alguna hoja declara: un glob emite en dist todo lo
    que casa, y tools/fonts/subset.py recorta también dos pesos que ningún
@@ -33,7 +35,7 @@ const fontUrls = import.meta.glob(
     { query: "?url", import: "default", eager: true }
 ) as Record<string, string>;
 const urlByName = new Map(Object.entries(fontUrls).map(([path, url]) => [path.split("/").pop() as string, url]));
-const hojas = [displayCss, textCss, saoCss, gothicCss];
+const hojas = [displayCss, textCss, saoCss, gothicCss, gochiCss, patrickCss];
 for (const nombre of urlByName.keys()) {
     if (!hojas.some((hoja) => hoja.includes(nombre))) {
         throw new Error(`FontFaces: ${nombre} está en el glob pero ninguna hoja lo declara; exclúyelo del glob`);
