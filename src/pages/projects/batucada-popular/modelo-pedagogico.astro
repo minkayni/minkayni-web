@@ -526,9 +526,10 @@ const tilts = ["rotate-[0.6deg]", "-rotate-[0.8deg]", "rotate-[0.3deg]"];
     }
 
     /* Entradas al llegar a la vista. Con JavaScript, lo marcado con
-       [data-boceto] espera oculto hasta que el script le pone .visto; el
-       salvavidas lo muestra a los 4 s pase lo que pase. */
-    :global(html[data-js]) [data-boceto] {
+       [data-boceto] espera oculto hasta que el script le pone .visto. Si el
+       script no llega a arrancar (html sin .boceto-activo), el salvavidas lo
+       muestra todo a los 4 s. */
+    :global(html[data-js]:not(.boceto-activo)) [data-boceto] {
         animation: salvavidas 0s linear 4s forwards;
         animation-fill-mode: both;
     }
@@ -682,6 +683,10 @@ const tilts = ["rotate-[0.6deg]", "-rotate-[0.8deg]", "rotate-[0.3deg]"];
     const CUADRO = 125;
 
     if (motionOk) {
+        /* El script está vivo: el salvavidas de CSS ya no hace falta, cada
+           elemento entra cuando asoma. */
+        document.documentElement.classList.add("boceto-activo");
+
         /* Hervor: la semilla del ruido cambia a 6 cuadros por segundo, solo
            cuando la pestaña se ve. Cuatro semillas bastan: el ojo lee el ciclo
            como un trazo vivo, no como una secuencia. */
