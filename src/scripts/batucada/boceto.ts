@@ -195,8 +195,11 @@ export function initBoceto(): void {
             (lote) => {
                 lote.forEach((entrada) => {
                     if (!entrada.isIntersecting) return;
-                    enCola.push({ el: entrada.target, arriba: entrada.boundingClientRect.top, izquierda: entrada.boundingClientRect.left });
                     entradas?.unobserve(entrada.target);
+                    /* Con la pestaña oculta el navegador frena los temporizadores:
+                       nadie mira, así que entra ya y no espera al reloj. */
+                    if (document.hidden) marcarVisto(entrada.target, 0);
+                    else enCola.push({ el: entrada.target, arriba: entrada.boundingClientRect.top, izquierda: entrada.boundingClientRect.left });
                 });
             },
             { rootMargin: "0px 0px -7% 0px" }
@@ -241,9 +244,9 @@ export function initBoceto(): void {
     raiz.querySelectorAll("[data-boceto], [data-hierve]").forEach(vigilar);
     if (!animar) return;
 
-    /* El reloj. Parado mientras la pestaña no se ve. */
+    /* El reloj. No se para nunca: en una pestaña oculta el propio navegador
+       lo frena, y lo que quedara en cola entra en cuanto vuelve a marcar. */
     let cuadro = 0;
-    let reloj = 0;
     const tic = () => {
         cuadro++;
         raiz.dataset.f = String(cuadro % 3);
@@ -252,13 +255,5 @@ export function initBoceto(): void {
         const lote = enCola.splice(0).sort((a, b) => a.arriba - b.arriba || a.izquierda - b.izquierda);
         lote.forEach((entrada, turno) => marcarVisto(entrada.el, turno));
     };
-    const arrancar = () => {
-        if (!reloj) reloj = window.setInterval(tic, CUADRO);
-    };
-    const parar = () => {
-        window.clearInterval(reloj);
-        reloj = 0;
-    };
-    document.addEventListener("visibilitychange", () => (document.hidden ? parar() : arrancar()));
-    if (!document.hidden) arrancar();
+    window.setInterval(tic, CUADRO);
 }
