@@ -40,7 +40,12 @@
     const arrancar = () => {
         if (listo) return;
         listo = true;
-        const tl = gsap.timeline({ defaults: { ease: apple } });
+        /* Nace en pausa. Antes nacía con `reversed(true)` en el segundo 0: una
+           línea de tiempo invertida que no tiene adónde ir nunca termina, se
+           queda en el timeline global con escala -1 y GSAP no se dormía jamás
+           (autoSleep), así que cada página recalculaba 60 veces por segundo
+           sin que nada se moviera. */
+        const tl = gsap.timeline({ paused: true, defaults: { ease: apple } });
 
         gsap.set("#menu-btn", { autoAlpha: 1 });
         gsap.set(".buns", { drawSVG: "0% 30%" });
@@ -50,8 +55,6 @@
         tl.to(".patty", { duration: 0.1, opacity: 0, ease: "none" }, 0.25);
         tl.to(".buns", { duration: 0.85, drawSVG: "69% 96.5%" }, 0);
         tl.to(".letters", { duration: 0.85, drawSVG: "0% 53%", x: 0 }, 0);
-        // Estado inicial: cerrado (mostrar "menu")
-        tl.reversed(true);
 
         const btn = document.querySelector("#menu-btn");
 
@@ -61,7 +64,9 @@
          */
         function setOpen(open: boolean) {
             // open = true (overlay visible) -> icono "close" (timeline hacia adelante)
-            tl.reversed(!open);
+            if (open) tl.play();
+            else if (tl.progress() > 0) tl.reverse();
+            else tl.pause(0);
         }
 
         // Leer estado inicial desde aria-expanded si está disponible

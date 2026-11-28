@@ -7,7 +7,27 @@ import { ScrollSmoother, ScrollTrigger, SplitText, DrawSVGPlugin, ScrollToPlugin
    importan nada de gsap/all—. Sin DrawSVG registrado la hamburguesa se pinta
    con sus trazos completos y no anima. TextPlugin y MotionPath sí sobran:
    ninguna animación del sitio usa `text:` ni `motionPath:`. */
-gsap.registerPlugin(ScrollSmoother, ScrollTrigger, SplitText, DrawSVGPlugin, ScrollToPlugin, Draggable, InertiaPlugin);
+
+/* Al registrarse, ScrollTrigger deja un requestAnimationFrame vacío dando
+   vueltas para siempre (`_rafBugFix`: un apaño para repintados irregulares de
+   Firefox). En los demás navegadores no hace nada salvo despertar la página
+   en cada cuadro, y en un móvil eso es ~10 % del hilo principal en reposo.
+   Fuera de Firefox se descarta ese bucle, y solo ese: se reconoce por su
+   cuerpo (`return x && requestAnimationFrame(y)`) y solo mientras dura el
+   registro. Si GSAP lo cambiara, la comprobación deja de coincidir y todo
+   sigue como antes. */
+const sinBucleVacio = (registrar: () => void) => {
+    if (typeof window === "undefined" || /firefox/i.test(navigator.userAgent)) return registrar();
+    const original = window.requestAnimationFrame;
+    const esBucleVacio = (cb: FrameRequestCallback) => /^function\w*\(\)\{return\w+&&requestAnimationFrame\(\w+\);?\}$/.test(String(cb).replace(/\s+/g, ""));
+    window.requestAnimationFrame = (cb) => (esBucleVacio(cb) ? 0 : original.call(window, cb));
+    try {
+        registrar();
+    } finally {
+        window.requestAnimationFrame = original;
+    }
+};
+sinBucleVacio(() => gsap.registerPlugin(ScrollSmoother, ScrollTrigger, SplitText, DrawSVGPlugin, ScrollToPlugin, Draggable, InertiaPlugin));
 
 /* Sella el paso por el sitio en CADA página: la intro de la portada mide
    inactividad, no tiempo desde que se vio. Importado por efecto, sin API. */
