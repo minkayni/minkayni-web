@@ -361,6 +361,7 @@ export const ui = {
         "alt.batucadaPulse": "Integrantes de Batucada Popular compartiendo juntas después de una presentación",
         "alt.batucadaSense": "Jóvenes de Batucada Popular marchando con sus tambores en una calle de Guayaquil",
         "alt.pedagogyCover": "Portada del Modelo Pedagógico de la Batucada Popular de Guayaquil: el colectivo reunido en unas gradas, bajo un árbol dibujado a crayón",
+        "alt.pedagogyFilm": "Miniatura del documental «Batugrande»: el modelo pedagógico de la Batucada Popular",
         "alt.pedagogyTeam": "El equipo de estudiantes de la Universidad Casa Grande y la Batucada Popular, con los dibujos del taller, entre árboles y un sol pintados a crayón",
     },
 
@@ -706,6 +707,7 @@ export const ui = {
         "alt.batucadaPulse": "Batucada Popular members spending time together after a performance",
         "alt.batucadaSense": "Young Batucada Popular members marching with their drums along a street in Guayaquil",
         "alt.pedagogyCover": "Cover of the Pedagogical Model of Batucada Popular de Guayaquil: the collective gathered on a set of steps, under a tree drawn in crayon",
+        "alt.pedagogyFilm": "Thumbnail of the documentary “Batugrande”: the pedagogical model of Batucada Popular",
         "alt.pedagogyTeam": "The team of Universidad Casa Grande students and Batucada Popular, holding the workshop drawings, among trees and a sun drawn in crayon",
     },
 } as const;

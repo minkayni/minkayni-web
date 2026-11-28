@@ -17,6 +17,7 @@ import { parseVideoUrl } from "@/utils/video-embed";
 import { getLocale, localizePath, useTranslations } from "../../../i18n";
 import Arbol1 from "@/assets/batucada-popular/modelo/arbol-1.webp";
 import Arbol2 from "@/assets/batucada-popular/modelo/arbol-2.webp";
+import DocumentalBatugrande from "@/assets/batucada-popular/modelo/documental-batugrande.png";
 import Balde from "@/assets/batucada-popular/modelo/balde.webp";
 import EscenaArbolSol from "@/assets/batucada-popular/modelo/escena-arbol-sol.webp";
 import FlorAmarilla from "@/assets/batucada-popular/modelo/flor-amarilla.webp";
@@ -294,7 +295,7 @@ const anclas = [
                     {hayDocumento && documentNote && <p class="hand mt-4 text-[1.1rem] text-[var(--grafito-suave)]" data-boceto="aparece">{documentNote}</p>}
                 </div>
 
-                <Cuadernillo class:list={["cuadernillo relative mx-auto block w-full max-w-[19rem] lg:max-w-none", hayDocumento && "re"]} {...(hayDocumento ? { href: enlaceDm, rel: "noopener noreferrer", "data-descarga": "" } : {})}>
+                <Cuadernillo class:list={["cuadernillo relative mx-auto mb-[clamp(5.5rem,10vw,7rem)] block w-full max-w-[19rem] lg:max-w-none", hayDocumento && "re"]} {...(hayDocumento ? { href: enlaceDm, rel: "noopener noreferrer", "data-descarga": "" } : {})}>
                     {hayDocumento && <span class="sr-only">{d.downloadLabel}</span>}
                     <div>
                         <div class="relative">
@@ -305,8 +306,8 @@ const anclas = [
                             </div>
                         </div>
                     </div>
-                    {/* A media altura, sobre el tronco del árbol: abajo tapaba el título de la tapa. */}
-                    <Tambor ancho={220} eager class="absolute top-[24%] -left-10 w-[clamp(7.5rem,13vw,12rem)] -rotate-[6deg] sm:-left-16" />
+                    {/* Justo debajo de la tapa, a la izquierda: encima tapaba su título. */}
+                    <Tambor ancho={220} eager class="absolute top-full -mt-5 -left-4 w-[clamp(7rem,12vw,11rem)] -rotate-[6deg] sm:-left-8" />
                     <Dibujo src={FlorAmarilla} ancho={90} eager class="absolute -top-9 -right-3 w-[clamp(3.4rem,5vw,4.6rem)] rotate-[10deg]" />
                     <Garabato tipo="nota" class="absolute -right-9 top-[42%] w-[clamp(2rem,3vw,2.8rem)] rotate-[12deg]" color="var(--crayon-rosa)" />
                 </Cuadernillo>
@@ -492,9 +493,8 @@ const anclas = [
                             <CrayonFrame color="var(--crayon-azul-oscuro)" radio={26} class="p-[clamp(0.7rem,1.6vw,1.1rem)]">
                                 <div class="documental-pantalla">
                                     <a class="documental-cartel re" href={video.watch} target="_blank" rel="noopener noreferrer" data-video-embed={video.embed} data-video-title={t("pedagogy.film.play")}>
-                                        <svg class="garabato tiza documental-fondo" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-boceto="trazo" data-hierve="tiza">
-                                            <path class="trazo" pathLength="1" stroke-width="36" style="--pasos:6;--espera:0" d="M-6 20 L326 8 L-6 52 L326 40 L-6 84 L326 72 L-6 116 L326 104 L-6 148 L326 136 L-6 176 L326 168" />
-                                        </svg>
+                                        {/* la miniatura del documental en YouTube («Batugrande») */}
+                                        <Image src={DocumentalBatugrande} alt={t("alt.pedagogyFilm")} width={1280} widths={[480, 800, 1280]} sizes="(min-width: 64em) 44rem, 92vw" class="documental-miniatura" loading="lazy" />
                                         <svg class="garabato tiza-suave documental-play" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
                                             <path class="trazo-h" pathLength="1" stroke-width="78" style="color:var(--crayon-amarillo);--pasos:1;--espera:0" d="M50 50 L50.5 50" />
                                             <path class="trazo-h" pathLength="1" stroke-width="5" style="--pasos:4;--espera:0" d="M50 11 C72 10 90 28 89 50 C88 72 71 90 49 89 C27 88 10 71 11 49 C12 28 29 11 52 12" />
@@ -1276,8 +1276,9 @@ const anclas = [
     }
 
     /* ── El documental ───────────────────────────────────────────────────
-       Un cartel dibujado hace de miniatura: no se pide nada a YouTube hasta
-       que alguien pulsa, y entonces el reproductor ocupa el sitio del cartel. */
+       La miniatura del vídeo con el botón dibujado encima: no se pide nada a
+       YouTube hasta que alguien pulsa, y entonces el reproductor ocupa su
+       sitio. */
     [data-modelo] .documental-pantalla {
         position: relative;
         aspect-ratio: 16 / 9;
@@ -1292,14 +1293,17 @@ const anclas = [
         place-content: center;
         justify-items: center;
         gap: clamp(0.5rem, 1.4vw, 1rem);
+        /* el botón va sobre la foto (mitad derecha), no sobre el título */
+        padding-left: 48%;
     }
-    [data-modelo] .documental-fondo {
+    [data-modelo] .documental-miniatura {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
-        color: var(--crayon-azul);
-        opacity: 0.8;
+        object-fit: cover;
+        /* atenuada sobre el papel: que se lean el botón y el rótulo */
+        opacity: 0.5;
     }
     [data-modelo] .documental-play {
         position: relative;
