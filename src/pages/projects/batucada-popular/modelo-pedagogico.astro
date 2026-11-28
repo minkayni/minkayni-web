@@ -752,6 +752,7 @@ const anclas = [
                                 data-retribucion-pista
                                 data-faltan={t("pedagogy.gate.pending")}
                                 data-falta-una={t("pedagogy.gate.pendingOne")}
+                                data-pronto={t("pedagogy.gate.tooSoon")}
                                 data-correo={t("pedagogy.gate.needEmail")}
                                 data-lista={t("pedagogy.gate.ready")}
                                 data-pidiendo={t("pedagogy.gate.requesting")}
@@ -2014,6 +2015,11 @@ const anclas = [
     }
     [data-modelo] .cuenta.seguida {
         background: color-mix(in srgb, var(--crayon-verde) 16%, #fff);
+    }
+    /* abierto, pero todavía sin los cinco segundos que hacen falta */
+    [data-modelo] .cuenta.esperando {
+        border-style: dashed;
+        background: color-mix(in srgb, var(--crayon-amarillo) 22%, #fff);
     }
     @media (hover: hover) {
         [data-modelo] .cuenta:hover {

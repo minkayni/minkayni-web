@@ -5,9 +5,10 @@
    comprobar de verdad que alguien sigue a una cuenta. El aviso lleva a la
    persona por tres pasos:
 
-   1. Abrir los perfiles de la Batucada y de la fundación. De los tres, solo
-      el Instagram de la Batucada se comprueba después; los otros son un
-      acuerdo de palabra (ni TikTok ni una segunda cuenta se pueden comprobar).
+   1. Abrir los perfiles de la Batucada y de la fundación, y pasar en cada uno
+      al menos cinco segundos. De los tres, solo el Instagram de la Batucada
+      se comprueba después; los otros son un acuerdo de palabra (ni TikTok ni
+      una segunda cuenta se pueden comprobar).
    2. Dejar un correo y generar el código. El CMS lo da, se copia solo y el
       correo queda bloqueado: el código va con ese correo.
    3. Escribir ese código por mensaje directo. El bot del CMS comprueba el
@@ -30,6 +31,8 @@
 import { pidePermisoExpreso } from "./region";
 
 const CODIGO = /^[A-Z]{3}-\d{3}$/;
+/** Lo mínimo que hay que pasar en un perfil para que cuente como abierto. */
+const ESPERA_MS = 5000;
 
 /* En un teléfono o una tableta el enlace se deja tal cual: un toque sobre un
    enlace normal es lo que hace que iOS y Android abran la app. */
@@ -120,11 +123,56 @@ export function initRetribucion(): void {
         else decir(pista.dataset.lista);
     };
 
+    /* Un perfil cuenta como abierto cuando la persona pasa fuera de esta
+       página al menos cinco segundos después de pulsarlo: lo justo para que
+       el perfil cargue y se pueda seguir. La página no puede ver la otra
+       pestaña ni la app, así que mide el tiempo que ella misma deja de estar
+       delante (oculta o sin foco). Quien vuelve antes tiene que abrirlo otra
+       vez. */
+    let enCurso: { cuenta: HTMLAnchorElement; fuera: number | null; reloj: number } | null = null;
+    const soltar = () => {
+        if (!enCurso) return;
+        window.clearTimeout(enCurso.reloj);
+        enCurso.cuenta.classList.remove("esperando");
+        enCurso = null;
+    };
+    const contar = () => {
+        if (!enCurso) return;
+        const { cuenta } = enCurso;
+        soltar();
+        cuenta.classList.add("seguida");
+        estado();
+    };
+    const salir = () => {
+        if (!enCurso || enCurso.fuera !== null) return;
+        enCurso.fuera = Date.now();
+        /* el reloj marca la ficha aunque la persona tarde en volver; en un
+           teléfono se para con la página, y entonces decide `volver` */
+        enCurso.reloj = window.setTimeout(contar, ESPERA_MS);
+    };
+    const volver = () => {
+        if (!enCurso || enCurso.fuera === null) return;
+        if (Date.now() - enCurso.fuera >= ESPERA_MS) {
+            contar();
+            return;
+        }
+        soltar();
+        decir(pista.dataset.pronto, true);
+    };
+    document.addEventListener("visibilitychange", () => (document.hidden ? salir() : volver()));
+    window.addEventListener("blur", salir);
+    window.addEventListener("focus", volver);
+
     cuentas.forEach((cuenta) =>
         cuenta.addEventListener("click", (evento) => {
+            if (cuenta.classList.contains("seguida")) {
+                abrirAparte(evento, cuenta);
+                return;
+            }
+            soltar();
+            enCurso = { cuenta, fuera: null, reloj: 0 };
+            cuenta.classList.add("esperando");
             abrirAparte(evento, cuenta);
-            cuenta.classList.add("seguida");
-            estado();
         })
     );
     enlaceDm?.addEventListener("click", (evento) => abrirAparte(evento, enlaceDm));
