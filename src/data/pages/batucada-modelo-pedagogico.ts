@@ -36,7 +36,7 @@ export const batucadaModeloPedagogicoFallback = {
     hero: {
         eyebrow: "Modelo pedagógico",
         title: "Una pedagogía que se vive *antes de nombrarse.*",
-        body: "Durante años, la Batucada Popular educó sin un documento que recogiera su forma de trabajar. Su propuesta pedagógica se construyó en la práctica, a partir de las necesidades de cada barrio. Este documento la reconstruye junto a quienes la hicieron posible: las ideas y prácticas con las que niñas, niños y jóvenes de Guayaquil aprenden a expresarse en público, a resolver conflictos sin violencia, a reconocer sus derechos y a enseñar a otras personas.",
+        body: "Durante años, la Batucada Popular educó sin tener nada por escrito. Su manera de enseñar se fue formando a prueba y error, según lo que pedía cada barrio. Este documento la recoge con la ayuda de quienes la crearon y describe las ideas y prácticas con las que niñas, niños y jóvenes de Guayaquil aprenden a hablar en público, a resolver conflictos sin violencia, a reconocer sus derechos y a enseñar a otras personas.",
     },
     pulseline: [{ text: "Educación popular" }, { text: "Pedagogía de la ternura" }, { text: "Ética del cuidado" }, { text: "Praxis" }],
     /* Portada y PDF: los pone el CMS (campos «cover» y «file»). La portada tiene
@@ -52,7 +52,7 @@ export const batucadaModeloPedagogicoFallback = {
         eyebrow: "El documento",
         title: "Un modelo que ya funcionaba y *nadie había escrito.*",
     },
-    aboutBody: "El documento habla de reconstruir un modelo pedagógico, no de crearlo, porque ese modelo ya existe, funciona y tiene autoras y autores. Aquí, «modelo pedagógico» quiere decir el conjunto de ideas y prácticas con las que un grupo responde a cuatro preguntas: para qué educa, a quiénes, qué espera que aprendan y cómo lo hace. No es un manual ni una receta.\n\nEs una sistematización: un ejercicio para ordenar la experiencia vivida, analizarla con mirada crítica, comprender por qué sucedió lo que sucedió y obtener aprendizajes útiles para otras organizaciones. Abarca el trabajo educativo de la Batucada entre 2019 y 2025 en el Suburbio, Socio Vivienda, Bastión Popular, Isla Trinitaria y los demás sectores donde ha estado presente.\n\nEntre junio y agosto de 2026, un equipo de la Universidad Casa Grande observó ensayos y talleres, acompañó talleres de cartografía, recopiló bitácoras y entrevistó a jóvenes facilitadores y a las personas fundadoras de la Batucada. Todo lo escrito se devuelve al colectivo para su revisión.",
+    aboutBody: "Quienes escribieron el documento hablan de reconstruir el modelo porque ya existía, funcionaba y tenía autoras y autores. Llaman «modelo pedagógico» al conjunto de ideas y prácticas con que un grupo decide para qué educa, a quiénes, qué espera que aprendan y cómo lo hace. Describe una experiencia concreta, y quien quiera aplicarla tendrá que adaptarla a su lugar.\n\nEl trabajo es una sistematización. Ordena lo que la Batucada vivió entre 2019 y 2025, lo analiza con sentido crítico para entender por qué pasó lo que pasó y saca de ahí aprendizajes que otras organizaciones puedan usar. Cubre el Suburbio, Socio Vivienda, Bastión Popular, Isla Trinitaria y los demás sectores donde ha trabajado.\n\nEntre junio y agosto de 2026, un equipo de la Universidad Casa Grande observó ensayos y talleres, acompañó talleres de cartografía, recopiló bitácoras y entrevistó a jóvenes facilitadores y a las personas que fundaron la Batucada. Cada texto vuelve al colectivo para que lo corrija.",
     questionHeading: {
         eyebrow: "La pregunta que guía el estudio",
         title: "¿Qué prácticas, vínculos y decisiones de la educación popular hicieron posible que niñas, niños y jóvenes de barrios atravesados por la violencia pasaran a ser ciudadanos activos y comprometidos con su localidad?",
@@ -66,25 +66,25 @@ export const batucadaModeloPedagogicoFallback = {
     chaptersHeading: {
         eyebrow: "El recorrido",
         title: "Diez capítulos y *un anexo.*",
-        body: "Cada capítulo cierra con una tabla que resume sus principales acciones y decisiones, para entender en qué condiciones funcionó cada práctica.",
+        body: "Cada capítulo termina con una tabla que resume las acciones y decisiones más importantes. Así se ve en qué condiciones funcionó cada práctica.",
     },
     chapters: [
-        { number: "01", title: "El territorio que hizo necesaria la Batucada", text: "El Suburbio, Socio Vivienda, Bastión Popular y la Isla Trinitaria: cómo cambió la violencia en estos sectores y por qué hizo falta una respuesta desde la propia comunidad." },
-        { number: "02", title: "La práctica antes que la teoría", text: "Al principio hubo tambores, una necesidad del barrio y personas dispuestas a intentarlo." },
-        { number: "03", title: "El horizonte político", text: "Para qué educa la Batucada: los tambores convocan y, a su alrededor, se construyen dignidad y derechos." },
-        { number: "04", title: "La comunidad pedagógica", text: "Educar es una tarea colectiva: participantes, jóvenes facilitadores, familias y referentes del barrio enseñan y aprenden juntos." },
-        { number: "05", title: "Fundamentos pedagógicos", text: "Siete ideas sobre cómo aprenden las personas, presentes en el trabajo cotidiano de la Batucada." },
-        { number: "06", title: "La experiencia pedagógica", text: "El camino de cada participante: desde el primer encuentro con el colectivo hasta que participa, toma decisiones, cuida y propone junto a otras personas." },
-        { number: "07", title: "La construcción del sujeto", text: "Lo que cambia en cada persona: cómo se ve a sí misma, cómo se siente parte del grupo y cómo aprende a cuidar de los demás." },
-        { number: "08", title: "La producción colectiva de conocimiento", text: "Un conocimiento construido durante años de práctica, errores, diálogo y nuevos intentos." },
-        { number: "09", title: "Mediaciones pedagógicas", text: "La música, el tambor, el cuerpo, el juego, el diálogo y la celebración, y lo que los convierte en experiencias educativas." },
-        { number: "10", title: "El modelo inacabado", text: "Una guía para otras experiencias: el lugar y las personas pueden cambiar, pero los principios se mantienen." },
-        { number: "A", title: "Anexo conceptual y metodológico", text: "Las teorías y la metodología con las que se elaboró el informe, junto con las evidencias del trabajo de campo." },
+        { number: "01", title: "El territorio que hizo necesaria la Batucada", text: "Cómo cambió la violencia en el Suburbio, Socio Vivienda, Bastión Popular y la Isla Trinitaria, y por qué la comunidad tuvo que buscar una respuesta propia." },
+        { number: "02", title: "La práctica antes que la teoría", text: "Al principio había tambores, una necesidad en el barrio y personas con ganas de probar." },
+        { number: "03", title: "El horizonte político", text: "Para qué educa la Batucada. Los tambores reúnen a la gente y, a partir de ahí, el colectivo trabaja por la dignidad y los derechos de cada persona." },
+        { number: "04", title: "La comunidad pedagógica", text: "En la Batucada enseñan y aprenden a la vez los participantes, los jóvenes facilitadores, las familias y los referentes del barrio." },
+        { number: "05", title: "Fundamentos pedagógicos", text: "Siete ideas sobre cómo aprende una persona, que se ven en lo que la Batucada hace cada día." },
+        { number: "06", title: "La experiencia pedagógica", text: "Lo que pasa desde que alguien llega por primera vez al colectivo hasta que participa, toma decisiones, cuida a otros y propone." },
+        { number: "07", title: "La construcción del sujeto", text: "Cómo cambia cada participante: la forma en que se ve, su lugar en el grupo y la responsabilidad que asume con los demás." },
+        { number: "08", title: "La producción colectiva de conocimiento", text: "El saber que salió de años de hacer, equivocarse, conversar y volver a intentarlo." },
+        { number: "09", title: "Mediaciones pedagógicas", text: "La música, el tambor, el cuerpo, el juego, la conversación y la celebración, y lo que hace falta para que cada uno se convierta en una experiencia educativa." },
+        { number: "10", title: "El modelo inacabado", text: "El modelo puede orientar otras experiencias. Cambian el lugar y las personas; los principios se mantienen." },
+        { number: "A", title: "Anexo conceptual y metodológico", text: "Las teorías y la metodología que se usaron para escribir el informe, con las evidencias del trabajo de campo." },
     ],
     teamHeading: {
         eyebrow: "Quiénes lo hicieron",
         title: "Estudiantes y docentes de la *Universidad Casa Grande.*",
-        body: "La reconstrucción del modelo fue un proyecto de vinculación con la comunidad de la carrera de Ciencias de la Educación de la Universidad Casa Grande, parte de una investigación sobre las prácticas pedagógicas que forman liderazgos juveniles en la Batucada Popular de Guayaquil.",
+        body: "La reconstrucción del modelo fue un proyecto de vinculación con la comunidad de la carrera de Ciencias de la Educación de la Universidad Casa Grande. Formó parte de una investigación sobre las prácticas pedagógicas con las que la Batucada Popular de Guayaquil forma liderazgos juveniles.",
     },
     team: [
         { title: "Dirección del proyecto de vinculación con la comunidad", description: "Cindy Heredia Silva" },
@@ -104,7 +104,7 @@ export const batucadaModeloPedagogicoFallback = {
         {
             eyebrow: "Investigación · CESCU",
             title: "Centro de Estudios Sociales, Comunitarios y Urbanos",
-            text: "El centro de estudios de la Batucada investiga la violencia que vive Guayaquil desde la experiencia de las juventudes y de las madres de los barrios.",
+            text: "Investiga el conflicto que vive Guayaquil desde la experiencia de las juventudes y de las madres de los barrios.",
             href: "https://cescuestudios.org/quienes-somos/",
             linkText: "Ir a cescuestudios.org",
             external: true,
@@ -112,7 +112,7 @@ export const batucadaModeloPedagogicoFallback = {
         {
             eyebrow: "Artículo · FLACSO Ecuador",
             title: "Construir con lo que hay: de la desposesión y la violencia a futuros vivibles",
-            text: "Cristina Cielo, Cristina Vera y Vanessa Bone analizan cómo las ciudades costeras del Ecuador construyen futuros posibles. El estudio presenta a la Batucada Popular como una de sus «infraestructuras afectivas».",
+            text: "Cristina Cielo, Cristina Vera y Vanessa Bone estudian cómo las ciudades costeras del Ecuador construyen futuros vivibles. El artículo describe a la Batucada Popular como una de sus «infraestructuras afectivas».",
             href: "https://flacso.edu.ec/LabVIRS/wp-content/uploads/2026/08/Articulo_De-la-desposesion-y-la-violencia-a-futuros-vivibles_Version-Castellano.pdf",
             linkText: "Leer el artículo (PDF)",
             external: true,
@@ -128,7 +128,7 @@ export const batucadaModeloPedagogicoFallback = {
         {
             eyebrow: "Diálogo · FLACSO Ecuador",
             title: "Batucada Popular de Guayaquil: arte y violencia",
-            text: "El conversatorio que analizó la experiencia como una respuesta comunitaria de cuidado y seguridad.",
+            text: "Un conversatorio que analizó la experiencia de la Batucada como una respuesta comunitaria de cuidado y seguridad.",
             href: "https://www.flacso.edu.ec/prog_investigacion_reproduccion_ampliada/?p=1328",
             linkText: "Ver en flacso.edu.ec",
             external: true,
