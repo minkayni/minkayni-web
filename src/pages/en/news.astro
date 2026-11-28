@@ -17,6 +17,6 @@ const actividades = await cargarActividades(locale);
 const { footer, site } = await loadLayoutContent(locale);
 ---
 
-<PageLayout title={t("news.title")} description={t("news.metaDescription")}>
+<PageLayout title={t("news.title")} description={t("news.metaDescription")} image={actividades.find((a) => a.portada)?.portada?.src}>
     <Novedades {novedades} {actividades} {locale} socials={footer.Socials} contactEmail={site.contactEmail} />
 </PageLayout>

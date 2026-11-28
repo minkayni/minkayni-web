@@ -1,6 +1,8 @@
 ---
 import SectionIsland from "../../../components/SectionIsland.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
+import { imagenSeo, shareImage } from "@/utils/share-image";
+import fotoHistoria from "@/assets/historyimage.webp";
 import Pulseline from "@/components/batucada/Pulseline.astro";
 import Torn from "@/components/batucada/Torn.astro";
 import CmsImage from "@/components/CmsImage.astro";
@@ -15,11 +17,12 @@ import { getLocale, useTranslations } from "../../../i18n";
 const locale = getLocale(Astro.url);
 const t = useTranslations(locale);
 const d = await loadPageContent("batucadaHistoryPage", batucadaHistoriaFallback, locale);
+const imagenCompartir = await shareImage(imagenSeo(d.seo), fotoHistoria, t("page.batucadaHistory"));
 
 const timeline = d.timeline;
 ---
 
-<PageLayout title={t("page.batucadaHistory")} showHero={false} description={d.seo.metaDescription}>
+<PageLayout title={t("page.batucadaHistory")} showHero={false} description={d.seo.metaDescription} image={imagenCompartir}>
     <article class="overflow-clip bg-white text-black">
         <header class:list={[bp.edge, bp.fieldBlue, "pt-[calc(90px+clamp(2.25rem,5vw,4.5rem))] pb-[clamp(2.25rem,5vw,4.5rem)]"]} aria-labelledby="historia-title">
             <a class="inline-flex min-h-11 items-center gap-2 border-b-2 border-current text-[0.78rem] font-black uppercase tracking-[0.14em] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black" href={d.backLink.href} data-bp-hero><span aria-hidden="true">←</span> {d.backLink.text}</a>

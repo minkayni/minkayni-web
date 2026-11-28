@@ -2,6 +2,7 @@
 import SectionIsland from "../components/SectionIsland.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import PageLayout from "../layouts/PageLayout.astro";
+import { imagenSeo, shareImage } from "../utils/share-image";
 import { Image } from "astro:assets";
 import MaskFlor from "../components/MaskFlor.astro";
 import Button from "../components/Button.astro";
@@ -21,6 +22,7 @@ import { getLocale, useTranslations } from "../i18n";
 const locale = getLocale(Astro.url);
 const t = useTranslations(locale);
 const d = await loadPageContent("aboutPage", aboutFallback, locale);
+const imagenCompartir = await shareImage(imagenSeo(d.seo), comunidad, t("alt.celebrating"));
 
 const { timeline, politicas, ecosistema } = {
     timeline: d.timeline,
@@ -36,7 +38,7 @@ const actionCardStyles = [
 ];
 ---
 
-<PageLayout title={t("about.title")} description={d.seo.metaDescription}>
+<PageLayout title={t("about.title")} description={d.seo.metaDescription} image={imagenCompartir}>
     <!-- Quiénes somos -->
     <section class="mx-auto w-[90%] max-w-[1280px] py-20 sm:py-28" aria-labelledby="about-intro-title">
         <div class="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">

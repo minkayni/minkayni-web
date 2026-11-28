@@ -4,7 +4,7 @@
 import PageLayout from "../../../../layouts/PageLayout.astro";
 import Novedades from "../../../../components/Novedades.astro";
 import { loadLayoutContent } from "../../../../utils/layout-content";
-import { rutasDePaginas, type Novedad } from "../../../../utils/novedades";
+import { rutasDePaginas, type Novedad, paginaDe } from "../../../../utils/novedades";
 import { cargarActividades } from "../../../../utils/actividades";
 import { getLocale, useTranslations } from "../../../../i18n";
 
@@ -20,6 +20,6 @@ const { footer, site } = await loadLayoutContent(locale);
 const actividades = await cargarActividades(locale);
 ---
 
-<PageLayout title={`${t("news.title")}, ${t("news.pageTitle", { page: pagina })}`} description={t("news.metaDescription")}>
+<PageLayout title={`${t("news.title")}, ${t("news.pageTitle", { page: pagina })}`} description={`${t("news.metaDescription")} (${t("news.pageTitle", { page: pagina })})`} image={paginaDe(novedades, pagina).find((n) => n.imagen)?.imagen?.src ?? actividades.find((a) => a.portada)?.portada?.src}>
     <Novedades {novedades} {pagina} {actividades} {locale} socials={footer.Socials} contactEmail={site.contactEmail} />
 </PageLayout>

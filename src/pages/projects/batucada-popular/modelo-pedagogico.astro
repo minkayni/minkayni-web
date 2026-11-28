@@ -2,6 +2,8 @@
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import PageLayout from "@/layouts/PageLayout.astro";
+import { imagenSeo, shareImage } from "@/utils/share-image";
+import DocumentalMiniatura from "@/assets/batucada-popular/modelo/documental-batugrande.png";
 import CmsImage from "@/components/CmsImage.astro";
 import BotonCrayon from "@/components/batucada/BotonCrayon.astro";
 import CrayonFrame from "@/components/batucada/CrayonFrame.astro";
@@ -61,6 +63,7 @@ import SiluetaMorada from "@/assets/batucada-popular/modelo/silueta-morada.webp"
 const locale = getLocale(Astro.url);
 const t = useTranslations(locale);
 const d = await loadPageContent("batucadaPedagogyPage", batucadaModeloPedagogicoFallback, locale);
+const imagenCompartir = await shareImage(imagenSeo(d.seo), DocumentalMiniatura, t("alt.pedagogyFilm"));
 
 /* El PDF vive en la Media Library del CMS y se sirve por el proxy /media. Sin
    archivo no hay botón: la página cuenta el documento, pero no promete una
@@ -219,7 +222,7 @@ const anclas = [
 ];
 ---
 
-<PageLayout title={t("page.batucadaPedagogy")} showHero={false} description={d.seo.metaDescription}>
+<PageLayout title={t("page.batucadaPedagogy")} showHero={false} description={d.seo.metaDescription} image={imagenCompartir}>
     <!-- Filtros de crayón. `tiza-*`: el trazo se desplaza con un ruido lento y
          pierde algo de cera (tres semillas: al alternarlas, el trazo hierve).
          `hierve-*`: solo el desplazamiento, para las ilustraciones, que ya

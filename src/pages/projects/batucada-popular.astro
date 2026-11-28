@@ -1,6 +1,7 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import PageLayout from "@/layouts/PageLayout.astro";
+import { imagenSeo, shareImage } from "@/utils/share-image";
 import Measure from "@/components/batucada/Measure.astro";
 import Pulseline from "@/components/batucada/Pulseline.astro";
 import Torn from "@/components/batucada/Torn.astro";
@@ -19,6 +20,30 @@ import { getLocale, useTranslations } from "../../i18n";
 const locale = getLocale(Astro.url);
 const t = useTranslations(locale);
 const d = await loadPageContent("batucadaPage", batucadaFallback, locale);
+const imagenCompartir = await shareImage(imagenSeo(d.seo) ?? d.heroImage, d.heroLocalImage, "Batucada Popular de Guayaquil");
+
+/* La Batucada como entidad propia para los buscadores (schema.org/MusicGroup):
+   su nombre, esta página como su sitio, sus perfiles y que pertenece a la
+   fundación. Así una búsqueda de «Batucada Popular» puede llevar aquí y no
+   solo a sus redes. Si cambia una cuenta, se cambia en `perfilesBatucada`. */
+const perfilesBatucada = ["https://www.instagram.com/batucada_popular_/", "https://www.tiktok.com/@batucada.popular"];
+const sitio = Astro.site ?? new URL("https://www.minkayni.org");
+const logoBatucada = await getImage({ src: BatucadaLogo, format: "svg" });
+const batucadaLd = {
+    "@context": "https://schema.org",
+    "@type": "MusicGroup",
+    "@id": new URL("/projects/batucada-popular/#batucada", sitio).href,
+    name: "Batucada Popular de Guayaquil",
+    alternateName: "Batucada Popular",
+    url: new URL(Astro.url.pathname, sitio).href,
+    description: d.seo.metaDescription,
+    logo: new URL(logoBatucada.src, sitio).href,
+    image: imagenCompartir ? new URL(imagenCompartir.src, sitio).href : undefined,
+    genre: "Percusión",
+    location: { "@type": "Place", name: "Guayaquil, Ecuador", address: { "@type": "PostalAddress", addressLocality: "Guayaquil", addressCountry: "EC" } },
+    parentOrganization: { "@id": `${sitio.origin}/#organization` },
+    sameAs: perfilesBatucada,
+};
 
 const methodSteps = d.methodSteps;
 /* El orden de `sectors` enlaza la lista con los pines del mapa (data-bp-sectors). */
@@ -56,7 +81,7 @@ const mapStringsJson = JSON.stringify({
 const cartoKey = import.meta.env.PUBLIC_CARTO_KEY ?? "";
 ---
 
-<PageLayout title={t("page.batucada")} showHero={false} description={d.seo.metaDescription}>
+<PageLayout title={t("page.batucada")} showHero={false} description={d.seo.metaDescription} image={imagenCompartir}>
     <article class="overflow-clip bg-white text-black">
         <!-- ============ HERO: campo azul de marca ============ -->
         <header
@@ -77,7 +102,12 @@ const cartoKey = import.meta.env.PUBLIC_CARTO_KEY ?? "";
                     <Image class="h-auto w-[clamp(7rem,12vw,10.5rem)]" src={BatucadaLogo} alt="Batucada Popular" loading="eager" />
                     <span class:list={[bp.tape, bp.tapeBR]} aria-hidden="true"></span>
                 </p>
-                <h1 id="bp-title" class:list={[bp.h1, bp.riso, "max-w-[14ch] text-black"]} data-bp-hero set:html={formatTitle(d.heroTitle ?? "")} />
+                <h1 id="bp-title" class:list={[bp.h1, bp.riso, "max-w-[14ch] text-black"]} data-bp-hero>
+                    {/* El nombre lo dice el logotipo de encima; aquí va para lectores de pantalla y buscadores. */}
+                    <span class="sr-only">Batucada Popular de Guayaquil: </span>
+                    <Fragment set:html={formatTitle(d.heroTitle ?? "")} />
+                </h1>
+                <script type="application/ld+json" is:inline set:html={JSON.stringify(batucadaLd)} />
                 <div class="mt-[clamp(1.75rem,4vw,3rem)] flex flex-wrap items-center gap-x-6 gap-y-4" data-bp-hero>
                     <a class:list={[bp.button, bp.buttonYellow, "focus-visible:outline-black"]} href={d.heroPrimary.href}>{d.heroPrimary.text}</a>
                     <a class:list={[bp.textLink, "focus-visible:outline-black"]} href={d.heroSecondary.href}>{d.heroSecondary.text} <span class={bp.textLinkArrow} aria-hidden="true">↘</span></a>

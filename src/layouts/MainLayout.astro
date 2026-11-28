@@ -10,6 +10,7 @@ import { buildMenuData } from "../utils/menu-data";
 import SiteGrain from "../components/SiteGrain.astro";
 import PageNavigation from "../components/index/PageNavigation.astro";
 import Head from "./lib/head.astro";
+import type { ShareImage } from "../utils/share-image";
 import { loadLayoutContent } from "../utils/layout-content";
 import { getLocale } from "../i18n";
 
@@ -18,7 +19,7 @@ interface Props {
     /** Meta description propia de la página (SEO); si falta se usa la global. */
     description?: string;
     /** Imagen de vista previa al compartir; si falta se usa la del sitio. */
-    image?: string;
+    image?: string | ShareImage;
     /** Texto alternativo de `image`. */
     imageAlt?: string;
 }

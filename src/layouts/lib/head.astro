@@ -3,6 +3,7 @@ import faviconSrc from "/public/favicon.png";
 import faviconSvgSrc from "/public/favicon.svg";
 import shareImageSrc from "../../assets/FOTO_BATUCADA.webp";
 import { getImage } from "astro:assets";
+import type { ShareImage } from "../../utils/share-image";
 import { globalFallback } from "../../data/pages/global";
 import { loadPageContent } from "../../utils/page-content";
 import Analytics from "../../components/Analytics.astro";
@@ -31,8 +32,8 @@ interface Props {
     description?: string;
     /** Páginas que no deben indexarse (404, borradores): sin canonical y con robots noindex. */
     noindex?: boolean;
-    /** Imagen para redes sociales. URL absoluta o ruta del sitio; si falta se usa la del CMS o la de por defecto. */
-    image?: string;
+    /** Imagen para redes sociales: la que resuelve `shareImage()` (con medidas) o una URL suelta. Si falta se usa la del CMS o la de por defecto. */
+    image?: string | ShareImage;
     /** Texto alternativo de `image`. */
     imageAlt?: string;
     /** La página trae la intro de la portada (IntroVideo). Solo la portada. */
@@ -80,9 +81,11 @@ const defaultAlternate = alternates.find((alt) => alt.locale === defaultLocale);
    proporción que esperan Facebook, LinkedIn y X). Las redes exigen URL
    absoluta: una ruta relativa se ignora y la tarjeta sale sin imagen. */
 const defaultShareImage = await getImage({ src: shareImageSrc, width: 1200, height: 630, format: "webp" });
-const shareImagePath = image ?? (site.defaultSeo as { shareImage?: { url?: string } }).shareImage?.url ?? defaultShareImage.src;
-const shareImage = Astro.site ? new URL(shareImagePath, Astro.site).href : shareImagePath;
-const shareImageAlt = imageAlt ?? `${siteTitle} — Batucada Popular`;
+const propia: ShareImage | undefined = typeof image === "string" ? { src: image } : image;
+const delSitio = (site.defaultSeo as { shareImage?: { url?: string } }).shareImage?.url;
+const elegida: ShareImage = propia ?? (delSitio ? { src: delSitio } : { src: defaultShareImage.src, width: 1200, height: 630 });
+const shareImage = Astro.site ? new URL(elegida.src, Astro.site).href : elegida.src;
+const shareImageAlt = imageAlt ?? elegida.alt ?? `${siteTitle} — Batucada Popular`;
 const ogUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 
 ---
@@ -113,8 +116,9 @@ const ogUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefi
         <meta property="og:description" content={description} />
         {ogUrl && <meta property="og:url" content={ogUrl} />}
         <meta property="og:image" content={shareImage} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        {/* Las medidas solo si se conocen: unas falsas hacen que la red recorte mal. */}
+        {elegida.width && <meta property="og:image:width" content={String(elegida.width)} />}
+        {elegida.height && <meta property="og:image:height" content={String(elegida.height)} />}
         <meta property="og:image:alt" content={shareImageAlt} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={fullTitle} />

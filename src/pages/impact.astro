@@ -2,6 +2,8 @@
 import SectionIsland from "../components/SectionIsland.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import PageLayout from "../layouts/PageLayout.astro";
+import { imagenSeo, shareImage } from "../utils/share-image";
+import marcha from "../assets/batucada-popular/marcha.webp";
 import Button from "../components/Button.astro";
 import { Image } from "astro:assets";
 import Markdown from "@/components/Markdown.astro";
@@ -16,6 +18,7 @@ import { getLocale, useTranslations } from "../i18n";
 const locale = getLocale(Astro.url);
 const t = useTranslations(locale);
 const d = await loadPageContent("impactPage", impactFallback, locale);
+const imagenCompartir = await shareImage(imagenSeo(d.seo), marcha, t("page.impact"));
 
 /* Estilos por posición de las tarjetas de cifras (presentacional). */
 const statStyles = [
@@ -26,7 +29,7 @@ const statStyles = [
 ];
 ---
 
-<PageLayout title={t("page.impact")} description={d.seo.metaDescription}>
+<PageLayout title={t("page.impact")} description={d.seo.metaDescription} image={imagenCompartir}>
     <!-- Intro -->
     <section class="mx-auto w-[90%] max-w-[1280px] py-20 sm:py-28" aria-labelledby="impact-intro-title">
         <div class="grid items-end gap-10 lg:grid-cols-[1.1fr_0.9fr]">

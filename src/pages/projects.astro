@@ -2,6 +2,8 @@
 import SectionIsland from "../components/SectionIsland.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
+import { imagenSeo, shareImage } from "@/utils/share-image";
+import fotoModelo from "@/assets/batucada-popular/modelo-pedagogico-tarjeta.webp";
 import Button from "@/components/Button.astro";
 import Markdown from "@/components/Markdown.astro";
 import ProjectExplorer, { type ProjectItem } from "@/components/projects/ProjectExplorer.astro";
@@ -13,6 +15,8 @@ import { getLocale, useTranslations } from "../i18n";
 const locale = getLocale(Astro.url);
 const t = useTranslations(locale);
 const d = await loadPageContent("projectsPage", projectsFallback, locale);
+/* la del CMS; si no, una que no repita la portada del sitio */
+const imagenCompartir = await shareImage(imagenSeo(d.seo), fotoModelo, t("page.projects"));
 
 /* El CMS declara anchor/category/title/href/accent como nullables, pero
    ProjectExplorer los necesita presentes: en vez de forzar el tipo con un
@@ -35,7 +39,7 @@ const stepStyles = [
 ];
 ---
 
-<PageLayout title={t("page.projects")} description={d.seo.metaDescription}>
+<PageLayout title={t("page.projects")} description={d.seo.metaDescription} image={imagenCompartir}>
     <section class="mx-auto w-[90%] max-w-[1280px] py-20 sm:py-28" aria-labelledby="projects-intro-title">
         <div class="grid items-end gap-10 lg:grid-cols-[0.8fr_1.2fr]">
             <div>

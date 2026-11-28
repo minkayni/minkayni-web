@@ -4,9 +4,16 @@
    - /media/<archivo> se sirve desde Strapi (/media/uploads/<archivo>) y queda
      en la caché de Cloudflare 30 días.
    - Las páginas en inglés sin traducción devuelven el 404 en inglés.
+   - Las rutas viejas de src/data/redirects.ts responden 301. Astro solo sabe
+     dejar en su lugar una página con `meta refresh`, que los buscadores tratan
+     peor que una redirección permanente: con el 301 el valor de los enlaces
+     antiguos pasa entero a la página de destino.
    Todo lo demás lo sirve env.ASSETS tal cual sale de `astro build`. */
 
+import { rutasRedirigidas } from "../src/data/redirects.ts";
+
 const CMS = "https://strapi.minkayni.org";
+const REDIRECCIONES = rutasRedirigidas();
 const MEDIA_TTL = 60 * 60 * 24 * 30;
 
 export default {
@@ -20,6 +27,11 @@ export default {
 
     if (url.pathname.startsWith("/media/")) {
       return media(request, url, ctx);
+    }
+
+    const destino = REDIRECCIONES[url.pathname.replace(/\/+$/, "") || "/"];
+    if (destino) {
+      return Response.redirect(new URL(destino, url).toString(), 301);
     }
 
     const res = await env.ASSETS.fetch(request);
