@@ -16,6 +16,10 @@ export type PedagogyFile = { url?: string | null; size?: number | null } | null;
     también las de esta página. El nombre es el que usa para firmar. */
 export const creditoGrafico = { nombre: "Shoko" };
 
+/** El documental sobre cómo se elaboró el modelo. Si el enlace deja de ser un
+    vídeo de YouTube o Vimeo, la sección no se pinta. */
+export const documental = { url: "https://youtu.be/JjFMvMJ9dCo" };
+
 export const cuentasParaSeguir = [
     { id: "instagram-batucada", red: "Instagram", cuenta: "Batucada Popular", href: "https://www.instagram.com/batucada_popular_/" },
     { id: "tiktok-batucada", red: "TikTok", cuenta: "Batucada Popular", href: "https://www.tiktok.com/@batucada.popular" },

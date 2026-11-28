@@ -84,6 +84,16 @@ const DIBUJOS = {
         ],
     },
     cola: { caja: [60, 50], grosor: 5, trazos: [{ d: "M6 2 L14 46 L50 6", pasos: 3 }] },
+    reloj: {
+        caja: [48, 48],
+        grosor: 3.6,
+        trazos: [
+            { d: "M24 9 C33 9 40 16 40 25 C40 34 33 41 24 41 C15 41 8 34 8 25 C8 16 15 9 25 9", pasos: 4 },
+            { d: "M24 16 L24 25 L31 29", pasos: 2 },
+            { d: "M11 8 L5 14", pasos: 1 },
+            { d: "M37 8 L43 14", pasos: 1 },
+        ],
+    },
     subrayado: { caja: [200, 14], grosor: 4, trazos: [{ d: "M3 8 C30 2 48 12 78 7 S130 3 197 8", pasos: 4 }] },
     ola: { caja: [400, 16], grosor: 3, trazos: [{ d: "M2 8 C40 1 60 15 100 8 S160 1 200 8 S260 15 300 8 S360 1 398 8", pasos: 6 }] },
 } satisfies Record<string, { caja: [number, number]; grosor: number; trazos: Trazo[] }>;
