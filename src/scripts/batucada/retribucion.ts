@@ -13,54 +13,39 @@
    3. Escribir ese código por mensaje directo. El bot del CMS comprueba el
       follow y responde con el documento, que sale también al correo.
 
+   Los perfiles se abren aparte, nunca en lugar de la página: en un ordenador,
+   en una pestaña nueva; en un teléfono son enlaces normales, que es lo que
+   deja al sistema abrir la app de Instagram o TikTok si está instalada.
+
+   No se guarda nada en el navegador: si la página se recarga, el aviso
+   empieza de cero. Quien repite con el mismo correo recibe el mismo código.
+
    El boletín va por región (region.ts): en Europa hay una casilla sin marcar;
    en el resto, un texto junto al botón avisa de que pedir el documento
    suscribe, con la baja a un clic. El CMS vuelve a comprobar la región.
 
-   Dos memorias, las dos en este navegador:
-   - El código (localStorage), para enseñarlo otra vez a quien vuelve.
-   - El avance (sessionStorage, dura lo que la pestaña): qué perfiles se
-     abrieron y qué correo se escribió. Los perfiles se abren en otra pestaña,
-     pero hay navegadores —los que llevan dentro Instagram o Facebook, sobre
-     todo— que los abren en la misma: al volver, la página se recarga y el
-     aviso se reabre donde se quedó.
-
    Sin JavaScript no hay aviso: los botones llevan al mensaje directo de la
    cuenta, donde el bot explica cómo pedirlo. */
 
-import { CLAVE_AVISO, CLAVE_DESCARGA } from "./claves";
 import { pidePermisoExpreso } from "./region";
 
 const CODIGO = /^[A-Z]{3}-\d{3}$/;
 
-interface Avance {
-    abierto: boolean;
-    seguidas: string[];
-    correo: string;
-}
+/* En un teléfono o una tableta el enlace se deja tal cual: un toque sobre un
+   enlace normal es lo que hace que iOS y Android abran la app. */
+const esMovil = (): boolean => {
+    const datos = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
+    return datos?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
+};
 
-const recordado = (): string => {
-    try {
-        const valor = window.localStorage.getItem(CLAVE_DESCARGA) ?? "";
-        return CODIGO.test(valor) ? valor : "";
-    } catch {
-        return ""; /* sin almacenamiento: se pide otra vez en cada visita */
-    }
-};
-const anota = (codigo: string): void => {
-    try {
-        window.localStorage.setItem(CLAVE_DESCARGA, codigo);
-    } catch {
-        /* sin almacenamiento */
-    }
-};
-const leerAvance = (): Avance => {
-    try {
-        const dato = JSON.parse(window.sessionStorage.getItem(CLAVE_AVISO) ?? "{}") as Partial<Avance>;
-        return { abierto: dato.abierto === true, seguidas: Array.isArray(dato.seguidas) ? dato.seguidas.map(String) : [], correo: typeof dato.correo === "string" ? dato.correo : "" };
-    } catch {
-        return { abierto: false, seguidas: [], correo: "" };
-    }
+/* En un ordenador, pestaña nueva pedida expresamente. Si el navegador la
+   niega, se deja seguir al enlace, que también la pide (`target="_blank"`). */
+const abrirAparte = (evento: MouseEvent, enlace: HTMLAnchorElement): void => {
+    if (esMovil() || evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+    const ventana = window.open(enlace.href, "_blank");
+    if (!ventana) return;
+    ventana.opener = null;
+    evento.preventDefault();
 };
 
 export function initRetribucion(): void {
@@ -86,7 +71,7 @@ export function initRetribucion(): void {
     const tambor = dialogo.querySelector<HTMLElement>("[data-tambor]");
     if (!formulario || !pedir || !pista || !correo || !pasoCorreo || !pasoCodigo || !salida) return;
 
-    let codigo = recordado();
+    let codigo = "";
     let pidiendo = false;
     /* "casilla" hasta que se abre el aviso y se sabe desde dónde nos leen. */
     let modo: "casilla" | "aviso" = "casilla";
@@ -94,15 +79,6 @@ export function initRetribucion(): void {
 
     const faltan = () => cuentas.filter((cuenta) => !cuenta.classList.contains("seguida")).length;
     const correoValido = () => correo.value.trim() !== "" && correo.validity.valid;
-
-    const guardarAvance = () => {
-        try {
-            const avance: Avance = { abierto: dialogo.open, seguidas: cuentas.filter((cuenta) => cuenta.classList.contains("seguida")).map((cuenta) => cuenta.dataset.cuenta ?? ""), correo: correo.value.trim() };
-            window.sessionStorage.setItem(CLAVE_AVISO, JSON.stringify(avance));
-        } catch {
-            /* sin almacenamiento: el avance vale mientras no se recargue la página */
-        }
-    };
 
     const decir = (texto: string | undefined, alerta = false) => {
         if (texto) pista.textContent = texto;
@@ -119,13 +95,10 @@ export function initRetribucion(): void {
     };
 
     /* Ya hay código: del paso del correo queda solo el correo, bloqueado, y
-       debajo aparece el paso del mensaje directo. Quien vuelve otro día trae
-       el código pero no el correo (no se guarda): ahí el paso entero se quita. */
+       debajo aparece el paso del mensaje directo. */
     const mostrarCodigo = () => {
-        cuentas.forEach((cuenta) => cuenta.classList.add("seguida"));
         bloquearCorreo(true);
         pasoCorreo.classList.add("bloqueado");
-        pasoCorreo.hidden = correo.value.trim() === "";
         pasoCodigo.hidden = false;
         salida.textContent = codigo;
         /* el enlace lleva el código: si la conversación ya existía, Instagram
@@ -147,29 +120,17 @@ export function initRetribucion(): void {
         else decir(pista.dataset.lista);
     };
 
-    const abrir = () => {
-        modo = pidePermisoExpreso() ? "casilla" : "aviso";
-        if (casilla) casilla.hidden = modo === "aviso";
-        if (aviso) aviso.hidden = modo === "casilla";
-        if (codigo) mostrarCodigo();
-        else estado();
-        if (!dialogo.open) dialogo.showModal();
-        guardarAvance();
-    };
-
     cuentas.forEach((cuenta) =>
-        cuenta.addEventListener("click", () => {
+        cuenta.addEventListener("click", (evento) => {
+            abrirAparte(evento, cuenta);
             cuenta.classList.add("seguida");
             estado();
-            /* antes de que el perfil se abra: si lo hace en esta pestaña, al
-               volver el aviso sabe por dónde iba */
-            guardarAvance();
         })
     );
+    enlaceDm?.addEventListener("click", (evento) => abrirAparte(evento, enlaceDm));
     correo.addEventListener("input", () => {
         correo.removeAttribute("aria-invalid");
         estado();
-        guardarAvance();
     });
 
     formulario.addEventListener("submit", async (evento) => {
@@ -231,7 +192,6 @@ export function initRetribucion(): void {
                 decir(pista.dataset.fallo, true);
             } else {
                 codigo = datos.code as string;
-                anota(codigo);
                 entregar(codigo);
                 /* si el navegador no aceptó la copia adelantada, se intenta la directa */
                 const copiado =
@@ -270,21 +230,17 @@ export function initRetribucion(): void {
     dialogo.addEventListener("click", (evento) => {
         if (evento.target === dialogo) dialogo.close();
     });
-    dialogo.addEventListener("close", guardarAvance);
 
     document.querySelectorAll<HTMLAnchorElement>("a[data-descarga]").forEach((enlace) =>
         enlace.addEventListener("click", (evento) => {
             if (evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
             evento.preventDefault();
-            abrir();
+            modo = pidePermisoExpreso() ? "casilla" : "aviso";
+            if (casilla) casilla.hidden = modo === "aviso";
+            if (aviso) aviso.hidden = modo === "casilla";
+            if (!codigo) estado();
+            dialogo.showModal();
         })
     );
-
-    /* Lo que ya se hizo en esta pestaña antes de una recarga. */
-    const avance = leerAvance();
-    cuentas.forEach((cuenta) => cuenta.classList.toggle("seguida", avance.seguidas.includes(cuenta.dataset.cuenta ?? "")));
-    if (avance.correo) correo.value = avance.correo;
-    if (codigo) mostrarCodigo();
-    else estado();
-    if (avance.abierto) abrir();
+    estado();
 }
