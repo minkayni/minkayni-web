@@ -224,10 +224,10 @@ const c = textos[locale] ?? textos.es;
 
 <script>
     /* El aviso de cookies enlaza a /transparencia#datos desde otra página, y
-       con ScrollSmoother activo el salto nativo del navegador no mueve el
-       contenido (lo desplaza un transform). El helper de anclas hace el salto
-       bien y descuenta la navbar fija. Sin JavaScript tampoco hay smoother,
-       así que el navegador salta por su cuenta y la sección se alcanza igual. */
+       el salto nativo del navegador deja la sección debajo de la navbar fija.
+       El helper de anclas la descuenta y salta con el scroll suave. Sin
+       JavaScript el navegador salta por su cuenta y la sección se alcanza
+       igual. */
     import { initInPageAnchors } from "../../scripts/anchors";
 
     initInPageAnchors();

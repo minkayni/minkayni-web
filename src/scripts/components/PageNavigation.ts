@@ -1,5 +1,5 @@
 import { prefersReducedMotion } from "../platform";
-import { gsap, ScrollTrigger } from "../main";
+import { gsap, scrollToY, ScrollTrigger } from "../main";
 import { apple, appleOut } from "../easing";
 import { BOUNCY, CARTOON } from "../spring";
 
@@ -94,7 +94,7 @@ export const initPageNav = () => {
                 const rawItemOffset = li?.dataset?.scrollOffset;
                 let itemOffset = rawItemOffset !== undefined ? parseFloat(rawItemOffset) : cfg.scrollOffset;
                 if (!Number.isFinite(itemOffset)) itemOffset = cfg.scrollOffset;
-                gsap.to(window, { duration: cfg.scrollDuration, ease: apple, scrollTo: { y: yBase + itemOffset, autoKill: true } });
+                scrollToY(yBase + itemOffset, true, 0, apple, cfg.scrollDuration);
             });
         });
 

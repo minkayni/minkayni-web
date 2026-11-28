@@ -1,12 +1,14 @@
 import { gsap } from "gsap";
-import { ScrollSmoother, ScrollTrigger, SplitText, DrawSVGPlugin, ScrollToPlugin, Draggable, InertiaPlugin } from "gsap/all";
+import { ScrollTrigger, SplitText, DrawSVGPlugin, Draggable, InertiaPlugin } from "gsap/all";
+import Lenis from "lenis";
 
 /* Solo los plugins que algún componente usa de verdad. Ojo: un plugin se usa
    por la PROPIEDAD del tween, no por su import —`drawSVG:` en BurgerIcon.astro
-   (la hamburguesa del menú) y `scrollTo:` en ImmersiveTimeline.astro no
-   importan nada de gsap/all—. Sin DrawSVG registrado la hamburguesa se pinta
-   con sus trazos completos y no anima. TextPlugin y MotionPath sí sobran:
-   ninguna animación del sitio usa `text:` ni `motionPath:`. */
+   (la hamburguesa del menú) no importa nada de gsap/all—. Sin DrawSVG
+   registrado la hamburguesa se pinta con sus trazos completos y no anima.
+   TextPlugin, MotionPath y ScrollToPlugin sobran: nada usa `text:`,
+   `motionPath:` ni `scrollTo:` (los desplazamientos animados van por
+   `scrollToY`, más abajo). */
 
 /* Al registrarse, ScrollTrigger deja un requestAnimationFrame vacío dando
    vueltas para siempre (`_rafBugFix`: un apaño para repintados irregulares de
@@ -27,7 +29,7 @@ const sinBucleVacio = (registrar: () => void) => {
         window.requestAnimationFrame = original;
     }
 };
-sinBucleVacio(() => gsap.registerPlugin(ScrollSmoother, ScrollTrigger, SplitText, DrawSVGPlugin, ScrollToPlugin, Draggable, InertiaPlugin));
+sinBucleVacio(() => gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, Draggable, InertiaPlugin));
 
 /* Sella el paso por el sitio en CADA página: la intro de la portada mide
    inactividad, no tiempo desde que se vio. Importado por efecto, sin API. */
@@ -98,29 +100,107 @@ const enforceNoOverflowX = () => {
 
 const introFinished = () => !document.getElementById("intro-overlay") && !document.documentElement.classList.contains("no-scroll");
 
+/* ── Scroll suave (Lenis) ───────────────────────────────────────────────
+   Antes era ScrollSmoother, que fija la página y la mueve entera con un
+   transform en cada cuadro: el desplazamiento dependía del hilo principal y
+   en una página cargada (el modelo pedagógico) se trababa. Lenis no mueve
+   el contenido: suaviza la posición del scroll del propio navegador, así que
+   lo desplaza el compositor, y siguen funcionando `position: sticky`, buscar
+   en la página, las anclas y los lectores de pantalla. La web no usaba los
+   efectos de ScrollSmoother (`data-speed`, `data-lag`).
+
+   Su bucle solo corre mientras hay un desplazamiento suave en curso: en
+   reposo no queda ningún requestAnimationFrame encendido (ver
+   `sinBucleVacio`). Lenis lleva su propio reloj y, si se le diera la hora
+   real tras una pausa, saltaría de golpe al destino; por eso recibe uno que
+   avanza como mucho dos cuadros por vuelta.
+
+   Como antes, solo en escritorio: iOS y las pantallas táctiles estrechas
+   conservan el scroll nativo, con su inercia. */
+let lenis: Lenis | null = null;
+let bucle = 0;
+let reloj = 0;
+let ultimo = 0;
+
+const vuelta = (ahora: number) => {
+    reloj += Math.min(Math.max(0, ahora - ultimo), 34);
+    ultimo = ahora;
+    lenis?.raf(reloj);
+    bucle = lenis?.isScrolling === "smooth" ? requestAnimationFrame(vuelta) : 0;
+};
+const arrancar = () => {
+    if (bucle || !lenis) return;
+    ultimo = performance.now();
+    bucle = requestAnimationFrame(vuelta);
+};
+
 const createSmoother = () => {
-    if (ScrollSmoother.get()) return;
-    /* iOS Safari choca con el scroll suavizado propio, y en móvil el wrapper
-       y el body acabarían desplazándose los dos. Ahí se queda el nativo. */
-    if (isIOS() || isMobileViewport()) return;
-    /* Una página puede pedir el scroll nativo con `data-scroll-nativo`. El
-       suavizado mueve todo el contenido con JavaScript en cada cuadro: en una
-       página cargada de dibujos y filtros (el modelo pedagógico) eso traba el
-       desplazamiento en cuanto el hilo principal está ocupado; el nativo lo
-       mueve el compositor y no se traba. */
-    if (document.querySelector("[data-scroll-nativo]")) return;
+    if (lenis) return;
+    if (isIOS() || isMobileViewport() || prefersReducedMotion()) return;
 
     try {
-        ScrollSmoother.create({
-            wrapper: "#smooth-wrapper",
-            content: "#smooth-content",
-            smooth: 1.1,
-            effects: true,
+        lenis = new Lenis({
+            autoRaf: false,
+            lerp: 0.08,
+            allowNestedScroll: true,
         });
+        /* ScrollTrigger se entera en el mismo cuadro en que se mueve el
+           scroll, no en el siguiente evento `scroll` (sin esto lo anclado
+           y lo que va con `scrub` irían un cuadro por detrás). */
+        lenis.on("scroll", () => ScrollTrigger.update());
+        window.addEventListener("wheel", arrancar, { passive: true });
         enforceNoOverflowX();
     } catch (e) {
-        console.error("[smooth] Error creando ScrollSmoother:", e);
+        lenis = null;
+        console.error("[smooth] Error creando Lenis:", e);
     }
+};
+
+/** El scroll suave de escritorio, si está activo. */
+const getSmoothScroll = (): Lenis | null => lenis;
+
+type Curva = (t: number) => number;
+const CORTAN = ["wheel", "touchstart", "keydown"] as const;
+
+/** Lleva la página a `destino` (px desde arriba, o un elemento con
+    `desfase` px de margen superior), con el scroll suave si lo hay. Con
+    `curva`, el viaje dura `duracion` segundos con esa curva también sin
+    Lenis (móvil), y lo corta la rueda, un toque o una tecla, como hacía
+    el `autoKill` de ScrollToPlugin. */
+const scrollToY = (destino: number | Element, animado: boolean, desfase = 0, curva?: Curva, duracion = 1.1) => {
+    const y =
+        typeof destino === "number"
+            ? destino
+            : window.scrollY + destino.getBoundingClientRect().top - desfase;
+    const top = Math.max(0, Math.min(y, ScrollTrigger.maxScroll(window)));
+    if (lenis) {
+        lenis.scrollTo(top, animado ? { duration: duracion, easing: curva, force: true } : { immediate: true, force: true });
+        arrancar();
+        return;
+    }
+    if (!animado || !curva) {
+        window.scrollTo({ top, behavior: animado ? "smooth" : "auto" });
+        return;
+    }
+    const posicion = { y: window.scrollY };
+    const cortar = () => viaje.kill();
+    const soltar = () => CORTAN.forEach((tipo) => window.removeEventListener(tipo, cortar));
+    const viaje = gsap.to(posicion, {
+        y: top,
+        duration: duracion,
+        ease: curva,
+        onUpdate: () => window.scrollTo(0, posicion.y),
+        onComplete: soltar,
+        onInterrupt: soltar,
+    });
+    CORTAN.forEach((tipo) => window.addEventListener(tipo, cortar, { passive: true }));
+};
+
+/** Detiene o reanuda el scroll suave (visor de fotos a pantalla completa). */
+const pauseSmoothScroll = (pausa: boolean) => {
+    if (!lenis) return;
+    if (pausa) lenis.stop();
+    else lenis.start();
 };
 
 const waitForIntroAndInit = () => {
@@ -149,10 +229,9 @@ const waitForIntroAndInit = () => {
     }, 8000);
 };
 
-/* El smoother se crea en un hueco libre del hilo principal, no en el mismo
-   tirón que el resto de scripts: crearlo cuesta unos 100 ms (recorre todos
-   los ScrollTrigger y mide la página) y PageSpeed lo sumaba a la tarea larga
-   de arranque (TBT). Como mucho al segundo; hasta entonces el scroll es el
+/* El scroll suave se crea en un hueco libre del hilo principal, no en el
+   mismo tirón que el resto de scripts (PageSpeed lo sumaba a la tarea larga
+   de arranque). Como mucho al segundo; hasta entonces el scroll es el
    nativo, que es exactamente lo que ve el móvil e iOS siempre. */
 if (!window.__SMOOTH_CREATED__) {
     window.__SMOOTH_CREATED__ = true;
@@ -173,5 +252,6 @@ window.toggleGrain = () => {
     }
 };
 
-export { gsap, ScrollSmoother, ScrollTrigger, SplitText, DrawSVGPlugin, Draggable, InertiaPlugin };
+export { gsap, ScrollTrigger, SplitText, DrawSVGPlugin, Draggable, InertiaPlugin };
+export { getSmoothScroll, scrollToY, pauseSmoothScroll };
 export { fontsReady, waitForFontsReady };

@@ -1,5 +1,5 @@
-/* PartnersLoop — el LogoLoop de reactbits (copiado sin cambios en
-   LogoLoop.tsx) con los ajustes del sitio: altura de logo distinta en móvil y
+/* PartnersLoop — el LogoLoop de reactbits (en LogoLoop.tsx, con la cadena y
+   el desplazamiento llevado por el compositor) con los ajustes del sitio: altura de logo distinta en móvil y
    escritorio, difuminado en los bordes del color crema del fondo y pausa al
    pasar el ratón. El LogoLoop fija su altura por una variable CSS inline, así
    que la responsividad se resuelve aquí con `matchMedia`, no con clases. */

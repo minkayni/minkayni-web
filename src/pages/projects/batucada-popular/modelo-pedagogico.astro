@@ -260,7 +260,7 @@ const anclas = [
         }
     </svg>
 
-    <article class="papel overflow-clip" data-modelo data-scroll-nativo>
+    <article class="papel overflow-clip" data-modelo>
         <!-- ============ PORTADA ============ -->
         <header class:list={[margen, "portada relative pt-[calc(90px+clamp(1.5rem,4vw,3.5rem))]"]} aria-labelledby="modelo-title">
             <Garabato tipo="sol" class="sol absolute -right-6 top-[74px] w-[clamp(6.5rem,14vw,12.5rem)] sm:right-[1.5%]" color="var(--crayon-amarillo)" />
@@ -1881,7 +1881,9 @@ const anclas = [
     html.boceto-activo [data-modelo] [data-boceto="brota"]:not(.visto) {
         opacity: 0;
     }
-    html.boceto-activo [data-modelo] [data-boceto="brota"].visto {
+    /* (sin `.hecho`: una animación terminada con `both` sigue «activa» y deja
+       cada mata en su propia capa del compositor para siempre) */
+    html.boceto-activo [data-modelo] [data-boceto="brota"].visto:not(.hecho) {
         animation: mp-brota calc(var(--cuadro) * 3) step-end var(--turno, 0ms) both;
     }
     @keyframes mp-brota {

@@ -339,9 +339,9 @@ const faq = d.faq.filter((item) => item?.question && item?.answer);
 </style>
 
 <script>
-    /* El atajo a #desde-el-exterior necesita el helper de anclas: con
-       ScrollSmoother activo el salto nativo del navegador no mueve el
-       contenido. Sin JS el navegador salta igual. */
+    /* El atajo a #desde-el-exterior usa el helper de anclas: descuenta la
+       navbar fija y salta con el scroll suave. Sin JS el navegador salta
+       igual. */
     import { initInPageAnchors } from "../scripts/anchors";
 
     initInPageAnchors();

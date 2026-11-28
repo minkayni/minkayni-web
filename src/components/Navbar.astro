@@ -453,9 +453,7 @@ const homeHref = localizePath("/", locale);
            transparente, así que el muestreo la atraviesa y llega al fondo
            crema del documento: tinta negra. Cuando la intro termina aparece
            debajo el degradado del hero, que pide tinta crema, y hasta ahora
-           nada volvía a mirar —en escritorio se salvaba de rebote porque al
-           crearse ScrollSmoother se refresca ScrollTrigger, pero en móvil y
-           en iOS no se crea—. `nav:reveal` llega cuando el navbar entra y
+           nada volvía a mirar. `nav:reveal` llega cuando el navbar entra y
            `intro:finished` al acabar del todo. */
         window.addEventListener("nav:reveal", scheduleTheme);
         window.addEventListener("intro:finished", () => {

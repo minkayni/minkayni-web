@@ -5,8 +5,8 @@
    página» siguen siendo los nativos del navegador. Solo se oculta la barra
    nativa (html[data-site-scrollbar-active]) y esta la refleja:
 
-   - El pulgar sigue la posición que ve ScrollTrigger (con ScrollSmoother,
-     la suavizada, así va a la par del contenido) y se mueve con quickTo.
+   - El pulgar sigue la posición que ve ScrollTrigger (con Lenis, la
+     suavizada, así va a la par del contenido) y se mueve con quickTo.
    - Se puede arrastrar; pulsar la pista salta una pantalla hacia ahí, como
      la barra nativa; con el foco en el pulgar (role="scrollbar") responden
      las flechas, RePág/AvPág, Inicio y Fin, y aria-valuenow lleva el
@@ -16,7 +16,7 @@
    - Solo con puntero fino: en táctil las barras nativas ya son superpuestas
      y no estorban.
 ─────────────────────────────────────────────────────────────────────────── */
-import { gsap, ScrollSmoother, ScrollTrigger } from "./main";
+import { gsap, getSmoothScroll, scrollToY, ScrollTrigger } from "./main";
 import { appleOut } from "./easing";
 import { prefersReducedMotion } from "./platform";
 
@@ -43,14 +43,11 @@ export const initSiteScrollbar = (root: HTMLElement): void => {
 
     const moveThumb = gsap.quickTo(thumb, "y", { duration: reduced ? 0 : 0.22, ease: appleOut });
     const pageStep = () => window.innerHeight * 0.9;
-    const currentScroll = () => ScrollSmoother.get()?.scrollTop() ?? window.scrollY;
+    /* con Lenis, adonde va (no por donde pasa): pulsar la pista dos veces
+       seguidas avanza dos pantallas */
+    const currentScroll = () => getSmoothScroll()?.targetScroll ?? window.scrollY;
 
-    const scrollTo = (y: number, smooth: boolean) => {
-        const target = gsap.utils.clamp(0, maxScroll, y);
-        const smoother = ScrollSmoother.get();
-        if (smoother) smoother.scrollTo(target, smooth && !reduced);
-        else window.scrollTo({ top: target, behavior: smooth && !reduced ? "smooth" : "auto" });
-    };
+    const scrollTo = (y: number, smooth: boolean) => scrollToY(gsap.utils.clamp(0, maxScroll, y), smooth && !reduced);
 
     const render = (instant = false) => {
         const y = (trackH - thumbH) * progress;
@@ -90,8 +87,8 @@ export const initSiteScrollbar = (root: HTMLElement): void => {
         idleTimer = window.setTimeout(rest, IDLE_DELAY_MS);
     };
 
-    /* Fuente de verdad: un ScrollTrigger de página completa. Con
-       ScrollSmoother su progreso es el suavizado, el mismo del contenido. */
+    /* Fuente de verdad: un ScrollTrigger de página completa. Con Lenis su
+       progreso es el suavizado, el mismo del contenido. */
     ScrollTrigger.create({
         start: 0,
         end: () => ScrollTrigger.maxScroll(window),

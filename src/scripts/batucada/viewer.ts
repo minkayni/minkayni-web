@@ -21,7 +21,7 @@
    utilidades de Tailwind escritas aquí como literales —el escáner las lee— y
    las animaciones viven en el <style is:global> de la página, junto a las del
    resto del mapa. */
-import { ScrollSmoother } from "../main";
+import { pauseSmoothScroll } from "../main";
 import type { ViewerPhoto } from "../../utils/sector-photos";
 import { clampOffset, distance, maxZoom, midpoint, offsetAfterZoom, type Point } from "./zoom";
 import { prefersReducedMotion } from "../platform";
@@ -91,7 +91,6 @@ let strings: ViewerStrings | null = null;
 let caption = "";
 let lastFocused: HTMLElement | null = null;
 let previousOverflow = "";
-let pausedSmoother: { paused: (value?: boolean) => boolean } | null = null;
 /* Oyentes de carga de la foto en curso: se cancelan al pasar a otra. */
 let imageListeners: AbortController | null = null;
 
@@ -652,19 +651,14 @@ const onResize = (): void => {
 const lockPage = (): void => {
     previousOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
-    /* En escritorio el scroll lo mueve ScrollSmoother con transformaciones,
-       así que `overflow: hidden` no lo detiene: hay que pausarlo. */
-    const smoother = ScrollSmoother.get?.();
-    if (smoother && !smoother.paused()) {
-        smoother.paused(true);
-        pausedSmoother = smoother;
-    }
+    /* En escritorio la rueda la recoge Lenis, que con `overflow: hidden`
+       seguiría desplazando la página por debajo del visor: se detiene. */
+    pauseSmoothScroll(true);
 };
 
 const unlockPage = (): void => {
     document.documentElement.style.overflow = previousOverflow;
-    pausedSmoother?.paused(false);
-    pausedSmoother = null;
+    pauseSmoothScroll(false);
 };
 
 export function close(): void {

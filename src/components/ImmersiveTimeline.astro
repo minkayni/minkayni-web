@@ -105,7 +105,7 @@ const periodLabel = (item: TimelineEntry) => (item.period && item.period !== chi
 </div>
 
 <script>
-    import { gsap, ScrollTrigger, ScrollSmoother } from "../scripts/main";
+    import { gsap, getSmoothScroll, scrollToY, ScrollTrigger } from "../scripts/main";
     import { apple } from "../scripts/easing";
     import { squash } from "../scripts/cartoon";
     import { CARTOON } from "../scripts/spring";
@@ -177,9 +177,8 @@ const periodLabel = (item: TimelineEntry) => (item.period && item.period !== chi
             chip.addEventListener("click", () => {
                 const target = items[Number(chip.dataset.tlJump)];
                 if (!target) return;
-                const smoother = ScrollSmoother.get();
-                if (smoother) smoother.scrollTo(target, !reduced, "top 35%");
-                else gsap.to(window, { scrollTo: { y: target, offsetY: window.innerHeight * 0.35 }, duration: reduced ? 0 : 0.8, ease: apple });
+                if (getSmoothScroll()) scrollToY(target, !reduced, window.innerHeight * 0.35);
+                else scrollToY(target, !reduced, window.innerHeight * 0.35, apple, 0.8);
             });
         });
 

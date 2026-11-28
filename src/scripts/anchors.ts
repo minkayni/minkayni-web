@@ -1,16 +1,16 @@
 /* ──────────────────────────────────────────────────────────────────────────
    Anclas internas con offset por navbar fija.
 
-   ScrollSmoother traslada el contenido con transform, así que el salto
-   nativo del navegador a un `#id` no funciona en escritorio: hay que pedirle
-   el destino al smoother. En móvil (<768px) el smoother no se crea y se cae
-   al scroll nativo. Sin JS, el navegador salta al ancla por su cuenta: el
-   contenido siempre es alcanzable.
+   El salto nativo del navegador a un `#id` deja el destino debajo de la
+   navbar fija y, en escritorio, se saltaría el scroll suave: aquí se
+   descuenta la navbar y el salto va con `scrollToY` (Lenis si está activo,
+   el scroll nativo si no). Sin JS, el navegador salta al ancla por su
+   cuenta: el contenido siempre es alcanzable.
 
    La usan la página de Batucada (navegación entre escenas) y /donate (salto
    entre los dos canales de donación).
 ─────────────────────────────────────────────────────────────────────────── */
-import { ScrollSmoother } from "./main";
+import { scrollToY } from "./main";
 import { prefersReducedMotion } from "./platform";
 
 
@@ -33,17 +33,7 @@ export const initInPageAnchors = () => {
         const target = findHashTarget(hash);
         if (!target) return;
 
-        const offset = anchorOffset();
-        const smoother = ScrollSmoother.get();
-        const shouldAnimate = animated && !prefersReducedMotion();
-
-        if (smoother) {
-            const destination = Math.max(0, smoother.offset(target, "top top") - offset);
-            smoother.scrollTo(destination, shouldAnimate);
-        } else {
-            const destination = Math.max(0, window.scrollY + target.getBoundingClientRect().top - offset);
-            window.scrollTo({ top: destination, behavior: shouldAnimate ? "smooth" : "auto" });
-        }
+        scrollToY(target, animated && !prefersReducedMotion(), anchorOffset());
     };
 
     const queueCurrentHash = (animated: boolean) => {

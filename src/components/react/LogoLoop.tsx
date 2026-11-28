@@ -118,6 +118,15 @@ const useImageLoader = (
   }, dependencies);
 };
 
+/* El desplazamiento continuo es una animación Web (WAAPI) de `transform`, que
+   el navegador lleva en el compositor: el hilo principal no hace nada mientras
+   los logos pasan. El LogoLoop original escribía el transform con
+   requestAnimationFrame en cada cuadro, para siempre, y eso obligaba a
+   recalcular la página entera 60 veces por segundo desde que asomaba el pie.
+   Lo que sí va en JavaScript es el cambio de velocidad (arranque y pausa al
+   pasar el ratón): la misma aproximación exponencial de antes, aplicada a
+   `playbackRate`, y solo mientras dura. Fuera de pantalla, la animación se
+   pausa. */
 const useAnimationLoop = (
   trackRef: React.RefObject<HTMLDivElement | null>,
   targetVelocity: number,
@@ -127,74 +136,71 @@ const useAnimationLoop = (
   hoverSpeed: number | undefined,
   isVertical: boolean
 ) => {
-  const rafRef = useRef<number | null>(null);
-  const lastTimestampRef = useRef<number | null>(null);
-  const offsetRef = useRef(0);
-  const velocityRef = useRef(0);
+  const animationRef = useRef<Animation | null>(null);
+  /* velocidad actual / velocidad objetivo; arranca en 0 y acelera */
+  const rateRef = useRef(0);
+  /* fracción del ciclo, para no saltar al rehacer la animación */
+  const progressRef = useRef(0);
+  const visibleRef = useRef(true);
 
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     const seqSize = isVertical ? seqHeight : seqWidth;
-
-    if (seqSize > 0) {
-      offsetRef.current = ((offsetRef.current % seqSize) + seqSize) % seqSize;
-      const transformValue = isVertical
-        ? `translate3d(0, ${-offsetRef.current}px, 0)`
-        : `translate3d(${-offsetRef.current}px, 0, 0)`;
-      track.style.transform = transformValue;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || seqSize <= 0 || targetVelocity === 0 || typeof track.animate !== 'function') {
+      track.style.transform = 'translate3d(0, 0, 0)';
+      return;
     }
 
-    if (prefersReduced) {
-      track.style.transform = isVertical ? 'translate3d(0, 0, 0)' : 'translate3d(0, 0, 0)';
-      return () => {
-        lastTimestampRef.current = null;
-      };
-    }
+    const duration = (seqSize / Math.abs(targetVelocity)) * 1000;
+    const end = isVertical ? `translate3d(0, ${-seqSize}px, 0)` : `translate3d(${-seqSize}px, 0, 0)`;
+    track.style.transform = '';
+    const animation = track.animate([{ transform: 'translate3d(0, 0, 0)' }, { transform: end }], {
+      duration,
+      iterations: Infinity,
+      easing: 'linear',
+      direction: targetVelocity < 0 ? 'reverse' : 'normal'
+    });
+    animation.currentTime = progressRef.current * duration;
+    animation.playbackRate = rateRef.current;
+    if (!visibleRef.current) animation.pause();
+    animationRef.current = animation;
 
-    const animate = (timestamp: number) => {
-      if (lastTimestampRef.current === null) {
-        lastTimestampRef.current = timestamp;
-      }
-
-      const deltaTime = Math.max(0, timestamp - lastTimestampRef.current) / 1000;
-      lastTimestampRef.current = timestamp;
-
-      const target = isHovered && hoverSpeed !== undefined ? hoverSpeed : targetVelocity;
-
-      const easingFactor = 1 - Math.exp(-deltaTime / ANIMATION_CONFIG.SMOOTH_TAU);
-      velocityRef.current += (target - velocityRef.current) * easingFactor;
-
-      if (seqSize > 0) {
-        let nextOffset = offsetRef.current + velocityRef.current * deltaTime;
-        nextOffset = ((nextOffset % seqSize) + seqSize) % seqSize;
-        offsetRef.current = nextOffset;
-
-        const transformValue = isVertical
-          ? `translate3d(0, ${-offsetRef.current}px, 0)`
-          : `translate3d(${-offsetRef.current}px, 0, 0)`;
-        track.style.transform = transformValue;
-      }
-
-      rafRef.current = requestAnimationFrame(animate);
-    };
-
-    rafRef.current = requestAnimationFrame(animate);
+    const observer =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(([entry]) => {
+            visibleRef.current = entry.isIntersecting;
+            if (entry.isIntersecting) animation.play();
+            else animation.pause();
+          })
+        : null;
+    observer?.observe(track.parentElement ?? track);
 
     return () => {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      lastTimestampRef.current = null;
+      observer?.disconnect();
+      const time = Number(animation.currentTime ?? 0);
+      progressRef.current = (((time / duration) % 1) + 1) % 1;
+      animation.cancel();
+      if (animationRef.current === animation) animationRef.current = null;
     };
-  }, [targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical]);
+  }, [targetVelocity, seqWidth, seqHeight, isVertical]);
+
+  useEffect(() => {
+    const target = isHovered && hoverSpeed !== undefined && targetVelocity !== 0 ? hoverSpeed / targetVelocity : 1;
+    let raf = 0;
+    let last: number | null = null;
+    const step = (timestamp: number) => {
+      const deltaTime = last === null ? 0 : Math.max(0, timestamp - last) / 1000;
+      last = timestamp;
+      rateRef.current += (target - rateRef.current) * (1 - Math.exp(-deltaTime / ANIMATION_CONFIG.SMOOTH_TAU));
+      if (Math.abs(target - rateRef.current) < 0.002) rateRef.current = target;
+      if (animationRef.current) animationRef.current.playbackRate = rateRef.current;
+      if (rateRef.current !== target) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [isHovered, hoverSpeed, targetVelocity, seqWidth, seqHeight]);
 };
 
 /* Cadena (añadido al LogoLoop de reactbits): cada logo cuelga de su sitio por
