@@ -173,6 +173,19 @@ const iconoRed = (red: string) => {
    única escritura que la web le hace, y por eso la única ruta pública. */
 const altaBoletin = import.meta.env.STRAPI_URL ? new URL("/api/subscribers", import.meta.env.STRAPI_URL).href : "";
 
+/* Márgenes de esta página. El resto de la Batucada deja el contenido en
+   1480px con 20px de borde; aquí, con títulos a crayón y dibujos sueltos, eso
+   pegaba el texto a los bordes y cada sección parecía tener su propio margen.
+   Una sola columna de 76rem con un borde que crece con la pantalla; todas las
+   secciones arrancan y terminan en la misma línea. (Si cambia, cambian
+   también la pradera y la colina, que se salen del margen para llegar al
+   borde: ver --margen-modelo.) */
+const margen = "px-[max(clamp(1.25rem,5vw,4.5rem),calc((100vw-76rem)/2))]";
+const bloque = `${margen} py-[clamp(4rem,9vw,8rem)]`;
+/* Dos columnas: la estrecha (5/12) para el título y la ancha (7/12) para lo
+   que cuenta. Todas las secciones de dos columnas usan el mismo reparto. */
+const columnas = "grid gap-x-[clamp(2rem,5vw,5rem)] gap-y-8 lg:grid-cols-12";
+
 const crayones = ["var(--crayon-azul-oscuro)", "var(--crayon-morado)", "var(--crayon-verde-oscuro)", "var(--crayon-rosa-oscuro)"];
 const inclinaciones = ["-rotate-[1.2deg]", "rotate-[0.8deg]", "-rotate-[0.5deg]", "rotate-[1.4deg]"];
 /* La anatomía del documento: las cifras son las anotaciones de un boceto del
@@ -241,9 +254,9 @@ const anclas = [
         }
     </svg>
 
-    <article class="papel overflow-clip" data-modelo>
+    <article class="papel overflow-clip" data-modelo data-scroll-nativo>
         <!-- ============ PORTADA ============ -->
-        <header class:list={[bp.edge, "portada relative pt-[calc(90px+clamp(1.5rem,4vw,3.5rem))]"]} aria-labelledby="modelo-title">
+        <header class:list={[margen, "portada relative pt-[calc(90px+clamp(1.5rem,4vw,3.5rem))]"]} aria-labelledby="modelo-title">
             <Garabato tipo="sol" class="sol absolute -right-6 top-[74px] w-[clamp(6.5rem,14vw,12.5rem)] sm:right-[1.5%]" color="var(--crayon-amarillo)" />
 
             <div class="relative grid items-center gap-[clamp(2.5rem,5vw,5rem)] pb-[clamp(2rem,4vw,3.5rem)] lg:grid-cols-[minmax(0,1.2fr)_minmax(16rem,0.5fr)]">
@@ -292,7 +305,8 @@ const anclas = [
                             </div>
                         </div>
                     </div>
-                    <Tambor ancho={220} eager class="absolute -bottom-9 -left-14 w-[clamp(8.5rem,14vw,13rem)] -rotate-[6deg]" />
+                    {/* A media altura, sobre el tronco del árbol: abajo tapaba el título de la tapa. */}
+                    <Tambor ancho={220} eager class="absolute top-[24%] -left-10 w-[clamp(7.5rem,13vw,12rem)] -rotate-[6deg] sm:-left-16" />
                     <Dibujo src={FlorAmarilla} ancho={90} eager class="absolute -top-9 -right-3 w-[clamp(3.4rem,5vw,4.6rem)] rotate-[10deg]" />
                     <Garabato tipo="nota" class="absolute -right-9 top-[42%] w-[clamp(2rem,3vw,2.8rem)] rotate-[12deg]" color="var(--crayon-rosa)" />
                 </Cuadernillo>
@@ -328,8 +342,8 @@ const anclas = [
         </header>
 
         <!-- ============ EL DOCUMENTO ============ -->
-        <section class:list={[bp.block, "relative"]} aria-labelledby="documento-title">
-            <div class="grid items-start gap-x-[clamp(2rem,5vw,5rem)] gap-y-8 lg:grid-cols-12">
+        <section class:list={[bloque, "relative"]} aria-labelledby="documento-title">
+            <div class:list={[columnas, "items-start"]}>
                 <!-- En escritorio el texto va a la izquierda y el título con el
                      dibujo a la derecha: la niña señala hacia el texto. El orden
                      del HTML no cambia (el título sigue leyéndose primero). -->
@@ -345,7 +359,7 @@ const anclas = [
                 </div>
             </div>
 
-            <aside class="pregunta relative mt-[clamp(3.5rem,7vw,6rem)] -rotate-[0.7deg] lg:ml-[12%] lg:mr-[3%]" aria-labelledby="pregunta-title">
+            <aside class="pregunta relative mx-auto mt-[clamp(3.5rem,7vw,6rem)] max-w-[64rem] -rotate-[0.7deg]" aria-labelledby="pregunta-title">
                 <Dibujo src={FlorAzul} ancho={300} densidad={1} class="pointer-events-none absolute -right-[4.5rem] -top-[5.5rem] w-[clamp(11rem,22vw,19rem)] opacity-70" />
                 <h3 id="pregunta-title" class="resaltador absolute -top-5 left-4 z-[1] max-w-[85%] sm:left-8" data-boceto="sello">{d.questionHeading.eyebrow}</h3>
                 <CrayonFrame class="px-[clamp(1.5rem,4vw,3.5rem)] pt-[clamp(2.5rem,4.5vw,3.5rem)] pb-[clamp(1.75rem,3.5vw,2.75rem)]">
@@ -426,7 +440,7 @@ const anclas = [
         </section>
 
         <!-- ============ EL RECORRIDO ============ -->
-        <section id="capitulos" class:list={[bp.block, "relative scroll-mt-[92px] pt-0 lg:pt-0"]} aria-labelledby="capitulos-title">
+        <section id="capitulos" class:list={[bloque, "relative scroll-mt-[92px] pt-0 lg:pt-0"]} aria-labelledby="capitulos-title">
             <div class="max-w-[46rem]">
                 <h2 id="capitulos-title" class="crayon titulo-l" data-boceto="titulo">
                     <span class="tinta tiza" data-hierve="tiza" set:html={formatTitleWords(d.chaptersHeading.title, "", 3)} />
@@ -464,9 +478,9 @@ const anclas = [
         <!-- ============ CÓMO SE HIZO, EN VIDEO ============ -->
         {
             video && (
-                <section class:list={[bp.block, "pt-0 lg:pt-0"]} aria-labelledby="documental-title">
-                    <div class="grid items-center gap-x-[clamp(2rem,5vw,5rem)] gap-y-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
-                        <div class="min-w-0">
+                <section class:list={[bloque, "pt-0 lg:pt-0"]} aria-labelledby="documental-title">
+                    <div class:list={[columnas, "items-center"]}>
+                        <div class="min-w-0 lg:col-span-5">
                             <h2 id="documental-title" class="crayon titulo-l" data-boceto="titulo">
                                 <span class="tinta tiza" data-hierve="tiza" set:html={formatTitleWords(t("pedagogy.film.title"), "", 3)} />
                                 <Garabato tipo="subrayado" estirar retraso={5} class="titulo-raya" color="var(--crayon-azul)" grosor={6} />
@@ -474,7 +488,7 @@ const anclas = [
                             <p class:list={[bp.body, "mt-6 max-w-[46ch]"]} data-boceto="aparece">{t("pedagogy.film.body")}</p>
                         </div>
                         {/* La pantalla: un cartel dibujado con su botón de reproducir. Al pulsarlo, el reproductor ocupa su sitio; sin JavaScript, el enlace abre el vídeo en YouTube. */}
-                        <div class="min-w-0 rotate-[0.7deg]">
+                        <div class="min-w-0 rotate-[0.7deg] lg:col-span-7">
                             <CrayonFrame color="var(--crayon-azul-oscuro)" radio={26} class="p-[clamp(0.7rem,1.6vw,1.1rem)]">
                                 <div class="documental-pantalla">
                                     <a class="documental-cartel re" href={video.watch} target="_blank" rel="noopener noreferrer" data-video-embed={video.embed} data-video-title={t("pedagogy.film.play")}>
@@ -501,13 +515,13 @@ const anclas = [
         }
 
         <!-- ============ QUIÉNES LO HICIERON ============ -->
-        <section class:list={[bp.block, "pt-0 lg:pt-0"]} aria-labelledby="equipo-title">
-            <div class="grid items-end gap-x-[clamp(2rem,5vw,5rem)] gap-y-6 lg:grid-cols-2">
-                <h2 id="equipo-title" class="crayon titulo-l" data-boceto="titulo">
+        <section class:list={[bloque, "pt-0 lg:pt-0"]} aria-labelledby="equipo-title">
+            <div class:list={[columnas, "items-end"]}>
+                <h2 id="equipo-title" class="crayon titulo-l lg:col-span-5" data-boceto="titulo">
                     <span class="tinta tiza" data-hierve="tiza" set:html={formatTitleWords(d.teamHeading.title, "", 3)} />
                     <Garabato tipo="subrayado" estirar retraso={5} class="titulo-raya" color="var(--crayon-verde)" grosor={6} />
                 </h2>
-                <p class:list={[bp.body, "max-w-[58ch]"]} data-boceto="aparece">{d.teamHeading.body}</p>
+                <p class:list={[bp.body, "max-w-[58ch] lg:col-span-7"]} data-boceto="aparece">{d.teamHeading.body}</p>
             </div>
 
             <!-- La foto de la clase, a lo ancho, que es como está tomada. La
@@ -522,12 +536,12 @@ const anclas = [
                 <Dibujo src={SelloUcg} ancho={150} pasadas={5} class="absolute -right-2 -top-5 w-[clamp(5rem,10vw,9rem)] rotate-[12deg] sm:-right-6" />
             </figure>
 
-            <dl class="mt-[clamp(2.5rem,5vw,4rem)] grid gap-x-[clamp(2rem,5vw,5rem)] gap-y-[clamp(1.75rem,3vw,2.5rem)] lg:grid-cols-2">
+            <dl class:list={[columnas, "mt-[clamp(2.5rem,5vw,4rem)] gap-y-[clamp(1.75rem,3vw,2.5rem)]"]}>
                 {
                     team.map((entry, indice) => {
                         const lista = nombres(entry.description ?? "");
                         return (
-                            <div class:list={[lista.length > 0 && "lg:col-span-2"]} data-boceto="aparece">
+                            <div class:list={[lista.length > 0 ? "lg:col-span-12" : indice % 2 === 0 ? "lg:col-span-5" : "lg:col-span-7"]} data-boceto="aparece">
                                 <dt class="hand text-[1.3rem] leading-[1.25]" style={`color:${crayones[(indice + 1) % crayones.length]}`}>
                                     {entry.title}
                                 </dt>
@@ -572,7 +586,7 @@ const anclas = [
         </section>
 
         <!-- ============ PARA SEGUIR LEYENDO ============ -->
-        <section id="referencias" class:list={[bp.block, "relative scroll-mt-[92px] pt-0 lg:pt-0"]} aria-labelledby="referencias-title">
+        <section id="referencias" class:list={[bloque, "relative scroll-mt-[92px] pt-0 lg:pt-0"]} aria-labelledby="referencias-title">
             <div class="relative max-w-[46rem]">
                 <h2 id="referencias-title" class="crayon titulo-l" data-boceto="titulo">
                     <span class="tinta tiza" data-hierve="tiza" set:html={formatTitleWords(d.referencesHeading.title, "", 3)} />
@@ -580,7 +594,7 @@ const anclas = [
                 </h2>
                 {d.referencesHeading.body && <p class:list={[bp.body, "mt-5 max-w-[56ch]"]} data-boceto="aparece">{d.referencesHeading.body}</p>}
             </div>
-            <Dibujo src={Guirnalda} ancho={280} class="pointer-events-none absolute right-[max(1.25rem,calc((100vw-1480px)/2))] top-[clamp(0.5rem,2vw,2rem)] hidden w-[clamp(10rem,20vw,17rem)] lg:block" />
+            <Dibujo src={Guirnalda} ancho={280} class="pointer-events-none absolute right-[max(clamp(1.25rem,5vw,4.5rem),calc((100vw-76rem)/2))] top-[clamp(0.5rem,2vw,2rem)] hidden w-[clamp(10rem,20vw,17rem)] lg:block" />
 
             <ol class="lecturas mt-[clamp(2rem,4vw,3rem)]">
                 {
@@ -615,7 +629,7 @@ const anclas = [
         </section>
 
         <!-- ============ CONVERSEMOS ============ -->
-        <section class:list={[bp.block, "relative pt-0 pb-0 lg:pt-0"]} aria-labelledby="modelo-cta-title">
+        <section class:list={[bloque, "relative pt-0 pb-0 lg:pt-0"]} aria-labelledby="modelo-cta-title">
             <div class="conversa grid items-end gap-x-[clamp(1rem,3vw,2.5rem)] gap-y-6 lg:grid-cols-[minmax(9rem,0.3fr)_minmax(0,1fr)]">
                 <Dibujo src={Habla} ancho={240} densidad={1.4} class="conversa-persona order-2 -rotate-[4deg] lg:order-1 lg:mb-[-1rem] lg:justify-self-end" />
                 <div class="globo relative order-1 rotate-[0.6deg] lg:order-2">
@@ -831,6 +845,10 @@ const anclas = [
         --peso: 0.036em;
         font-size: clamp(2.7rem, 6.4vw, 6rem);
         line-height: 1;
+    }
+    [data-modelo] {
+        /* el mismo borde que `margen` en el frontmatter */
+        --margen-modelo: max(clamp(1.25rem, 5vw, 4.5rem), (100vw - 76rem) / 2);
     }
     [data-modelo] .titulo-l {
         --peso: 0.03em;
@@ -1075,7 +1093,7 @@ const anclas = [
     [data-modelo] .pradera {
         --pradera-alto: clamp(5.5rem, 10vw, 8.5rem);
         position: relative;
-        margin-inline: calc(-1 * max(1.25rem, (100vw - 1480px) / 2));
+        margin-inline: calc(-1 * var(--margen-modelo));
         height: var(--pradera-alto);
     }
     [data-modelo] .mata {
@@ -1175,7 +1193,8 @@ const anclas = [
     }
     @media (min-width: 64rem) {
         [data-modelo] .recorrido {
-            row-gap: 4.75rem;
+            /* (aire para que el camino cruce entre paradas sin pisar el texto) */
+            row-gap: 6rem;
         }
         [data-modelo] .parada {
             grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1775,6 +1794,13 @@ const anclas = [
     [data-modelo] .tambor.parada-dibujo {
         position: relative;
     }
+    /* (como los demás dibujos del recorrido, en móvil no va: quedaba suelto
+       sobre el camino) */
+    @media (max-width: 39.99rem) {
+        [data-modelo] .tambor.parada-dibujo {
+            display: none;
+        }
+    }
     [data-modelo] .tambor-balde {
         width: 100%;
         transform-origin: 50% 100%;
@@ -2344,7 +2370,7 @@ const anclas = [
         position: relative;
         height: var(--alto);
         margin-top: clamp(6rem, 11vw, 9rem);
-        margin-inline: calc(-1 * max(1.25rem, (100vw - 1480px) / 2));
+        margin-inline: calc(-1 * var(--margen-modelo));
         pointer-events: none;
     }
     @media (min-width: 48rem) {

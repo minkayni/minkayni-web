@@ -68,8 +68,29 @@ function trazo(d: string, pasos: number, grosor?: number): SVGPathElement {
     return path;
 }
 
+type Punto = { x: number; y: number };
+type Caja = { izq: number; der: number; arriba: number; abajo: number };
+
+/** ¿La curva (cúbica a-c1-c2-b) pasa por dentro de alguna caja? Se muestrea. */
+function cruzaTexto(a: Punto, c1: Punto, c2: Punto, b: Punto, cajas: Caja[]): boolean {
+    for (let paso = 1; paso < 48; paso++) {
+        const t = paso / 48;
+        const u = 1 - t;
+        const x = u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x;
+        const y = u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y;
+        if (cajas.some((caja) => x > caja.izq && x < caja.der && y > caja.arriba && y < caja.abajo)) return true;
+    }
+    return false;
+}
+
 /* El camino del índice: une las estrellas de las paradas, un tramo por
-   capítulo. Cada tramo se dibuja cuando asoma la parada a la que llega. */
+   capítulo. Cada tramo se dibuja cuando asoma la parada a la que llega.
+
+   En escritorio las estrellas van de un lado a otro y el texto queda junto a
+   cada una, así que el camino no cruza en diagonal (pasaba por encima del
+   texto): baja de la estrella, cruza por el hueco entre una parada y la
+   siguiente con un temblor de mano y vuelve a bajar a la otra estrella. En
+   móvil, con las estrellas en columna, baja casi recto. */
 function trazarCamino(lista: HTMLElement): void {
     const svg = lista.querySelector<SVGSVGElement>("svg.camino");
     if (!svg) return;
@@ -93,15 +114,40 @@ function trazarCamino(lista: HTMLElement): void {
         svg.append(grupo);
     };
 
+    /* lo que el camino no debe pisar: el texto de cada parada, con aire */
+    const textos = Array.from(lista.querySelectorAll<HTMLElement>(".parada-texto")).map((texto) => {
+        const caja = texto.getBoundingClientRect();
+        const aire = 14;
+        return { izq: caja.left - base.left - aire, der: caja.right - base.left + aire, arriba: caja.top - base.top - aire, abajo: caja.bottom - base.top + aire };
+    });
+    /* el primero entra desde arriba, sin subir hasta el párrafo de encima */
     const primera = paradas[0];
-    tramo(0, `M${primera.x + 16} ${primera.y - 92} C${primera.x - 20} ${primera.y - 64} ${primera.x + 12} ${primera.y - 34} ${primera.x} ${primera.y}`);
+    const entrada = Math.max(primera.y - 92, -12);
+    const alto = primera.y - entrada;
+    tramo(0, `M${primera.x + 16} ${entrada} C${primera.x - 20} ${entrada + alto * 0.3} ${primera.x + 12} ${entrada + alto * 0.63} ${primera.x} ${primera.y}`);
+    const n = (v: number) => v.toFixed(1);
+    /* Cada tramo, una curva en S irregular de estrella a estrella. Cuanto más
+       tarda en abrirse al salir de cada estrella (`k`), más lejos pasa del
+       texto que tiene al lado: se prueba de menos a más (y al final sin el
+       temblor de mano) y se queda la primera que no pisa ningún texto. Más
+       allá de k = 1,1 la curva retrocede y hace un rizo. */
     for (let i = 1; i < paradas.length; i++) {
         const a = paradas[i - 1];
         const b = paradas[i];
         const dy = b.y - a.y;
         const desvioA = (ruido(i) - 0.5) * 44;
         const desvioB = (ruido(i + 40) - 0.5) * 44;
-        tramo(i, `M${a.x} ${a.y} C${a.x + desvioA} ${a.y + dy * 0.56} ${b.x + desvioB} ${b.y - dy * 0.56} ${b.x} ${b.y}`);
+        const k0 = Math.abs(b.x - a.x) < 48 ? 0.56 : 0.86 + ruido(i + 80) * 0.12;
+        const pruebas: [number, number][] = [0, 0.06, 0.12, 0.18, 0.24].map((mas) => [Math.min(1.1, k0 + mas), 1]);
+        pruebas.push([1.1, 0]);
+        let d = "";
+        for (const [k, temblor] of pruebas) {
+            const c1 = { x: a.x + desvioA * temblor, y: a.y + dy * k };
+            const c2 = { x: b.x + desvioB * temblor, y: b.y - dy * k };
+            d = `M${n(a.x)} ${n(a.y)} C${n(c1.x)} ${n(c1.y)} ${n(c2.x)} ${n(c2.y)} ${n(b.x)} ${n(b.y)}`;
+            if (!cruzaTexto(a, c1, c2, b, textos)) break;
+        }
+        tramo(i, d);
     }
 }
 

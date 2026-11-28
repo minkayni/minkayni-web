@@ -103,6 +103,12 @@ const createSmoother = () => {
     /* iOS Safari choca con el scroll suavizado propio, y en móvil el wrapper
        y el body acabarían desplazándose los dos. Ahí se queda el nativo. */
     if (isIOS() || isMobileViewport()) return;
+    /* Una página puede pedir el scroll nativo con `data-scroll-nativo`. El
+       suavizado mueve todo el contenido con JavaScript en cada cuadro: en una
+       página cargada de dibujos y filtros (el modelo pedagógico) eso traba el
+       desplazamiento en cuanto el hilo principal está ocupado; el nativo lo
+       mueve el compositor y no se traba. */
+    if (document.querySelector("[data-scroll-nativo]")) return;
 
     try {
         ScrollSmoother.create({
