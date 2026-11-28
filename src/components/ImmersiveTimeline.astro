@@ -105,7 +105,7 @@ const periodLabel = (item: TimelineEntry) => (item.period && item.period !== chi
 </div>
 
 <script>
-    import { gsap, getSmoothScroll, scrollToY, ScrollTrigger } from "../scripts/main";
+    import { anticipoPin, gsap, getSmoothScroll, scrollToY, ScrollTrigger } from "../scripts/main";
     import { apple } from "../scripts/easing";
     import { squash } from "../scripts/cartoon";
     import { CARTOON } from "../scripts/spring";
@@ -169,7 +169,7 @@ const periodLabel = (item: TimelineEntry) => (item.period && item.period !== chi
         /* Panel pineado en desktop. anticipatePin suaviza la entrada del pin
            (evita el salto de un frame al fijarse). */
         if (panel && window.matchMedia("(min-width: 1024px)").matches) {
-            ScrollTrigger.create({ trigger: list, start: "top 25%", end: "bottom 70%", pin: panel, pinSpacing: false, anticipatePin: 1 });
+            ScrollTrigger.create({ trigger: list, start: "top 25%", end: "bottom 70%", pin: panel, pinSpacing: false, anticipatePin: anticipoPin() });
         }
 
         // Chips: saltar a una época

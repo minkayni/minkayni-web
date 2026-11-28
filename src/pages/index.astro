@@ -80,8 +80,13 @@ const projectsCta = homepage
 
 <MainLayout title="">
     <style is:global>
-        /* Hint para evitar glitches al animar clip-path: forzar rasterización/GPU */
-        #app-content {
+        /* Hint para evitar glitches al animar clip-path: forzar rasterización/GPU.
+           Solo mientras la intro abre la cortina (`.revelando`, de intro.ts):
+           un transform o un will-change que se quedan puestos convierten
+           #app-content en el contenedor de todo `position: fixed` de dentro,
+           y las secciones que ScrollTrigger fija con el scroll nativo
+           (testimonios, carrusel) se iban con la página en vez de quedarse. */
+        #app-content.revelando {
             will-change: clip-path;
             transform: translateZ(0);
             -webkit-transform: translateZ(0);

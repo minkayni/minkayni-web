@@ -136,9 +136,18 @@ const arrancar = () => {
     bucle = requestAnimationFrame(vuelta);
 };
 
+/** ¿Esta visita tendrá scroll suave? Se puede preguntar antes de que se cree. */
+const conScrollSuave = (): boolean => !(isIOS() || isMobileViewport() || prefersReducedMotion());
+
+/** `anticipatePin` para los ScrollTrigger con `pin`. Con el scroll nativo
+    el desplazamiento va un cuadro por delante del hilo principal y el pin
+    se adelanta para no llegar tarde; con Lenis los dos se mueven en el
+    mismo cuadro, y adelantarse se ve como un salto al fijarse. */
+const anticipoPin = (normal = 1): number => (conScrollSuave() ? 0 : normal);
+
 const createSmoother = () => {
     if (lenis) return;
-    if (isIOS() || isMobileViewport() || prefersReducedMotion()) return;
+    if (!conScrollSuave()) return;
 
     try {
         lenis = new Lenis({
@@ -255,5 +264,5 @@ window.toggleGrain = () => {
 };
 
 export { gsap, ScrollTrigger, SplitText, DrawSVGPlugin };
-export { getSmoothScroll, scrollToY, pauseSmoothScroll };
+export { getSmoothScroll, scrollToY, pauseSmoothScroll, anticipoPin };
 export { fontsReady, waitForFontsReady };

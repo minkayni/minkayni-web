@@ -175,6 +175,7 @@ export const showContentNoIntro = (opts?: {
         // Preparar strokes
         prepareNavStrokes(navTexts);
         content?.style.removeProperty("clip-path");
+        content?.classList.remove("revelando");
 
         // Asegurar visibilidad base del nav
         gsap.set("#navBase > *", { opacity: 1, y: 0 });
@@ -265,6 +266,7 @@ export const initIntro = (prefersReduced: boolean): void => {
         waitForFontsReady(() => {
             prepareNavStrokes(navTexts);
             content?.style.removeProperty("clip-path");
+            content?.classList.remove("revelando");
             gsap.set("#navBase > *", { opacity: 1, y: 0 });
             animateNavAndParagraph(prefersReduced, navTexts);
             requestAnimationFrame(() => window.dispatchEvent(new CustomEvent("intro:finished")));
@@ -282,6 +284,7 @@ export const initIntro = (prefersReduced: boolean): void => {
         prepareNavStrokes(navTexts);
 
         gsap.set(content, { webkitMaskSize: "0% 0%", maskSize: "0% 0%" });
+        content?.classList.add("revelando");
 
         const navItems = document.querySelectorAll("#navBase .animate, #navBase .animate > *");
         gsap.set(navItems, { y: 40, opacity: 0 });
@@ -343,6 +346,7 @@ export const initIntro = (prefersReduced: boolean): void => {
             .call(animateNavAndParagraph, [prefersReduced, navTexts, true], 0)
             .add(() => {
                 content?.style.removeProperty("clip-path");
+                content?.classList.remove("revelando");
                 window.dispatchEvent(new CustomEvent("intro:finished"));
             });
     };

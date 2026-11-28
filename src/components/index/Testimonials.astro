@@ -142,7 +142,7 @@ const STRAPI_URL = import.meta.env.STRAPI_URL;
 
 <script>
     // Cliente: GSAP + ScrollTrigger con limpieza via gsap.context
-    import { gsap, ScrollTrigger } from "../../scripts/main";
+    import { anticipoPin, gsap, ScrollTrigger } from "../../scripts/main";
     import { appleOut } from "../../scripts/easing";
     import { CARTOON } from "../../scripts/spring";
     if (typeof window !== "undefined") {
@@ -194,7 +194,12 @@ const STRAPI_URL = import.meta.env.STRAPI_URL;
                 });
 
                 const e0 = getEls(slides[0]);
+                /* Cada testimonio, también el primero, se queda entero en pantalla
+                   un tramo (`.to({}, { duration: 1 })`) antes de dar paso al
+                   siguiente: sin esa pausa el primero se fundía con el segundo
+                   en cuanto terminaba de entrar y apenas llegaba a leerse. */
                 tl.addLabel("enter-0").to(slides[0], { autoAlpha: 1, pointerEvents: "auto", duration: 0.2 }, "enter-0").to(e0.blob, { opacity: 1, scale: 1, rotate: 0 }, "enter-0+=0.05").to(e0.icon, { opacity: 0.1, x: 0, y: 0, rotate: 0 }, "enter-0+=0.10").to(e0.body, { opacity: 1, x: 0, y: 0 }, "enter-0+=0.15").to(e0.author, { opacity: 1, x: 0, y: 0 }, "enter-0+=0.25").to(e0.org, { opacity: 1, x: 0, y: 0 }, "enter-0+=0.32");
+                if (slides.length > 1) tl.to({}, { duration: 1 });
 
                 slides.forEach((_, i) => {
                     if (i === 0) return;
@@ -217,7 +222,7 @@ const STRAPI_URL = import.meta.env.STRAPI_URL;
                     end: "+=" + slides.length * 80 + "%",
                     pin: true,
                     scrub: true,
-                    anticipatePin: 1,
+                    anticipatePin: anticipoPin(),
                     animation: tl,
                     snap: {
                         snapTo: (value: number, self) => {

@@ -1,4 +1,4 @@
-import { gsap, ScrollTrigger } from "../../scripts/main";
+import { anticipoPin, gsap, ScrollTrigger } from "../../scripts/main";
 import { apple, appleOut } from "../easing";
 import { isIOS, isMobileViewport as isMobile, prefersReducedMotion } from "../platform";
 import { BOUNCY, CARTOON, rubberband, springTween, VelocityTracker } from "../spring";
@@ -221,7 +221,7 @@ const readState = (el: HTMLElement): SliderState =>
             scrub: 0.15,
             pin: true,
             pinSpacing: false,
-            anticipatePin: 1,
+            anticipatePin: anticipoPin(),
             invalidateOnRefresh: true,
             onUpdate: (st) => {
                 const n = cards.length - 1,
