@@ -729,6 +729,24 @@ body {
 }
 
 /* Utilidad local para optimizar animaciones de chips */
+/* La segunda capa de los títulos de sección (scroll-float.ts): cada letra
+   sube desde debajo de su línea con el resorte de caricatura, en cascada. La
+   lleva el compositor; al deshacerse va al revés, la última letra primero. */
+h2.sf-resorte .sf-spring {
+    opacity: 0;
+    transform: translateY(120%);
+    transition-property: transform, opacity;
+    transition-duration: var(--spring-cartoon-duration);
+    transition-timing-function: var(--ease-spring-cartoon-reverse, var(--ease-spring-cartoon));
+    transition-delay: calc((var(--sf-n, 1) - 1 - var(--sf-i, 0)) * 20ms);
+}
+h2.sf-resorte.sf-arriba .sf-spring {
+    opacity: 1;
+    transform: none;
+    transition-timing-function: var(--ease-spring-cartoon);
+    transition-delay: calc(var(--sf-i, 0) * 20ms);
+}
+
 .will-change-smooth {
     will-change: transform, opacity, background-color;
 }

@@ -36,10 +36,9 @@
    del constructor pinta el contenido tras pedirlo al CMS) se anuncian con el
    evento `scrollfloat:scan` y reciben la misma animación.
 ─────────────────────────────────────────────────────────────────────────── */
-import { gsap } from "./main";
+import { gsap, ScrollTrigger } from "./main";
 import { appleOut } from "./easing";
 import { prefersReducedMotion } from "./platform";
-import { CARTOON } from "./spring";
 
 const ANIMATION = {
     duration: 1,
@@ -55,12 +54,40 @@ const ANIMATION = {
    Allí sale desde el centro (bilateral); aquí, de izquierda a derecha. Se
    dispara donde se dispara aquel: su sección cruza el 75 % de la pantalla y
    el titular queda 112 px más abajo. Va en un <span> interior de cada letra
-   para no pisar el estirón de ScrollFloat, que mueve el exterior. */
+   para no pisar el estirón de ScrollFloat, que mueve el exterior.
+
+   El movimiento lo hace el CSS (global.css, `.sf-resorte`): una transición
+   con la curva `--ease-spring-cartoon`, la misma que CARTOON en GSAP, y un
+   retardo por letra. Antes lo hacía GSAP letra a letra en el hilo principal:
+   al subir de un tirón se deshacían todos los títulos a la vez y eran
+   decenas de miles de escrituras de estilo (en /about, unas 40 000 en cinco
+   segundos de scroll). La transición la lleva el compositor. Al volver hacia
+   arriba se deshace como el `reverse()` de antes: la última letra primero y
+   la curva al revés (`--ease-spring-cartoon-reverse`, calculada aquí). */
 const SPRING_LAYER = {
-    yPercent: 120,
-    stagger: 0.02,
     start: () => `top ${Math.round(window.innerHeight * 0.75 + 112)}px`,
 } as const;
+
+/** La curva del resorte recorrida al revés: f'(t) = 1 - f(1 - t). */
+const curvaAlReves = (curva: string): string | null => {
+    const dentro = curva.trim().match(/^linear\((.*)\)$/);
+    if (!dentro) return null;
+    const puntos = dentro[1].split(",").map((parte, i, todas) => {
+        const [valor, pos] = parte.trim().split(/\s+/);
+        const p = pos ? parseFloat(pos) : (i / (todas.length - 1)) * 100;
+        return { v: 1 - parseFloat(valor), p: 100 - p };
+    });
+    return `linear(${puntos
+        .reverse()
+        .map(({ v, p }) => `${Number(v.toFixed(4))} ${Number(p.toFixed(2))}%`)
+        .join(", ")})`;
+};
+const prepararCurvaAlReves = () => {
+    const raiz = document.documentElement;
+    if (raiz.style.getPropertyValue("--ease-spring-cartoon-reverse")) return;
+    const alReves = curvaAlReves(getComputedStyle(raiz).getPropertyValue("--ease-spring-cartoon"));
+    if (alReves) raiz.style.setProperty("--ease-spring-cartoon-reverse", alReves);
+};
 
 /** Distancia de sobra por debajo de la pantalla a la que ya se prepara un título. */
 const ANTICIPO = "0px 0px 200% 0px";
@@ -130,6 +157,18 @@ const enhance = (el: HTMLElement) => {
     const chars = splitTextNodes(inner);
     if (!chars.length) return;
 
+    /* La capa de resorte se marca ya, en la misma tarea en que nacen las
+       letras: si el navegador llegara a calcularlas visibles antes, la clase
+       las ocultaría con transición (un parpadeo). El titular destacado ya
+       trae su propia capa (desde el centro). */
+    const conResorte = !el.closest("#featured-project");
+    if (conResorte) {
+        prepararCurvaAlReves();
+        chars.forEach((c, i) => (c.firstElementChild as HTMLElement).style.setProperty("--sf-i", String(i)));
+        el.style.setProperty("--sf-n", String(chars.length));
+        el.classList.add("sf-resorte");
+    }
+
     gsap.fromTo(
         chars,
         { opacity: 0, yPercent: 120, scaleY: 2.3, scaleX: 0.7, transformOrigin: "50% 0%" },
@@ -152,26 +191,14 @@ const enhance = (el: HTMLElement) => {
         }
     );
 
-    /* El titular destacado ya trae su propia capa (desde el centro). */
-    if (el.closest("#featured-project")) return;
-    const springs = chars.map((c) => c.firstElementChild as HTMLElement);
-    /* El punto de partida se fija a mano en TODAS las letras: un `from` con
-       stagger y ScrollTrigger solo lo aplicaba a la primera hasta arrancar, y
-       el resto se veía, desaparecía de golpe al llegarle el turno y volvía a
-       subir (un flash). */
-    gsap.set(springs, { yPercent: SPRING_LAYER.yPercent, opacity: 0 });
-    gsap.to(springs, {
-        yPercent: 0,
-        opacity: 1,
-        ...CARTOON,
-        stagger: { each: SPRING_LAYER.stagger, from: "start" },
-        scrollTrigger: {
-            trigger: el,
-            start: SPRING_LAYER.start,
-            toggleActions: "play none none reverse",
-            invalidateOnRefresh: true,
-        },
-    });
+    if (!conResorte) return;
+    /* (como el `toggleActions: "play none none reverse"` de antes: entra al
+       pasar la línea hacia abajo y se deshace al volver a cruzarla hacia
+       arriba) */
+    const entra = () => el.classList.add("sf-arriba");
+    const sale = () => el.classList.remove("sf-arriba");
+    const disparo = ScrollTrigger.create({ trigger: el, start: SPRING_LAYER.start, end: "max", invalidateOnRefresh: true, onEnter: entra, onLeaveBack: sale });
+    if (disparo.progress > 0) entra();
 };
 
 const pendientes = () =>
