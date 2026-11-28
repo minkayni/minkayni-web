@@ -64,7 +64,10 @@ const d = await loadPageContent("batucadaPedagogyPage", batucadaModeloPedagogico
 /* El PDF vive en la Media Library del CMS y se sirve por el proxy /media. Sin
    archivo no hay botón: la página cuenta el documento, pero no promete una
    descarga que no existe. */
-const hayDocumento = Boolean(d.file?.url);
+/* El documento se pide siempre que haya CMS al que pedirle el código: la
+   página no necesita conocer el archivo, que lo entrega el bot. Así el botón
+   no depende de que el token de lectura de la web alcance a ver el PDF. */
+const hayDocumento = Boolean(import.meta.env.STRAPI_URL);
 /* Strapi guarda el peso en KB decimales (bytes / 1000). */
 const megabytes = d.file?.size ? Math.round(d.file.size / 1000) : 0;
 const documentNote = [...(d.documentNote ?? "").split("·"), megabytes >= 1 ? `${megabytes} MB` : ""]
