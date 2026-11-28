@@ -21,6 +21,7 @@ export const projectsFallback = {
         { meta: "comunicacion", text: "Comunicación" },
         { meta: "comunidad", text: "Comunidad" },
         { meta: "economia", text: "Economía" },
+        { meta: "ecologia", text: "Ecología" },
         { meta: "investigacion", text: "Investigación" },
     ],
     projects: [
@@ -74,12 +75,12 @@ export const projectsFallback = {
         },
         {
             anchor: "del-residuo-al-ritmo",
-            category: "economia",
-            categoryLabel: "Economía circular",
+            category: "ecologia",
+            categoryLabel: "Ecología",
             type: "Propuesta · Unión Europea",
             title: "Del residuo al ritmo",
             summary: "Instrumentos musicales fabricados con impresión 3D a partir de residuos plásticos, para que la falta de tambores nunca frene la experiencia.",
-            detail: "Consorcio MINKAYNI + Mangle Inc. + ESPOL: 100 jóvenes formados como “mini luthiers digitales”, con salida a empleo y certificación técnica.",
+            detail: "Consorcio MINKAYNI + ESPOL, para la Batucada Popular: 100 jóvenes formados como “mini luthiers digitales”, con salida a empleo y certificación técnica.",
             image: null as CmsMedia,
             imageAlt: "",
             localImage: undefined as ImageMetadata | undefined,

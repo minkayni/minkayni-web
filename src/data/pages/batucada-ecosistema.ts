@@ -59,7 +59,7 @@ export const batucadaEcosistemaFallback = {
         {
             title: "Tambores de plástico reciclado",
             description:
-                "Propuesta junto a Mangle Inc. y la ESPOL: crear instrumentos musicales a partir de desechos plásticos con impresión 3D, para que la falta de tambores deje de ser una barrera para llegar a más barrios.",
+                "Propuesta junto a la ESPOL: crear instrumentos musicales a partir de desechos plásticos con impresión 3D, para que la falta de tambores deje de ser una barrera para llegar a más barrios.",
         },
         {
             title: "Tecnología y oportunidades",
