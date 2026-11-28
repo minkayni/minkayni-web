@@ -20,6 +20,11 @@ export const creditoGrafico = { nombre: "Shoko" };
     vídeo de YouTube o Vimeo, la sección no se pinta. */
 export const documental = { url: "https://youtu.be/JjFMvMJ9dCo" };
 
+/** La cuenta de Instagram a la que se escribe el código: el bot del CMS
+    comprueba ahí el follow y entrega el documento (INSTAGRAM_DM_USERNAME en
+    el CMS tiene que ser la misma). */
+export const cuentaDm = { usuario: "batucada_popular_" };
+
 export const cuentasParaSeguir = [
     { id: "instagram-batucada", red: "Instagram", cuenta: "Batucada Popular", href: "https://www.instagram.com/batucada_popular_/" },
     { id: "tiktok-batucada", red: "TikTok", cuenta: "Batucada Popular", href: "https://www.tiktok.com/@batucada.popular" },

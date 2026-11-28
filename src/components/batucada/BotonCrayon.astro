@@ -6,7 +6,8 @@
    se despinta por donde vino. Al pulsar se hunde un cuadro. Estilos y
    animación en la página del modelo pedagógico. */
 interface Props {
-    href: string;
+    /** Sin `href` es un <button> (el envío de un formulario). */
+    href?: string;
     class?: string;
     target?: string;
     rel?: string;
@@ -14,9 +15,10 @@ interface Props {
 }
 
 const { href, class: className, target, rel, ...resto } = Astro.props;
+const Etiqueta = href ? "a" : "button";
 ---
 
-<a class:list={["boton-crayon re", className]} href={href} target={target} rel={rel} {...resto}>
+<Etiqueta class:list={["boton-crayon re", className]} href={href} target={target} rel={rel} {...resto}>
     <span class="boton-fondo tiza" data-hierve="tiza" aria-hidden="true">
         <svg viewBox="0 0 100 40" preserveAspectRatio="none" focusable="false">
             <path class="boton-base" d="M-6 4 L106 1 L-6 13 L106 10 L-6 22 L106 19 L-6 31 L106 28 L-6 40 L106 38"></path>
@@ -32,4 +34,4 @@ const { href, class: className, target, rel, ...resto } = Astro.props;
         <path d="M34 32 L42 18"></path>
     </svg>
     <span class="boton-texto"><slot /></span>
-</a>
+</Etiqueta>

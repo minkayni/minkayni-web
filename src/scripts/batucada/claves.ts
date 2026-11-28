@@ -4,6 +4,6 @@
 
 /** La animación quedó en pausa (botón de la portada). */
 export const CLAVE_PAUSA = "minkayni:modelo-pausa";
-/** El aviso de descarga ya se respondió: no se vuelve a preguntar. Guarda
-    solo esa marca, no el correo. */
+/** El código que el aviso de descarga dio a esta persona, para enseñárselo
+    otra vez si vuelve. No guarda el correo. */
 export const CLAVE_DESCARGA = "minkayni:modelo-descarga";
