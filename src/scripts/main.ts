@@ -1,5 +1,5 @@
 import { gsap } from "gsap";
-import { ScrollTrigger, SplitText, DrawSVGPlugin, Draggable, InertiaPlugin } from "gsap/all";
+import { ScrollTrigger, SplitText, DrawSVGPlugin } from "gsap/all";
 import Lenis from "lenis";
 
 /* Solo los plugins que algún componente usa de verdad. Ojo: un plugin se usa
@@ -8,7 +8,9 @@ import Lenis from "lenis";
    registrado la hamburguesa se pinta con sus trazos completos y no anima.
    TextPlugin, MotionPath y ScrollToPlugin sobran: nada usa `text:`,
    `motionPath:` ni `scrollTo:` (los desplazamientos animados van por
-   `scrollToY`, más abajo). */
+   `scrollToY`, más abajo). Draggable e InertiaPlugin (unos 43 KB) solo los
+   usan los momentos de la portada: los registra momentsInit.ts, y así el
+   resto de páginas no los descarga. */
 
 /* Al registrarse, ScrollTrigger deja un requestAnimationFrame vacío dando
    vueltas para siempre (`_rafBugFix`: un apaño para repintados irregulares de
@@ -29,7 +31,7 @@ const sinBucleVacio = (registrar: () => void) => {
         window.requestAnimationFrame = original;
     }
 };
-sinBucleVacio(() => gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, Draggable, InertiaPlugin));
+sinBucleVacio(() => gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin));
 
 /* Sella el paso por el sitio en CADA página: la intro de la portada mide
    inactividad, no tiempo desde que se vio. Importado por efecto, sin API. */
@@ -252,6 +254,6 @@ window.toggleGrain = () => {
     }
 };
 
-export { gsap, ScrollTrigger, SplitText, DrawSVGPlugin, Draggable, InertiaPlugin };
+export { gsap, ScrollTrigger, SplitText, DrawSVGPlugin };
 export { getSmoothScroll, scrollToY, pauseSmoothScroll };
 export { fontsReady, waitForFontsReady };

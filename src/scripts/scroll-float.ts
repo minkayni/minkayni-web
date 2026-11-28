@@ -37,7 +37,7 @@
    evento `scrollfloat:scan` y reciben la misma animación.
 ─────────────────────────────────────────────────────────────────────────── */
 import { gsap, ScrollTrigger } from "./main";
-import { appleOut } from "./easing";
+import { appleOut, APPLE_OUT_CSS } from "./easing";
 import { prefersReducedMotion } from "./platform";
 
 const ANIMATION = {
@@ -87,6 +87,43 @@ const prepararCurvaAlReves = () => {
     if (raiz.style.getPropertyValue("--ease-spring-cartoon-reverse")) return;
     const alReves = curvaAlReves(getComputedStyle(raiz).getPropertyValue("--ease-spring-cartoon"));
     if (alReves) raiz.style.setProperty("--ease-spring-cartoon-reverse", alReves);
+};
+
+/* ── El estirón, en CSS ligado al scroll ─────────────────────────────────
+   Donde el navegador sabe hacerlo (`animation-timeline: scroll()`: Chrome,
+   Edge, Safari 26), el estirón de cada letra es una animación CSS cuyo
+   avance lo marca el scroll de la página, y la lleva el compositor: al
+   desplazarse el hilo principal no escribe ni un estilo. Antes GSAP
+   reescribía cada letra en cada cuadro (unas 30 escrituras por cuadro al
+   pasar un título).
+
+   Es el mismo tween, valor por valor:
+   - el tramo del scroll lo sigue calculando ScrollTrigger (mismo `start` y
+     `end`, mismas correcciones al refrescar), pero sin animación: solo
+     escribe en el título dónde empieza (`--sf-s`) y cuánto dura (`--sf-l`),
+     en píxeles de scroll. No vale `view()`: se ataría al contenedor con
+     `overflow: hidden` más cercano, que no se desplaza;
+   - cada letra ocupa su parte de ese tramo como en un `stagger` de GSAP
+     (duración 1 y 0,03 entre letras): de 0,03·i a 0,03·i + 1 sobre el
+     total, en `--sf-a` y `--sf-b`;
+   - misma curva (appleOut) y mismos valores de partida, con el origen
+     arriba;
+   - la animación solo está enganchada mientras el scroll recorre el tramo
+     (`.sf-timeline`). Antes del tramo la letra queda con los valores de
+     partida (`.sf-antes`) y después, entera: exactamente los extremos de
+     la animación, así que el cambio no se ve. Con todas enganchadas a la
+     vez, el navegador recalculaba en cada cuadro las letras de todos los
+     títulos de la página, también las que estaban lejos.
+   Firefox todavía no lo soporta y sigue con GSAP. */
+const CON_TIMELINE = typeof CSS !== "undefined" && CSS.supports("animation-timeline: scroll(root)") && CSS.supports("animation-range: 10px 20px");
+const estiloTimeline = () => {
+    if (document.getElementById("sf-timeline")) return;
+    const estilo = document.createElement("style");
+    estilo.id = "sf-timeline";
+    estilo.textContent = `h2.sf-antes .sf-letra{opacity:0;transform:translateY(120%) scale(0.7,2.3);transform-origin:50% 0%}
+h2.sf-timeline .sf-letra{transform-origin:50% 0%;animation-name:sf-estiron;animation-duration:auto;animation-fill-mode:both;animation-timing-function:${APPLE_OUT_CSS};animation-timeline:scroll(root block);animation-range:calc(var(--sf-s) + var(--sf-a) * var(--sf-l)) calc(var(--sf-s) + var(--sf-b) * var(--sf-l))}
+@keyframes sf-estiron{from{opacity:0;transform:translateY(120%) scale(0.7,2.3)}to{opacity:1;transform:translateY(0%) scale(1,1)}}`;
+    document.head.appendChild(estilo);
 };
 
 /** Distancia de sobra por debajo de la pantalla a la que ya se prepara un título. */
@@ -169,7 +206,41 @@ const enhance = (el: HTMLElement) => {
         el.classList.add("sf-resorte");
     }
 
-    gsap.fromTo(
+    if (CON_TIMELINE) {
+        estiloTimeline();
+        const total = ANIMATION.duration + ANIMATION.stagger * (chars.length - 1);
+        chars.forEach((c, i) => {
+            c.classList.add("sf-letra");
+            c.style.setProperty("--sf-a", ((ANIMATION.stagger * i) / total).toFixed(5));
+            c.style.setProperty("--sf-b", ((ANIMATION.stagger * i + ANIMATION.duration) / total).toFixed(5));
+        });
+        const tramo = (st: ScrollTrigger) => {
+            el.style.setProperty("--sf-s", `${st.start.toFixed(1)}px`);
+            el.style.setProperty("--sf-l", `${Math.max(1, st.end - st.start).toFixed(1)}px`);
+        };
+        const fase = (st: ScrollTrigger) => {
+            /* (`isActive` llega sin definir antes del primer cálculo, y
+               `toggle(clase, undefined)` alternaría en vez de fijar) */
+            const dentro = st.isActive === true;
+            el.classList.toggle("sf-timeline", dentro);
+            el.classList.toggle("sf-antes", !dentro && st.progress === 0);
+        };
+        const disparo = ScrollTrigger.create({
+            trigger: el,
+            start: ANIMATION.scrollStart,
+            end: ANIMATION.scrollEnd,
+            onRefresh: (st) => {
+                tramo(st);
+                fase(st);
+            },
+            /* `onUpdate` también: un salto que cruza el tramo entero (una
+               ancla, Inicio/Fin) no lo activa nunca, pero sí cambia el progreso */
+            onToggle: fase,
+            onUpdate: fase,
+        });
+        tramo(disparo);
+        fase(disparo);
+    } else gsap.fromTo(
         chars,
         { opacity: 0, yPercent: 120, scaleY: 2.3, scaleX: 0.7, transformOrigin: "50% 0%" },
         {

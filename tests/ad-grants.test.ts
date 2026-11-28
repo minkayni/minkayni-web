@@ -52,8 +52,11 @@ const MAX_FUENTES_TOTAL = 440 * KB;
 /** Un peso suelto. Sin recortar, cada uno rondaba los 70 KB. */
 const MAX_FUENTE = 30 * KB;
 /** Todo el JavaScript emitido. No se carga entero en ninguna página, pero
-    sirve de alarma cuando entra una dependencia pesada. */
-const MAX_JS_TOTAL = 1100 * KB;
+    sirve de alarma cuando entra una dependencia pesada. (De 1100 a 1110 KB
+    el 2026-11-28: los títulos con animación CSS ligada al scroll añadieron
+    1 KB, mientras que sacar Draggable de main.js quitó 45 KB de cada página
+    salvo la portada.) */
+const MAX_JS_TOTAL = 1110 * KB;
 
 /** Mínimo de palabras visibles para que una página cuente como contenido. */
 const MIN_PALABRAS = 300;

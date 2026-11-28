@@ -1,4 +1,9 @@
-import { gsap, Draggable, InertiaPlugin } from "../../scripts/main";
+import { gsap } from "../../scripts/main";
+import { Draggable, InertiaPlugin } from "gsap/all";
+
+/* Solo la portada arrastra: registrarlos aquí y no en main.ts deja estos
+   ~43 KB fuera del JavaScript del resto de páginas. */
+gsap.registerPlugin(Draggable, InertiaPlugin);
 import { BOUNCY, CARTOON, SMOOTH, springTween } from "../../scripts/spring";
 import { isMobileViewport, prefersReducedMotion } from "../../scripts/platform";
 import { onWidthResize } from "../../scripts/viewport";
