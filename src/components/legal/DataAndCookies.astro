@@ -27,7 +27,7 @@
    - las marcas del modelo pedagógico → scripts/batucada/claves.ts
 ─────────────────────────────────────────────────────────────────────────── */
 import { getLocale } from "../../i18n";
-import { CLAVE_DESCARGA, CLAVE_PAUSA } from "../../scripts/batucada/claves";
+import { CLAVE_AVISO, CLAVE_DESCARGA, CLAVE_PAUSA } from "../../scripts/batucada/claves";
 import { CLAVE_CONSENTIMIENTO } from "../../scripts/consentimiento";
 import { CADUCIDAD_VISITA_MS, CLAVE_VISITA } from "../../scripts/visita-config";
 
@@ -91,6 +91,7 @@ const textos = {
             },
             { key: "pixel-curtain", where: "sessionStorage", what: "Una marca que dura lo que la pestaña, para que el paso de una página a otra no parpadee." },
             { key: CLAVE_DESCARGA, where: "localStorage", what: "El código que te dimos para pedir el modelo pedagógico, para enseñártelo otra vez si vuelves. No guarda el correo." },
+            { key: CLAVE_AVISO, where: "sessionStorage", what: "Por dónde ibas en el aviso del modelo pedagógico: qué perfiles abriste y el correo que escribiste, por si un perfil se abre en la misma pestaña y vuelves. Dura lo que la pestaña." },
             { key: CLAVE_PAUSA, where: "localStorage", what: "Si pausaste la animación de la página del modelo pedagógico." },
         ] satisfies Almacen[],
         almacenNota: "Ninguna es una cookie ni viaja a ningún servidor: se escriben y se leen en tu equipo. Borrar los datos del sitio en tu navegador las elimina. Si tienes JavaScript desactivado no se guarda ninguna, ni se carga medición alguna, y el sitio sigue funcionando.",
@@ -142,6 +143,7 @@ const textos = {
             },
             { key: "pixel-curtain", where: "sessionStorage", what: "A mark that lasts as long as the tab, so moving from one page to the next does not flicker." },
             { key: CLAVE_DESCARGA, where: "localStorage", what: "The code we gave you to ask for the pedagogical model, so we can show it again if you come back. It does not store the email." },
+            { key: CLAVE_AVISO, where: "sessionStorage", what: "Where you were in the pedagogical model notice: which profiles you opened and the email you typed, in case a profile opens in the same tab and you come back. It lasts as long as the tab." },
             { key: CLAVE_PAUSA, where: "localStorage", what: "Whether you paused the animation on the pedagogical model page." },
         ] satisfies Almacen[],
         almacenNota: "None of them is a cookie and none travels to any server: they are written and read on your own machine. Clearing the site's data in your browser removes them. With JavaScript disabled none is stored, no measurement loads at all, and the site still works.",

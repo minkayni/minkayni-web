@@ -758,6 +758,7 @@ const anclas = [
                                 data-fallo={t("pedagogy.gate.failed")}
                                 data-gracias={t("pedagogy.gate.thanks")}
                                 data-copiado={t("pedagogy.gate.copied")}
+                                data-copiado-solo={t("pedagogy.gate.autoCopied").replace("{cuenta}", cuentaDm.usuario)}
                             >
                                 {t("pedagogy.gate.pending").replace("{n}", String(cuentasParaSeguir.length))}
                             </p>
@@ -2089,6 +2090,16 @@ const anclas = [
     }
     [data-modelo] .retribucion-bloque > .retribucion-paso {
         margin-top: 1.1rem;
+    }
+    /* generado el código, del paso del correo queda solo el correo, bloqueado */
+    [data-modelo] .retribucion-bloque.bloqueado > :not(.retribucion-paso, .boletin-correo) {
+        display: none;
+    }
+    [data-modelo] .boletin-correo[readonly] {
+        border-style: dashed;
+        background: #f0ece3;
+        color: var(--grafito-suave);
+        cursor: default;
     }
     /* el código, grande, para copiarlo o escribirlo a mano */
     [data-modelo] .retribucion-codigo {
