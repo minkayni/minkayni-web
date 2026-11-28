@@ -12,9 +12,9 @@ export type PedagogyFile = { url?: string | null; size?: number | null } | null;
 
 /** Cuentas que el aviso de descarga invita a seguir, en este orden. Para
     sumar otra (el TikTok de Minkayni cuando exista) basta añadirla aquí. */
-/** Quien hizo el diseño gráfico y las ilustraciones del documento, que son
-    también las de esta página. El nombre es el que usa para firmar. */
-export const creditoGrafico = { nombre: "Shoko" };
+/** El equipo que hizo el diseño gráfico y las ilustraciones del documento,
+    que son también las de esta página, con los nombres con que firman. */
+export const creditoGrafico = { nombres: ["Shoko", "Heidy", "Dámaris", "Karla"] };
 
 /** El documental sobre cómo se elaboró el modelo. Si el enlace deja de ser un
     vídeo de YouTube o Vimeo, la sección no se pinta. */

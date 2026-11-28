@@ -142,6 +142,8 @@ const plantas: { x: number; caida: number; pendiente: number; src: ImageMetadata
    el aviso; sin JavaScript llevan a ese chat, donde el bot explica cómo
    pedirlo. */
 const enlaceDm = `https://ig.me/m/${cuentaDm.usuario}`;
+/* «Shoko, Heidy, Dámaris y Karla» / «Shoko, Heidy, Dámaris, and Karla» */
+const firmasArte = new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(creditoGrafico.nombres);
 const Cuadernillo = hayDocumento ? "a" : "figure";
 /* El documental va con la fachada del sitio (scripts/video-embed.ts): el
    reproductor de YouTube no se carga hasta que alguien pulsa. */
@@ -582,7 +584,7 @@ const anclas = [
                     <span class="sr-only">: </span>
                 </span>
                 <span class="crayon firma-arte-nombre">
-                    <span class="tiza-suave" data-hierve="suave">{creditoGrafico.nombre}</span>
+                    <span class="tiza-suave" data-hierve="suave">{firmasArte}</span>
                     <Garabato tipo="subrayado" estirar fino class="firma-arte-raya" color="var(--crayon-rosa)" grosor={6} />
                 </span>
             </p>
@@ -1336,6 +1338,7 @@ const anclas = [
     [data-modelo] .firma-arte {
         display: grid;
         width: fit-content;
+        max-width: 100%;
         grid-template-columns: auto auto;
         align-items: end;
         column-gap: 0.7rem;
@@ -1358,7 +1361,9 @@ const anclas = [
         justify-self: start;
         padding-bottom: 0.45rem;
         font-size: clamp(1.7rem, 1.4rem + 1vw, 2.3rem);
-        line-height: 1;
+        /* (cuatro nombres: en móvil pasan a dos renglones) */
+        line-height: 1.1;
+        text-wrap: balance;
     }
     [data-modelo] .firma-arte-raya {
         position: absolute;
