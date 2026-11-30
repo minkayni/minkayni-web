@@ -55,12 +55,8 @@ const MAX_FUENTE = 30 * KB;
     sirve de alarma cuando entra una dependencia pesada. (De 1100 a 1110 KB
     el 2026-11-28: los títulos con animación CSS ligada al scroll añadieron
     1 KB, mientras que sacar Draggable de main.js quitó 45 KB de cada página
-    salvo la portada.)
-    2026-11-30: de 1110 a 1275 KB por liquidGL (167 KB), el cristal del
-    navbar en WebGL, aprobado por la fundación. Va en su propio archivo
-    (nav-liquid), que solo se pide con la página ya cargada y solo en los
-    navegadores que lo usan: ver src/scripts/nav-liquid.ts. */
-const MAX_JS_TOTAL = 1275 * KB;
+    salvo la portada.) */
+const MAX_JS_TOTAL = 1110 * KB;
 
 /** Mínimo de palabras visibles para que una página cuente como contenido. */
 const MIN_PALABRAS = 300;
