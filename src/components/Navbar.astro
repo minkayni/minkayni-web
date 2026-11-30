@@ -126,10 +126,16 @@ const homeHref = localizePath("/", locale);
         filter: none !important;
     }
 
-    /* ── Tinta adaptativa del navbar ──────────────────────────────────────
-       `data-nav-theme` lo escribe el script según el fondo que haya debajo:
+    /* ── Tinta del navbar ─────────────────────────────────────────────────
+       Arriba del todo, sin cristal, la barra está sobre el hero y toma su
+       tinta: `data-nav-theme` lo escribe el script según el fondo
          dark  → fondo oscuro  → tinta crema
          light → fondo claro   → tinta negra
+       Con la página desplazada (`data-scrolled`) la barra ya tiene su propio
+       material, el cristal crema, y la tinta es siempre la negra: deja de
+       depender de lo que pase por detrás, así que no cambia de color en
+       cada sección ni se equivoca cuando hay dos fondos a la vez (una foto
+       a un lado y un bloque morado al otro).
        Todo el contenido usa `currentColor` (los SVG del logo, el isotipo y
        la hamburguesa ya vienen con `stroke="currentColor"`), así que basta
        con animar `color`. El CTA queda excluido con `.nav-cta`. */
@@ -140,7 +146,8 @@ const homeHref = localizePath("/", locale);
         --nav-ink-contrast: var(--text);
     }
 
-    #nav-container[data-nav-theme="light"] {
+    #nav-container[data-nav-theme="light"],
+    #nav-container[data-scrolled]:not([data-menu-open]) {
         --nav-ink: var(--text);
         --nav-ink-contrast: var(--bg-white);
     }
@@ -162,7 +169,8 @@ const homeHref = localizePath("/", locale);
        un borde: se va deshaciendo hacia abajo. En esa franja de salida, lo
        que entra bajo el cristal se curva como al pasar por el canto de una
        lente y se le separan los colores (aberración cromática); más arriba
-       queda esmerilado, con un tinte que asegura el contraste de la tinta.
+       queda esmerilado, con un tinte crema fijo que asegura el contraste
+       de la tinta negra sea cual sea el fondo.
 
        Dos capas, en este orden:
        1. Lente (solo Chromium, el único que pinta filtros SVG dentro de
@@ -194,10 +202,6 @@ const homeHref = localizePath("/", locale);
         transition: --nav-edge 300ms ease;
     }
 
-    #nav-container[data-nav-theme="dark"] {
-        --glass-tint: rgb(10 8 1 / 0.28);
-    }
-
     #nav-container[data-scrolled]:not([data-menu-open]) {
         --nav-edge: 1;
     }
@@ -225,7 +229,7 @@ const homeHref = localizePath("/", locale);
     }
 
     .nav-glass {
-        --scrim: linear-gradient(#000 64px, #000000bd 78px, #00000085 90px, #00000057 102px, #00000033 114px, #0000001a 126px, #0000000a 136px, #0000);
+        --scrim: linear-gradient(#000 56px, #000000e6 66px, #000000c2 76px, #00000099 86px, #00000073 96px, #0000004f 106px, #00000033 116px, #0000001c 126px, #0000000d 136px, #0000);
         position: absolute;
         inset: 0 0 -56px;
         z-index: -1;
@@ -307,9 +311,6 @@ const homeHref = localizePath("/", locale);
         #nav-container {
             --glass-tint: var(--bg-white);
         }
-        #nav-container[data-nav-theme="dark"] {
-            --glass-tint: var(--text);
-        }
         #nav-container[data-lens] .nav-glass-lens,
         #nav-container[data-lens] .nav-glass-frost,
         .nav-glass > i:not([class]) {
@@ -380,6 +381,14 @@ const homeHref = localizePath("/", locale);
         ────────────────────────────────────────────────────────────────── */
         const container = document.getElementById("nav-container");
         if (!container) return;
+
+        /* `data-scrolled` enciende el cristal donde no hay
+           `animation-timeline` y pasa la tinta a la del cristal. Va aparte
+           del muestreo de fondo, que solo hace falta arriba del todo. */
+        const estaDesplazada = () => window.scrollY > 24;
+        const marcarScroll = () => container.toggleAttribute("data-scrolled", estaDesplazada());
+        window.addEventListener("scroll", marcarScroll, { passive: true });
+        marcarScroll();
 
         const themingAttr = container.dataset.navTheming;
         const themingEnabled = themingAttr === undefined ? true : themingAttr === "true" || themingAttr === "1";
@@ -470,9 +479,12 @@ const homeHref = localizePath("/", locale);
         let pending = 0;
         const applyTheme = () => {
             lastRun = performance.now();
+            marcarScroll();
+            /* Con el cristal puesto la tinta es fija: no hace falta mirar el
+               fondo (ni forzar el recálculo de estilos que eso cuesta). */
+            if (estaDesplazada() && !container.hasAttribute("data-menu-open")) return;
             const theme = resolveTheme();
             if (container.dataset.navTheme !== theme) container.dataset.navTheme = theme;
-            container.toggleAttribute("data-scrolled", window.scrollY > 24);
         };
 
         /* El muestreo fuerza recálculo de estilos: se limita a ~12 veces por
