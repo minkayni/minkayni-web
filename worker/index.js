@@ -35,6 +35,14 @@ export default {
     }
 
     const res = await env.ASSETS.fetch(request);
+    /* Cloudflare lleva `/about` a `/about/` con un 307, que dice «temporal».
+       No lo es: la dirección con barra es la canónica y la del sitemap. Con
+       301 los buscadores pasan el valor del enlace a la dirección buena en
+       vez de dudar entre las dos. */
+    if (res.status === 307) {
+      const destino = res.headers.get("Location");
+      if (destino) return Response.redirect(new URL(destino, url).toString(), 301);
+    }
     if (res.status === 404 && url.pathname.startsWith("/en/")) {
       const en404 = await env.ASSETS.fetch(new URL("/en/404/", url));
       if (en404.ok) {

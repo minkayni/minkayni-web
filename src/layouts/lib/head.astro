@@ -106,8 +106,8 @@ const ogUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefi
         {defaultAlternate && <link rel="alternate" hreflang="x-default" href={defaultAlternate.href} />}
         {noindex && <meta name="robots" content="noindex, follow" />}
 
-        <!-- Open Graph / Twitter: sin esto, al compartir un enlace no hay
-             título, descripción ni imagen de vista previa. -->
+        {/* Open Graph / Twitter: sin esto, al compartir un enlace no hay
+             título, descripción ni imagen de vista previa. */}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content={site.siteName} />
         <meta property="og:locale" content={ogLocale[locale]} />
@@ -125,18 +125,18 @@ const ogUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefi
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={shareImage} />
         <meta name="twitter:image:alt" content={shareImageAlt} />
-        <!-- Preferencias de color del agente y color de UI del navegador (Safari iOS/desktop) -->
+        {/* Preferencias de color del agente y color de UI del navegador (Safari iOS/desktop) */}
         <meta name="color-scheme" content="light dark" />
-        <!-- Fallback general -->
+        {/* Fallback general */}
         <meta name="theme-color" content="#67b7f0" />
-        <!-- Variantes por esquema de color (iOS 15+ soporta theme-color) -->
+        {/* Variantes por esquema de color (iOS 15+ soporta theme-color) */}
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#67b7f0" />
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#67b7f0" />
-        <!-- PWA en iOS (al añadir a la pantalla de inicio) -->
+        {/* PWA en iOS (al añadir a la pantalla de inicio) */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <!-- Recomendado: equivalente genérico para Android/Chrome -->
+        {/* Recomendado: equivalente genérico para Android/Chrome */}
         <meta name="mobile-web-app-capable" content="yes" />
-        <!-- black-translucent permite que el fondo de la página se vea detrás de la barra de estado -->
+        {/* black-translucent permite que el fondo de la página se vea detrás de la barra de estado */}
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         {/* Sin preconnect a Strapi: los medios del CMS salen por /media en este
             mismo dominio (nginx.conf), así que el navegador abría una conexión
@@ -200,9 +200,9 @@ const ogUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefi
 
         <title>{fullTitle}</title>
 
-        <!-- Identidad legal de la organización (schema.org/NGO) -->
+        {/* Identidad legal de la organización (schema.org/NGO) */}
         <OrganizationJsonLd />
-        <!-- Sitio y ruta de navegación (WebSite + BreadcrumbList) -->
+        {/* Sitio y ruta de navegación (WebSite + BreadcrumbList) */}
         <PageJsonLd title={title} noindex={noindex} />
         <style>
             body[data-grain="off"] #grain-layer {
