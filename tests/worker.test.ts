@@ -34,6 +34,43 @@ test("una página con barra se sirve tal cual", async () => {
     assert.equal(await res.text(), "<h1>Aporta hoy</h1>");
 });
 
+/* /media/ no pasa por ASSETS: el worker mira su caché y, si no está, pide el
+   archivo al CMS. Aquí las dos cosas son de mentira. */
+async function pedirMedio(archivo: string, tipo: string, enCache: boolean) {
+    const respuesta = () => new Response("contenido", { status: 200, headers: { "Content-Type": tipo } });
+    const global = globalThis as unknown as { caches?: unknown; fetch: unknown };
+    const antes = { caches: global.caches, fetch: global.fetch };
+    global.caches = { default: { match: async () => (enCache ? respuesta() : undefined), put: async () => {} } };
+    global.fetch = async () => respuesta();
+    try {
+        return await pedir(`https://www.minkayni.org/media/${archivo}`, estaticos);
+    } finally {
+        global.caches = antes.caches;
+        global.fetch = antes.fetch;
+    }
+}
+
+test("un PDF de /media/ sale con noindex, venga del CMS o de la caché", async () => {
+    for (const enCache of [false, true]) {
+        const res = await pedirMedio("modelo.pdf", "application/pdf", enCache);
+        assert.equal(res.status, 200);
+        assert.equal(res.headers.get("X-Robots-Tag"), "noindex", enCache ? "desde la caché" : "desde el CMS");
+        assert.equal(await res.text(), "contenido");
+    }
+});
+
+test("las imágenes y los vídeos de /media/ siguen pudiendo indexarse", async () => {
+    for (const [archivo, tipo] of [
+        ["foto.webp", "image/webp"],
+        ["ensayo.mp4", "video/mp4"],
+    ]) {
+        for (const enCache of [false, true]) {
+            const res = await pedirMedio(archivo, tipo, enCache);
+            assert.equal(res.headers.get("X-Robots-Tag"), null, `${archivo} ${enCache ? "desde la caché" : "desde el CMS"}`);
+        }
+    }
+});
+
 test("el dominio sin www y las rutas viejas siguen respondiendo 301", async () => {
     const sinWww = await pedir("https://minkayni.org/about/", estaticos);
     assert.equal(sinWww.status, 301);

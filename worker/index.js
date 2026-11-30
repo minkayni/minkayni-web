@@ -2,7 +2,8 @@
    static assets). Reemplaza lo que hacía nginx.conf en el servidor:
    - minkayni.org redirige a www.minkayni.org (el canonical del sitio).
    - /media/<archivo> se sirve desde Strapi (/media/uploads/<archivo>) y queda
-     en la caché de Cloudflare 30 días.
+     en la caché de Cloudflare 30 días. Los documentos (PDF) salen con
+     `X-Robots-Tag: noindex`.
    - Las páginas en inglés sin traducción devuelven el 404 en inglés.
    - Las rutas viejas de src/data/redirects.ts responden 301. Astro solo sabe
      dejar en su lugar una página con `meta refresh`, que los buscadores tratan
@@ -60,7 +61,7 @@ async function media(request, url, ctx) {
   const cache = caches.default;
   const key = new Request(url.toString(), { method: "GET" });
   const hit = await cache.match(key);
-  if (hit) return hit;
+  if (hit) return sinIndexar(hit);
 
   const file = url.pathname.slice("/media/".length);
   const upstream = await fetch(`${CMS}/media/uploads/${file}${url.search}`, {
@@ -78,5 +79,19 @@ async function media(request, url, ctx) {
   if (upstream.ok || upstream.status === 404) {
     ctx.waitUntil(cache.put(key, res.clone()));
   }
-  return res;
+  return sinIndexar(res);
+}
+
+const MEDIO_VISIBLE = /^(image|video|audio)\//i;
+
+/* Lo que no es imagen, vídeo ni audio es un documento. El modelo pedagógico
+   se entrega por mensaje a quien lo pide (ver retribucion.ts): si un buscador
+   listara el PDF, se llegaría a él sin pasar por ahí. La cabecera se pone al
+   responder y no al guardar, para que también la lleven las copias que ya
+   estaban en la caché. */
+function sinIndexar(res) {
+  if (MEDIO_VISIBLE.test(res.headers.get("Content-Type") || "")) return res;
+  const headers = new Headers(res.headers);
+  headers.set("X-Robots-Tag", "noindex");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
