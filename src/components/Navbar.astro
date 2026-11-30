@@ -169,8 +169,10 @@ const homeHref = localizePath("/", locale);
        un borde: se va deshaciendo hacia abajo. En esa franja de salida, lo
        que entra bajo el cristal se curva como al pasar por el canto de una
        lente y se le separan los colores (aberración cromática); más arriba
-       queda esmerilado, con un tinte crema fijo que asegura el contraste
-       de la tinta negra sea cual sea el fondo.
+       queda esmerilado y de un color estable: lo de detrás pierde casi toda
+       su saturación y queda bajo un tinte crema alto, así que la barra se
+       ve del mismo tono sobre una foto, un bloque morado o el fondo crema,
+       en vez de teñirse de cada sección; y la tinta negra contrasta siempre.
 
        Dos capas, en este orden:
        1. Lente (solo Chromium, el único que pinta filtros SVG dentro de
@@ -198,7 +200,7 @@ const homeHref = localizePath("/", locale);
     }
 
     #nav-container {
-        --glass-tint: rgb(255 246 229 / 0.62);
+        --glass-tint: rgb(255 246 229 / 0.8);
         transition: --nav-edge 300ms ease;
     }
 
@@ -242,13 +244,13 @@ const homeHref = localizePath("/", locale);
         opacity: var(--nav-edge);
     }
 
-    /* La lente ocupa la franja donde el cristal se deshace (40–112 px) y su
+    /* La lente ocupa la franja donde el cristal se deshace (56–130 px) y su
        desvío nace en cero arriba y abajo, con el máximo justo encima
        del canto de la barra: sin máscara ni desenfoque propios, que se verían
        como una costura o dejarían ver el texto dos veces. */
     .nav-glass-lens {
-        top: 40px !important;
-        bottom: 34px !important;
+        top: 56px !important;
+        bottom: 16px !important;
         display: none;
     }
 
@@ -261,7 +263,7 @@ const homeHref = localizePath("/", locale);
     .nav-glass-frost {
         display: none;
         background-color: var(--glass-tint);
-        backdrop-filter: blur(20px) saturate(1.6);
+        backdrop-filter: blur(24px) saturate(0.15) brightness(1.15);
         -webkit-mask-image: var(--scrim);
         mask-image: var(--scrim);
         transition: background-color 350ms ease;
