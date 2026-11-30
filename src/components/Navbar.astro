@@ -34,7 +34,7 @@ const homeHref = localizePath("/", locale);
 ---
 
 <div class="fixed w-full h-[90px] z-50" id="nav-container" data-nav-theming={enableTheming}>
-    <div class="nav-fade" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="nav-fade" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="mx-10 h-full overflow-hidden">
         <div class="h-full w-full">
             <div id="nav-switcher" class="max-lg:-translate-y-[100px]">
@@ -156,42 +156,88 @@ const homeHref = localizePath("/", locale);
         transition: background-color 350ms ease, transform 300ms ease;
     }
 
-    /* ── Desvanecimiento al desplazarse ────────────────────────────────────
-       El navbar no tiene fondo: sobre texto, el logo y la hamburguesa se
-       mezclaban con las líneas que pasaban por debajo. Con la página ya
-       desplazada, lo que sube hacia el borde se va desenfocando y
-       aclarando poco a poco, sin barra ni corte, como en iOS:
+    /* ── Borde de scroll ────────────────────────────────────────────────────
+       El navbar no tiene fondo propio. Con la página desplazada, lo que sube
+       hacia él se desenfoca y queda cubierto por un velo, como el «scroll
+       edge effect» de iOS (Apple, HIG › Scroll views): «hard» a la altura de
+       los controles, para que la tinta contraste siempre, y «soft» en los
+       40 px de cola por debajo de la barra, para que no se vea dónde acaba.
 
-       1. Desenfoque progresivo: cinco capas de `backdrop-filter` que doblan
-          su radio (0,5 → 8 px), cada una enmascarada a su franja. Una sola
-          capa con máscara deja ver dónde empieza el desenfoque; escalonadas,
-          el paso de nítido a borroso se reparte por toda la altura.
-       2. Velo crema (solo con tinta negra, sobre contenido claro) con
-          curva suavizada en lugar de lineal: un degradado lineal hace
-          visible la línea donde termina; con la curva (la de los «scrim»
-          de Material/Andreas Larsen) su final no se nota.
+       1. Desenfoque progresivo: seis capas de `backdrop-filter` que doblan
+          su radio (1 → 32 px), cada una enmascarada a su franja y solapada
+          con la vecina para que no se noten escalones.
+       2. Dos velos, uno por tinta: crema bajo la tinta negra y oscuro bajo
+          la crema. Opacos hasta la mitad y luego con curva suavizada (la de
+          los «scrim» de Andreas Larsen), que no deja ver dónde terminan.
+       3. Nada que envuelva a las capas puede tener `opacity` < 1, filtro ni
+          máscara: es un «backdrop root» y el desenfoque deja de ver la
+          página (Filter Effects 2). Por eso el fundido no va en `.nav-fade`
+          sino en cada capa, a través de `--nav-edge`.
 
-       Va por debajo del contenido del navbar (z-index -1) y llega 40 px
-       más abajo que la barra para que el final quede bien difuminado.
-       `data-scrolled` y `data-menu-open` los escribe el script de abajo. */
+       `--nav-edge` (0 → 1) lo mueve el propio scroll en los primeros 48 px
+       donde hay `animation-timeline`; donde no, `data-scrolled`, que escribe
+       el script de abajo, con una transición. `--nav-veil-light` cruza los
+       velos cuando cambia la tinta. */
+    @property --nav-edge {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 0;
+    }
+
+    @property --nav-veil-light {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 0;
+    }
+
     .nav-fade {
+        --veil-cream: 0.92;
+        --veil-dark: 0.45;
         position: absolute;
         inset: 0 0 -40px;
         z-index: -1;
         pointer-events: none;
-        opacity: 0;
         visibility: hidden;
-        transition: opacity 300ms ease, visibility 0s linear 300ms;
+        transition: --nav-edge 300ms ease, --nav-veil-light 350ms ease, visibility 0s linear 300ms;
     }
 
     #nav-container[data-scrolled]:not([data-menu-open]) .nav-fade {
-        opacity: 1;
+        --nav-edge: 1;
         visibility: visible;
-        transition: opacity 300ms ease;
+        transition: --nav-edge 300ms ease, --nav-veil-light 350ms ease;
+    }
+
+    #nav-container[data-nav-theme="light"] .nav-fade {
+        --nav-veil-light: 1;
+    }
+
+    /* Dos reglas a propósito: el minificador junta `animation-timeline`
+       con el atajo `animation` si van en la misma, y Chrome descarta el
+       atajo entero cuando lleva línea de tiempo. */
+    @supports (animation-timeline: scroll()) {
+        #nav-container:not([data-menu-open]) .nav-fade {
+            animation: nav-edge linear both;
+        }
+        #nav-container:not([data-menu-open]) > .nav-fade {
+            animation-timeline: scroll(root);
+            animation-range: 0 48px;
+        }
+    }
+
+    @keyframes nav-edge {
+        from {
+            --nav-edge: 0;
+            visibility: hidden;
+        }
+        to {
+            --nav-edge: 1;
+            visibility: visible;
+        }
     }
 
     .nav-fade > i,
-    .nav-fade::before {
+    .nav-fade::before,
+    .nav-fade::after {
         position: absolute;
         inset: 0;
     }
@@ -202,48 +248,46 @@ const homeHref = localizePath("/", locale);
         backdrop-filter: blur(var(--blur));
         -webkit-mask-image: var(--mask);
         mask-image: var(--mask);
+        opacity: var(--nav-edge);
     }
 
-    .nav-fade > i:nth-child(1) { --blur: 0.5px; --a: 0%; --b: 12.5%; --c: 25%; --d: 37.5%; }
-    .nav-fade > i:nth-child(2) { --blur: 1px; --a: 12.5%; --b: 25%; --c: 37.5%; --d: 50%; }
-    .nav-fade > i:nth-child(3) { --blur: 2px; --a: 25%; --b: 37.5%; --c: 50%; --d: 62.5%; }
-    .nav-fade > i:nth-child(4) { --blur: 4px; --a: 37.5%; --b: 50%; --c: 62.5%; --d: 75%; }
-    .nav-fade > i:nth-child(5) { --blur: 8px; --a: 50%; --b: 62.5%; --c: 100%; --d: 100%; }
+    .nav-fade > i:nth-child(1) { --blur: 1px; --a: 0%; --b: 12.5%; --c: 25%; --d: 37.5%; }
+    .nav-fade > i:nth-child(2) { --blur: 2px; --a: 12.5%; --b: 25%; --c: 37.5%; --d: 50%; }
+    .nav-fade > i:nth-child(3) { --blur: 4px; --a: 25%; --b: 37.5%; --c: 50%; --d: 62.5%; }
+    .nav-fade > i:nth-child(4) { --blur: 8px; --a: 37.5%; --b: 50%; --c: 62.5%; --d: 75%; }
+    .nav-fade > i:nth-child(5) { --blur: 16px; --a: 50%; --b: 62.5%; --c: 75%; --d: 87.5%; }
+    .nav-fade > i:nth-child(6) { --blur: 32px; --a: 62.5%; --b: 75%; --c: 100%; --d: 100%; }
+
+    /* Cada velo es un color liso recortado con una máscara: opaco hasta la
+       mitad y luego la curva del scrim (alfa 74 → 54 → 38 → 28 % …). */
+    .nav-fade::before,
+    .nav-fade::after {
+        content: "";
+        background: var(--veil);
+        --scrim: linear-gradient(#000 50%, #000000bd 59.5%, #0000008a 67%, #00000061 73.5%, #00000047 78.3%, #0000002f 82.5%, #0000001f 86.5%, #00000011 90.1%, #0000000a 93%, #00000005 95.5%, #00000002 97.6%, #0000);
+        -webkit-mask-image: var(--scrim);
+        mask-image: var(--scrim);
+    }
 
     .nav-fade::before {
-        content: "";
         --veil: var(--bg-white);
-        background: linear-gradient(
-            to bottom,
-            color-mix(in srgb, var(--veil) 92%, transparent) 0%,
-            color-mix(in srgb, var(--veil) 68%, transparent) 19%,
-            color-mix(in srgb, var(--veil) 50%, transparent) 34%,
-            color-mix(in srgb, var(--veil) 35%, transparent) 47%,
-            color-mix(in srgb, var(--veil) 26%, transparent) 56.5%,
-            color-mix(in srgb, var(--veil) 17%, transparent) 65%,
-            color-mix(in srgb, var(--veil) 11%, transparent) 73%,
-            color-mix(in srgb, var(--veil) 6%, transparent) 80.2%,
-            color-mix(in srgb, var(--veil) 3.5%, transparent) 86.1%,
-            color-mix(in srgb, var(--veil) 1.8%, transparent) 91%,
-            color-mix(in srgb, var(--veil) 0.7%, transparent) 95.2%,
-            transparent 100%
-        );
-        opacity: 0;
-        transition: opacity 300ms ease;
+        opacity: calc(var(--nav-edge) * var(--nav-veil-light) * var(--veil-cream));
     }
 
-    /* Sobre fondos oscuros la tinta crema ya contrasta: solo desenfoque. */
-    #nav-container[data-nav-theme="light"] .nav-fade::before {
-        opacity: 1;
+    .nav-fade::after {
+        --veil: var(--text);
+        opacity: calc(var(--nav-edge) * (1 - var(--nav-veil-light)) * var(--veil-dark));
     }
 
-    /* Quien pide menos transparencias recibe un velo opaco y sin desenfoque. */
+    /* Quien pide menos transparencias recibe velos casi opacos y sin
+       desenfoque. */
     @media (prefers-reduced-transparency: reduce) {
+        .nav-fade {
+            --veil-cream: 1;
+            --veil-dark: 0.8;
+        }
         .nav-fade > i {
             display: none;
-        }
-        .nav-fade::before {
-            background: linear-gradient(to bottom, var(--bg-white) 70%, transparent 100%);
         }
     }
 
