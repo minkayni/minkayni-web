@@ -171,9 +171,11 @@ const homeHref = localizePath("/", locale);
     /* ── Cristal al desplazarse ─────────────────────────────────────────────
        El navbar no tiene fondo propio. Con la página desplazada, toda la
        barra se vuelve una lámina de cristal de lado a lado que no termina en
-       un borde: se va deshaciendo hacia abajo. En esa franja de salida, lo
-       que entra bajo el cristal se curva como al pasar por el canto de una
-       lente y se le separan los colores (aberración cromática); más arriba
+       un borde: se va deshaciendo hacia abajo. En esa franja de salida, y
+       solo mientras la página se mueve, lo que entra bajo el cristal se
+       estira como al pasar por el canto de una lente y se le separan los
+       colores (aberración cromática); con la página quieta no se deforma
+       nada. Más arriba
        queda esmerilado. Sin tinte ni cambios de color: la barra no se pinta
        de ningún tono, solo desenfoca y curva lo que pasa por detrás.
 
@@ -334,6 +336,7 @@ const homeHref = localizePath("/", locale);
 
 <script>
     import { gsap, ScrollTrigger } from "../scripts/main.ts";
+    import { Spring } from "../scripts/spring.ts";
 
     const initNavSwitcher = () => {
         const navSwitcher = document.getElementById("nav-switcher");
@@ -637,15 +640,22 @@ const homeHref = localizePath("/", locale);
     /* Lente del cristal del navbar (ver «Cristal al desplazarse» en el CSS).
        Solo en Chromium, el único que pinta filtros SVG en `backdrop-filter`.
 
-       El mapa de desplazamiento solo cambia de arriba abajo: cada punto de
-       la franja de salida toma el fondo un poco más abajo, con una curva
-       que nace en cero, llega al máximo un poco por encima del canto de la
-       barra y vuelve a cero antes de que el cristal se acabe, así que ni el desvío ni los colores empiezan de
-       golpe. Se aplica tres
+       El mapa de desplazamiento solo cambia de arriba abajo: en la franja de
+       salida cada punto toma el fondo un poco más allá, con una curva que
+       nace en cero, llega al máximo un poco por encima del canto de la barra
+       y vuelve a cero antes de que el cristal se acabe. Se aplica tres
        veces, una por canal y con fuerzas distintas (rojo ×1,25, verde ×1,
        azul ×0,75), y se suman: los bordes de lo que pasa por detrás se
        separan en color, que es la aberración cromática de una lente real.
-       Se rehace solo cuando la capa cambia de tamaño, nunca con el scroll. */
+
+       La lente solo actúa mientras la página se mueve, como el «elasticity»
+       de liquid-glass-react: con la página quieta el desvío es cero y nada
+       se deforma. Al desplazar, su fuerza sigue a la velocidad del scroll
+       (con signo: tira en el sentido del movimiento) a través de un resorte
+       sin rebote, y vuelve a cero en cuanto el scroll se detiene. El resorte
+       se apaga solo al llegar al reposo: no deja ningún bucle encendido.
+       Con `prefers-reduced-motion` no hay estiramiento. El mapa se rehace
+       solo cuando la capa cambia de tamaño. */
     const initNavGlass = () => {
         const container = document.getElementById("nav-container");
         const capa = container?.querySelector<HTMLElement>(".nav-glass-lens");
@@ -654,7 +664,10 @@ const homeHref = localizePath("/", locale);
         type ConMarcas = Navigator & { userAgentData?: { brands?: { brand: string }[] } };
         if (!(navigator as ConMarcas).userAgentData?.brands?.some((marca) => marca.brand === "Chromium")) return;
 
-        const DESVIO = 16;
+        /* Desvío en px a plena velocidad, y la velocidad (px/s) a la que se
+           alcanza. */
+        const DESVIO = 22;
+        const VELOCIDAD_PLENA = 2400;
         const CANALES: [string, number, string][] = [
             ["rojo", 1.25, "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"],
             ["verde", 1, "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"],
@@ -691,11 +704,11 @@ const homeHref = localizePath("/", locale);
         const filtro = nodo("filter", { id: "nav-lens", x: "0", y: "0", width: "1", height: "1", "color-interpolation-filters": "sRGB" });
         const mapa = nodo("feImage", { x: "0", y: "0", preserveAspectRatio: "none", result: "mapa" });
         filtro.append(mapa);
+        const desvios: [Element, number][] = [];
         for (const [canal, fuerza, matriz] of CANALES) {
-            filtro.append(
-                nodo("feDisplacementMap", { in: "SourceGraphic", in2: "mapa", scale: String(DESVIO * 2 * fuerza), xChannelSelector: "R", yChannelSelector: "G", result: `${canal}-curvo` }),
-                nodo("feColorMatrix", { in: `${canal}-curvo`, type: "matrix", values: matriz, result: canal }),
-            );
+            const desvio = nodo("feDisplacementMap", { in: "SourceGraphic", in2: "mapa", scale: "0", xChannelSelector: "R", yChannelSelector: "G", result: `${canal}-curvo` });
+            desvios.push([desvio, fuerza]);
+            filtro.append(desvio, nodo("feColorMatrix", { in: `${canal}-curvo`, type: "matrix", values: matriz, result: canal }));
         }
         filtro.append(
             nodo("feComposite", { in: "rojo", in2: "verde", operator: "arithmetic", k2: "1", k3: "1", result: "rojo-verde" }),
@@ -721,6 +734,31 @@ const homeHref = localizePath("/", locale);
         container.toggleAttribute("data-lens", true);
         new ResizeObserver(medir).observe(capa);
         medir();
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        /* Fuerza de la lente, de −1 a 1. */
+        const aplicar = (fuerza: number) => {
+            for (const [desvio, canal] of desvios) desvio.setAttribute("scale", (DESVIO * 2 * canal * fuerza).toFixed(2));
+        };
+        const resorte = new Spring(0, "smooth", aplicar, 0.002);
+        let ultimaY = window.scrollY;
+        let ultimaT = performance.now();
+        let calma = 0;
+        window.addEventListener(
+            "scroll",
+            () => {
+                const ahora = performance.now();
+                const dt = Math.max(ahora - ultimaT, 8) / 1000;
+                const velocidad = (window.scrollY - ultimaY) / dt;
+                ultimaY = window.scrollY;
+                ultimaT = ahora;
+                resorte.to(Math.max(-1, Math.min(1, velocidad / VELOCIDAD_PLENA)));
+                window.clearTimeout(calma);
+                calma = window.setTimeout(() => resorte.to(0), 90);
+            },
+            { passive: true },
+        );
     };
 
     /* Hamburguesa -> panel escalonado (SiteMenu.tsx): el botón dispara el
