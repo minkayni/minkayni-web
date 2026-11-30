@@ -297,11 +297,14 @@ const readState = (el: HTMLElement): SliderState =>
                 },
             });
         }
+        /* La caja de las cartas mide lo que dice su CSS (ancho en % y
+           proporción 4:5); no se copia de la carta. Antes se fijaba con
+           `getBoundingClientRect()` de la primera carta, que está girada: esa
+           caja envolvente es más grande que la carta, la carta (inset: 0)
+           crecía hasta ella y en cada medición el mazo era un poco mayor. */
         const rebuild = () => {
             if (!cards.length) return;
-            const r = cards[0].getBoundingClientRect();
             if (spacer) spacer.style.height = isIOS() ? "0px" : total() + "px";
-            Object.assign(cardsBox.style, { width: r.width + "px", height: r.height + "px" });
             setAboutMinHeight();
             nameSw?.remount(nameSamples);
             roleSw?.remount(roleSamples);
@@ -545,10 +548,9 @@ const readState = (el: HTMLElement): SliderState =>
             gsap.set(cards, { opacity: 1 });
             isEntering = false;
         }
+        /* Igual que en escritorio: la caja no se copia de la carta girada. */
         const rebuild = () => {
             if (!cards.length) return;
-            const r = cards[0].getBoundingClientRect();
-            Object.assign(cardsBox.style, { width: r.width + "px", height: r.height + "px" });
             setAboutMinHeight();
             nameSw?.remount(nameSamples);
             roleSw?.remount(roleSamples);
