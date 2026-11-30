@@ -34,7 +34,7 @@ const homeHref = localizePath("/", locale);
 ---
 
 <div class="fixed w-full h-[90px] z-50" id="nav-container" data-nav-theming={enableTheming}>
-    <div class="nav-glass" aria-hidden="true"><i class="nav-glass-lens"></i><i class="nav-glass-frost"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="nav-glass-tint"></i></div>
+    <div class="nav-glass" aria-hidden="true"><i class="nav-glass-lens"></i><i class="nav-glass-frost"></i><i class="nav-glass-tint"></i></div>
     <div class="mx-10 h-full overflow-hidden">
         <div class="h-full w-full">
             <div id="nav-switcher" class="max-lg:-translate-y-[100px]">
@@ -175,21 +175,22 @@ const homeHref = localizePath("/", locale);
        solo mientras la página se mueve, lo que entra bajo el cristal se
        estira como al pasar por el canto de una lente y se le separan los
        colores (aberración cromática); con la página quieta no se deforma
-       nada. Más arriba
-       queda esmerilado. Sin tinte ni cambios de color: la barra no se pinta
-       de ningún tono, solo desenfoca y curva lo que pasa por detrás.
+       nada. Es un cristal claro, como el liquid glass de Apple: desenfoca
+       poco (4 px), para que lo de detrás se siga viendo, y no se pinta de
+       ningún tono. Lo que se nota es la lente.
 
        Dos capas, en este orden:
-       1. Lente (solo Chromium, el único que pinta filtros SVG dentro de
-          `backdrop-filter`): `feDisplacementMap` con un mapa que dibuja el
-          script de abajo, aplicado tres veces con fuerzas distintas, una por
-          canal (rojo más, azul menos), como hace liquidGL. Firefox y Safari
-          no la pintan (Mozilla, bug 1961378): ahí solo hay esmerilado.
-       2. Esmerilado: desenfoque, saturación y tinte, opaco hasta los
-          controles y con una curva de scrim hasta desaparecer. Va encima de
-          la lente, así que también esmerila lo que ella curva. En Chromium
-          es una capa con máscara; en Firefox y Safari, capas escalonadas
-          sin máscara (ver más abajo).
+       1. Lente: `feDisplacementMap` con un mapa que dibuja el script de
+          abajo, aplicado tres veces con fuerzas distintas, una por canal
+          (rojo más, azul menos), como hace liquidGL.
+       2. Desenfoque ligero, entero hasta los controles y con una curva de
+          scrim hasta desaparecer. Va encima de la lente.
+
+       Solo en Chromium, el único que pinta filtros SVG dentro de
+       `backdrop-filter`. Firefox y Safari no pueden pintar la lente
+       (Mozilla, bug 1961378) y tampoco recortan bien un desenfoque con
+       máscara: ahí la barra queda transparente, como arriba del todo, en
+       vez de un esmerilado a medias.
 
        El contenedor de las capas no lleva `opacity`, filtro ni máscara:
        sería un «backdrop root» y el cristal dejaría de ver la página
@@ -263,33 +264,12 @@ const homeHref = localizePath("/", locale);
         backdrop-filter: var(--lens);
     }
 
-    /* Esmerilado de Chrome y Edge: una sola capa con máscara. */
     .nav-glass-frost {
         display: none;
-        backdrop-filter: blur(20px);
+        backdrop-filter: blur(4px);
         -webkit-mask-image: var(--scrim);
         mask-image: var(--scrim);
     }
-
-    /* Esmerilado de Firefox y Safari, que no recortan bien un
-       `backdrop-filter` con máscara y dejaban un corte. Siete capas sin
-       máscara, cada una más corta y más desenfocada que la anterior (de
-       0,6 a 10 px, en pasos de ×1,6): los desenfoques se suman hacia arriba
-       y entre un escalón y el siguiente la diferencia no se ve. */
-    .nav-glass > i:not([class]) {
-        bottom: auto;
-        height: var(--h);
-        -webkit-backdrop-filter: blur(var(--b));
-        backdrop-filter: blur(var(--b));
-    }
-
-    .nav-glass > i:nth-child(3) { --h: 140px; --b: 0.6px; }
-    .nav-glass > i:nth-child(4) { --h: 128px; --b: 1px; }
-    .nav-glass > i:nth-child(5) { --h: 116px; --b: 1.6px; }
-    .nav-glass > i:nth-child(6) { --h: 104px; --b: 2.6px; }
-    .nav-glass > i:nth-child(7) { --h: 90px; --b: 4px; }
-    .nav-glass > i:nth-child(8) { --h: 78px; --b: 6.5px; }
-    .nav-glass > i:nth-child(9) { --h: 66px; --b: 10px; }
 
     /* Solo para quien pide menos transparencias (ver abajo). No lleva
        `backdrop-filter`, así que su máscara funciona en todos los
@@ -305,16 +285,11 @@ const homeHref = localizePath("/", locale);
         display: block;
     }
 
-    #nav-container[data-lens] .nav-glass > i:not([class]) {
-        display: none;
-    }
-
     /* Quien pide menos transparencias recibe una barra crema opaca, sin
        cristal, y con ella la tinta negra. */
     @media (prefers-reduced-transparency: reduce) {
         #nav-container[data-lens] .nav-glass-lens,
-        #nav-container[data-lens] .nav-glass-frost,
-        .nav-glass > i:not([class]) {
+        #nav-container[data-lens] .nav-glass-frost {
             display: none;
         }
         .nav-glass-tint {
@@ -644,8 +619,8 @@ const homeHref = localizePath("/", locale);
        salida cada punto toma el fondo un poco más allá, con una curva que
        nace en cero, llega al máximo un poco por encima del canto de la barra
        y vuelve a cero antes de que el cristal se acabe. Se aplica tres
-       veces, una por canal y con fuerzas distintas (rojo ×1,25, verde ×1,
-       azul ×0,75), y se suman: los bordes de lo que pasa por detrás se
+       veces, una por canal y con fuerzas distintas (rojo ×1,4, verde ×1,
+       azul ×0,6), y se suman: los bordes de lo que pasa por detrás se
        separan en color, que es la aberración cromática de una lente real.
 
        La lente solo actúa mientras la página se mueve, como el «elasticity»
@@ -666,12 +641,12 @@ const homeHref = localizePath("/", locale);
 
         /* Desvío en px a plena velocidad, y la velocidad (px/s) a la que se
            alcanza. */
-        const DESVIO = 22;
-        const VELOCIDAD_PLENA = 2400;
+        const DESVIO = 40;
+        const VELOCIDAD_PLENA = 1400;
         const CANALES: [string, number, string][] = [
-            ["rojo", 1.25, "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"],
+            ["rojo", 1.4, "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"],
             ["verde", 1, "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"],
-            ["azul", 0.75, "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"],
+            ["azul", 0.6, "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"],
         ];
         const NS = "http://www.w3.org/2000/svg";
         const nodo = (tipo: string, atributos: Record<string, string>) => {
