@@ -34,6 +34,7 @@ const homeHref = localizePath("/", locale);
 ---
 
 <div class="fixed w-full h-[90px] z-50" id="nav-container" data-nav-theming={enableTheming}>
+    <div class="nav-liquid" aria-hidden="true"></div>
     <div class="nav-glass" aria-hidden="true"><i class="nav-glass-lens"></i><i class="nav-glass-frost"></i><i class="nav-glass-tint"></i></div>
     <div class="mx-10 h-full overflow-hidden">
         <div class="h-full w-full">
@@ -299,6 +300,27 @@ const homeHref = localizePath("/", locale);
             --nav-ink: var(--text);
             --nav-ink-contrast: var(--bg-white);
         }
+    }
+
+    /* Lente de liquidGL (src/scripts/nav-liquid.ts), que se carga cuando la
+       página está asentada y sustituye al cristal CSS donde puede: pinta su
+       lienzo dentro de #nav-container, por detrás de los controles, a la
+       medida de este elemento. Sin página desplazada mide 0 de alto y no
+       se dibuja nada. */
+    .nav-liquid {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 0;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    #nav-container[data-scrolled]:not([data-menu-open]) .nav-liquid {
+        height: 100%;
+    }
+
+    #nav-container[data-liquid] .nav-glass {
+        display: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -714,6 +736,7 @@ const homeHref = localizePath("/", locale);
 
         /* Fuerza de la lente, de −1 a 1. */
         const aplicar = (fuerza: number) => {
+            if (container.hasAttribute("data-liquid")) return;
             for (const [desvio, canal] of desvios) desvio.setAttribute("scale", (DESVIO * 2 * canal * fuerza).toFixed(2));
         };
         const resorte = new Spring(0, "smooth", aplicar, 0.002);
@@ -750,6 +773,19 @@ const homeHref = localizePath("/", locale);
             if (label) menuButton.setAttribute("aria-label", label);
         });
     };
+
+    /* liquidGL pesa: se pide cuando la página ya cargó y el navegador está
+       libre, para no competir con lo que se ve al entrar. */
+    const cargarCristalLiquido = () => {
+        const arrancar = () =>
+            import("../scripts/nav-liquid.ts")
+                .then((modulo) => modulo.iniciarCristalLiquido())
+                .catch((error) => console.error("[cristal] No se pudo cargar liquidGL:", error));
+        if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(arrancar, { timeout: 3000 });
+        else window.setTimeout(arrancar, 1000);
+    };
+    if (document.readyState === "complete") cargarCristalLiquido();
+    else window.addEventListener("load", cargarCristalLiquido, { once: true });
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => {
