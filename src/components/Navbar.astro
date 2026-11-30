@@ -34,7 +34,7 @@ const homeHref = localizePath("/", locale);
 ---
 
 <div class="fixed w-full h-[90px] z-50" id="nav-container" data-nav-theming={enableTheming}>
-    <div class="nav-glass" aria-hidden="true"><i class="nav-glass-lens"></i><i class="nav-glass-frost"></i></div>
+    <div class="nav-glass" aria-hidden="true"><i class="nav-glass-lens"></i><i class="nav-glass-frost"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="nav-glass-tint"></i></div>
     <div class="mx-10 h-full overflow-hidden">
         <div class="h-full w-full">
             <div id="nav-switcher" class="max-lg:-translate-y-[100px]">
@@ -126,10 +126,16 @@ const homeHref = localizePath("/", locale);
         filter: none !important;
     }
 
-    /* ── Tinta adaptativa del navbar ──────────────────────────────────────
-       `data-nav-theme` lo escribe el script según el fondo que haya debajo:
+    /* ── Tinta del navbar ─────────────────────────────────────────────────
+       El cristal no lleva tinte, así que la tinta depende de lo que pase por
+       detrás. Cada control la elige por su cuenta (`data-ink`, que escribe
+       el script mirando el fondo justo debajo de ese control):
          dark  → fondo oscuro  → tinta crema
          light → fondo claro   → tinta negra
+       Antes la elegía toda la barra por mayoría y, con dos fondos a la vez
+       (una foto a un lado y un bloque morado al otro), uno de los lados
+       quedaba con la tinta equivocada. `data-nav-theme` en el contenedor
+       queda como valor de reserva para lo que no tiene `data-ink`.
        Todo el contenido usa `currentColor` (los SVG del logo, el isotipo y
        la hamburguesa ya vienen con `stroke="currentColor"`), así que basta
        con animar `color`. El CTA queda excluido con `.nav-cta`. */
@@ -140,9 +146,15 @@ const homeHref = localizePath("/", locale);
         --nav-ink-contrast: var(--text);
     }
 
-    #nav-container[data-nav-theme="light"] {
+    #nav-container[data-nav-theme="light"],
+    #nav-container [data-ink="light"] {
         --nav-ink: var(--text);
         --nav-ink-contrast: var(--bg-white);
+    }
+
+    #nav-container [data-ink="dark"] {
+        --nav-ink: var(--bg-white);
+        --nav-ink-contrast: var(--text);
     }
 
     #nav-container :is(#navBase, #navScrolled),
@@ -159,20 +171,25 @@ const homeHref = localizePath("/", locale);
     /* ── Cristal al desplazarse ─────────────────────────────────────────────
        El navbar no tiene fondo propio. Con la página desplazada, toda la
        barra se vuelve una lámina de cristal de lado a lado que no termina en
-       un borde: se va deshaciendo hacia abajo. En esa franja de salida, lo
-       que entra bajo el cristal se curva como al pasar por el canto de una
-       lente y se le separan los colores (aberración cromática); más arriba
-       queda esmerilado, con un tinte que asegura el contraste de la tinta.
+       un borde: se va deshaciendo hacia abajo. En esa franja de salida, y
+       solo mientras la página se mueve, lo que entra bajo el cristal se
+       estira como al pasar por el canto de una lente y se le separan los
+       colores (aberración cromática); con la página quieta no se deforma
+       nada. Más arriba
+       queda esmerilado. Sin tinte ni cambios de color: la barra no se pinta
+       de ningún tono, solo desenfoca y curva lo que pasa por detrás.
 
        Dos capas, en este orden:
        1. Lente (solo Chromium, el único que pinta filtros SVG dentro de
           `backdrop-filter`): `feDisplacementMap` con un mapa que dibuja el
           script de abajo, aplicado tres veces con fuerzas distintas, una por
-          canal (rojo más, azul menos), como hace liquidGL. Los demás
-          navegadores se quedan sin ella: esmerilado y tinte.
+          canal (rojo más, azul menos), como hace liquidGL. Firefox y Safari
+          no la pintan (Mozilla, bug 1961378): ahí solo hay esmerilado.
        2. Esmerilado: desenfoque, saturación y tinte, opaco hasta los
           controles y con una curva de scrim hasta desaparecer. Va encima de
-          la lente, así que también esmerila lo que ella curva.
+          la lente, así que también esmerila lo que ella curva. En Chromium
+          es una capa con máscara; en Firefox y Safari, capas escalonadas
+          sin máscara (ver más abajo).
 
        El contenedor de las capas no lleva `opacity`, filtro ni máscara:
        sería un «backdrop root» y el cristal dejaría de ver la página
@@ -188,12 +205,7 @@ const homeHref = localizePath("/", locale);
     }
 
     #nav-container {
-        --glass-tint: rgb(255 246 229 / 0.62);
         transition: --nav-edge 300ms ease;
-    }
-
-    #nav-container[data-nav-theme="dark"] {
-        --glass-tint: rgb(10 8 1 / 0.28);
     }
 
     #nav-container[data-scrolled]:not([data-menu-open]) {
@@ -223,6 +235,7 @@ const homeHref = localizePath("/", locale);
     }
 
     .nav-glass {
+        --scrim: linear-gradient(#000 56px, #000000e6 66px, #000000c2 76px, #00000099 86px, #00000073 96px, #0000004f 106px, #00000033 116px, #0000001c 126px, #0000000d 136px, #0000);
         position: absolute;
         inset: 0 0 -56px;
         z-index: -1;
@@ -235,13 +248,13 @@ const homeHref = localizePath("/", locale);
         opacity: var(--nav-edge);
     }
 
-    /* La lente ocupa la franja donde el cristal se deshace (40–112 px) y su
+    /* La lente ocupa la franja donde el cristal se deshace (56–130 px) y su
        desvío nace en cero arriba y abajo, con el máximo justo encima
        del canto de la barra: sin máscara ni desenfoque propios, que se verían
        como una costura o dejarían ver el texto dos veces. */
     .nav-glass-lens {
-        top: 40px !important;
-        bottom: 34px !important;
+        top: 56px !important;
+        bottom: 16px !important;
         display: none;
     }
 
@@ -250,28 +263,66 @@ const homeHref = localizePath("/", locale);
         backdrop-filter: var(--lens);
     }
 
+    /* Esmerilado de Chrome y Edge: una sola capa con máscara. */
     .nav-glass-frost {
-        --scrim: linear-gradient(#000 64px, #000000bd 78px, #00000085 90px, #00000057 102px, #00000033 114px, #0000001a 126px, #0000000a 136px, #0000);
-        background-color: var(--glass-tint);
-        -webkit-backdrop-filter: blur(20px) saturate(1.6);
-        backdrop-filter: blur(20px) saturate(1.6);
+        display: none;
+        backdrop-filter: blur(20px);
         -webkit-mask-image: var(--scrim);
         mask-image: var(--scrim);
-        transition: background-color 350ms ease;
     }
 
-    /* Quien pide menos transparencias recibe una barra opaca, sin cristal. */
+    /* Esmerilado de Firefox y Safari, que no recortan bien un
+       `backdrop-filter` con máscara y dejaban un corte. Siete capas sin
+       máscara, cada una más corta y más desenfocada que la anterior (de
+       0,6 a 10 px, en pasos de ×1,6): los desenfoques se suman hacia arriba
+       y entre un escalón y el siguiente la diferencia no se ve. */
+    .nav-glass > i:not([class]) {
+        bottom: auto;
+        height: var(--h);
+        -webkit-backdrop-filter: blur(var(--b));
+        backdrop-filter: blur(var(--b));
+    }
+
+    .nav-glass > i:nth-child(3) { --h: 140px; --b: 0.6px; }
+    .nav-glass > i:nth-child(4) { --h: 128px; --b: 1px; }
+    .nav-glass > i:nth-child(5) { --h: 116px; --b: 1.6px; }
+    .nav-glass > i:nth-child(6) { --h: 104px; --b: 2.6px; }
+    .nav-glass > i:nth-child(7) { --h: 90px; --b: 4px; }
+    .nav-glass > i:nth-child(8) { --h: 78px; --b: 6.5px; }
+    .nav-glass > i:nth-child(9) { --h: 66px; --b: 10px; }
+
+    /* Solo para quien pide menos transparencias (ver abajo). No lleva
+       `backdrop-filter`, así que su máscara funciona en todos los
+       navegadores. */
+    .nav-glass-tint {
+        display: none;
+        background-color: var(--bg-white);
+        -webkit-mask-image: var(--scrim);
+        mask-image: var(--scrim);
+    }
+
+    #nav-container[data-lens] .nav-glass-frost {
+        display: block;
+    }
+
+    #nav-container[data-lens] .nav-glass > i:not([class]) {
+        display: none;
+    }
+
+    /* Quien pide menos transparencias recibe una barra crema opaca, sin
+       cristal, y con ella la tinta negra. */
     @media (prefers-reduced-transparency: reduce) {
-        #nav-container[data-lens] .nav-glass-lens {
+        #nav-container[data-lens] .nav-glass-lens,
+        #nav-container[data-lens] .nav-glass-frost,
+        .nav-glass > i:not([class]) {
             display: none;
         }
-        .nav-glass-frost {
-            -webkit-backdrop-filter: none;
-            backdrop-filter: none;
-            background-color: var(--bg-white);
+        .nav-glass-tint {
+            display: block;
         }
-        #nav-container[data-nav-theme="dark"] .nav-glass-frost {
-            background-color: var(--text);
+        #nav-container[data-scrolled]:not([data-menu-open]) [data-ink] {
+            --nav-ink: var(--text);
+            --nav-ink-contrast: var(--bg-white);
         }
     }
 
@@ -285,6 +336,7 @@ const homeHref = localizePath("/", locale);
 
 <script>
     import { gsap, ScrollTrigger } from "../scripts/main.ts";
+    import { Spring } from "../scripts/spring.ts";
 
     const initNavSwitcher = () => {
         const navSwitcher = document.getElementById("nav-switcher");
@@ -336,6 +388,14 @@ const homeHref = localizePath("/", locale);
         const container = document.getElementById("nav-container");
         if (!container) return;
 
+        /* `data-scrolled` enciende el cristal donde no hay
+           `animation-timeline` y pasa la tinta a la del cristal. Va aparte
+           del muestreo de fondo, que solo hace falta arriba del todo. */
+        const estaDesplazada = () => window.scrollY > 24;
+        const marcarScroll = () => container.toggleAttribute("data-scrolled", estaDesplazada());
+        window.addEventListener("scroll", marcarScroll, { passive: true });
+        marcarScroll();
+
         const themingAttr = container.dataset.navTheming;
         const themingEnabled = themingAttr === undefined ? true : themingAttr === "true" || themingAttr === "1";
         if (!themingEnabled) return;
@@ -379,6 +439,54 @@ const homeHref = localizePath("/", locale);
             return contrast(creamLum, bgLum) >= contrast(inkLum, bgLum) ? "dark" : "light";
         };
 
+        /* Luz de una imagen, en una rejilla de 12 × 12 que se calcula una sola
+           vez por imagen. Las del sitio salen del mismo origen (/media/ o
+           astro:assets); si alguna no deja leer sus píxeles, no hay rejilla
+           y se usa el valor por defecto. */
+        const REJILLA = 12;
+        const rejillas = new WeakMap<HTMLImageElement, Float32Array | null>();
+        const lienzoRejilla = document.createElement("canvas");
+        lienzoRejilla.width = REJILLA;
+        lienzoRejilla.height = REJILLA;
+        const ctxRejilla = lienzoRejilla.getContext("2d", { willReadFrequently: true });
+        const rejillaDe = (img: HTMLImageElement): Float32Array | null => {
+            if (rejillas.has(img)) return rejillas.get(img) ?? null;
+            if (!ctxRejilla || !img.complete || !img.naturalWidth) return null;
+            let rejilla: Float32Array | null = null;
+            try {
+                ctxRejilla.clearRect(0, 0, REJILLA, REJILLA);
+                ctxRejilla.drawImage(img, 0, 0, REJILLA, REJILLA);
+                const datos = ctxRejilla.getImageData(0, 0, REJILLA, REJILLA).data;
+                rejilla = new Float32Array(REJILLA * REJILLA);
+                for (let i = 0; i < rejilla.length; i++) rejilla[i] = luminance([datos[i * 4], datos[i * 4 + 1], datos[i * 4 + 2]]);
+            } catch {
+                rejilla = null;
+            }
+            rejillas.set(img, rejilla);
+            return rejilla;
+        };
+
+        /** Tinta que pide una imagen en un punto de la pantalla, con su
+            `object-fit` (cover o no) tenido en cuenta. */
+        const temaDeImagen = (img: HTMLImageElement, x: number, y: number): "dark" | "light" | null => {
+            const rejilla = rejillaDe(img);
+            if (!rejilla) return null;
+            const caja = img.getBoundingClientRect();
+            let ancho = caja.width;
+            let alto = caja.height;
+            if (getComputedStyle(img).objectFit === "cover") {
+                const escala = Math.max(caja.width / img.naturalWidth, caja.height / img.naturalHeight);
+                ancho = img.naturalWidth * escala;
+                alto = img.naturalHeight * escala;
+            }
+            const u = (x - caja.left - (caja.width - ancho) / 2) / ancho;
+            const v = (y - caja.top - (caja.height - alto) / 2) / alto;
+            const col = Math.min(REJILLA - 1, Math.max(0, Math.floor(u * REJILLA)));
+            const fila = Math.min(REJILLA - 1, Math.max(0, Math.floor(v * REJILLA)));
+            const luz = rejilla[fila * REJILLA + col];
+            return contrast(creamLum, luz) >= contrast(inkLum, luz) ? "dark" : "light";
+        };
+
         /** Tema del fondo en un punto de la pantalla. */
         const themeAt = (x: number, y: number): "dark" | "light" | null => {
             const stack = document.elementsFromPoint(x, y) as HTMLElement[];
@@ -392,11 +500,23 @@ const homeHref = localizePath("/", locale);
                 const marked = el.closest<HTMLElement>("[data-nav-theme]");
                 if (marked) return marked.dataset.navTheme === "dark" ? "dark" : "light";
 
+                /* Una foto no tiene color de fondo que leer: se mira la luz
+                   de la propia imagen en ese punto. Un vídeo o un lienzo se
+                   cuentan como oscuros. */
+                if (el instanceof HTMLImageElement) return temaDeImagen(el, x, y) ?? "dark";
+                if (el instanceof HTMLVideoElement || el instanceof HTMLCanvasElement) return "dark";
+
                 const cs = getComputedStyle(el);
                 const bg = toRgba(cs.backgroundColor);
                 if (bg[3] >= 0.5) return bestInkFor(bg);
                 if (cs.backgroundImage && cs.backgroundImage !== "none") {
-                    /* solo degradado/imagen: nos guiamos por su color de texto */
+                    /* Un degradado: se promedian sus colores. Una imagen de
+                       fondo (url): nos guiamos por su color de texto. */
+                    const paradas = (cs.backgroundImage.match(/(?:rgba?|oklab|oklch|lab|lch|color)\([^()]*\)/g) ?? []).map(toRgba).filter((c) => c[3] > 0);
+                    if (paradas.length) {
+                        const media = [0, 1, 2].map((i) => paradas.reduce((suma, c) => suma + c[i], 0) / paradas.length);
+                        return bestInkFor(media);
+                    }
                     return luminance(toRgba(cs.color)) > 0.5 ? "dark" : "light";
                 }
             }
@@ -423,11 +543,30 @@ const homeHref = localizePath("/", locale);
 
         let lastRun = 0;
         let pending = 0;
+        /* Los controles que eligen su tinta por separado: logo, enlaces y
+           reloj de la barra completa; logo, idioma y hamburguesa de la
+           compacta. El CTA conserva sus colores. */
+        const controles = () => [...container.querySelectorAll<HTMLElement>("#navBase > a, #navBase nav[aria-label], #navBase > div:not(.nav-cta), #navScrolled > a, #navScrolled [data-lang-menu], #menu-btn")];
+
+        /** Mira el fondo justo debajo del centro de cada control visible. */
+        const tintaPorControl = (reserva: "dark" | "light") => {
+            const alto = container.offsetHeight || 90;
+            for (const control of controles()) {
+                const caja = control.getBoundingClientRect();
+                if (!caja.width || caja.bottom <= 0 || caja.top >= alto) continue;
+                const y = Math.min(Math.max(caja.top + caja.height / 2, 4), alto - 4);
+                const tinta = themeAt(Math.round(caja.left + caja.width / 2), Math.round(y)) ?? reserva;
+                if (control.dataset.ink !== tinta) control.dataset.ink = tinta;
+            }
+        };
+
         const applyTheme = () => {
             lastRun = performance.now();
+            marcarScroll();
+            if (container.hasAttribute("data-menu-open")) return;
             const theme = resolveTheme();
             if (container.dataset.navTheme !== theme) container.dataset.navTheme = theme;
-            container.toggleAttribute("data-scrolled", window.scrollY > 24);
+            tintaPorControl(theme);
         };
 
         /* El muestreo fuerza recálculo de estilos: se limita a ~12 veces por
@@ -469,7 +608,9 @@ const homeHref = localizePath("/", locale);
             }
             const overlay = document.querySelector<HTMLElement>("#site-menu-panel");
             const bg = overlay ? toRgba(getComputedStyle(overlay).backgroundColor) : null;
-            container.dataset.navTheme = bg && bg[3] >= 0.5 ? bestInkFor(bg) : "dark";
+            const tinta = bg && bg[3] >= 0.5 ? bestInkFor(bg) : "dark";
+            container.dataset.navTheme = tinta;
+            for (const control of controles()) control.dataset.ink = tinta;
         });
 
         /* Al navegar, la página nueva se pinta bajo la cortina de píxeles: el
@@ -499,15 +640,22 @@ const homeHref = localizePath("/", locale);
     /* Lente del cristal del navbar (ver «Cristal al desplazarse» en el CSS).
        Solo en Chromium, el único que pinta filtros SVG en `backdrop-filter`.
 
-       El mapa de desplazamiento solo cambia de arriba abajo: cada punto de
-       la franja de salida toma el fondo un poco más abajo, con una curva
-       que nace en cero, llega al máximo un poco por encima del canto de la
-       barra y vuelve a cero antes de que el cristal se acabe, así que ni el desvío ni los colores empiezan de
-       golpe. Se aplica tres
-       veces, una por canal y con fuerzas distintas (rojo ×1,15, verde ×1,
-       azul ×0,85), y se suman: los bordes de lo que pasa por detrás se
+       El mapa de desplazamiento solo cambia de arriba abajo: en la franja de
+       salida cada punto toma el fondo un poco más allá, con una curva que
+       nace en cero, llega al máximo un poco por encima del canto de la barra
+       y vuelve a cero antes de que el cristal se acabe. Se aplica tres
+       veces, una por canal y con fuerzas distintas (rojo ×1,25, verde ×1,
+       azul ×0,75), y se suman: los bordes de lo que pasa por detrás se
        separan en color, que es la aberración cromática de una lente real.
-       Se rehace solo cuando la capa cambia de tamaño, nunca con el scroll. */
+
+       La lente solo actúa mientras la página se mueve, como el «elasticity»
+       de liquid-glass-react: con la página quieta el desvío es cero y nada
+       se deforma. Al desplazar, su fuerza sigue a la velocidad del scroll
+       (con signo: tira en el sentido del movimiento) a través de un resorte
+       sin rebote, y vuelve a cero en cuanto el scroll se detiene. El resorte
+       se apaga solo al llegar al reposo: no deja ningún bucle encendido.
+       Con `prefers-reduced-motion` no hay estiramiento. El mapa se rehace
+       solo cuando la capa cambia de tamaño. */
     const initNavGlass = () => {
         const container = document.getElementById("nav-container");
         const capa = container?.querySelector<HTMLElement>(".nav-glass-lens");
@@ -516,11 +664,14 @@ const homeHref = localizePath("/", locale);
         type ConMarcas = Navigator & { userAgentData?: { brands?: { brand: string }[] } };
         if (!(navigator as ConMarcas).userAgentData?.brands?.some((marca) => marca.brand === "Chromium")) return;
 
-        const DESVIO = 10;
+        /* Desvío en px a plena velocidad, y la velocidad (px/s) a la que se
+           alcanza. */
+        const DESVIO = 22;
+        const VELOCIDAD_PLENA = 2400;
         const CANALES: [string, number, string][] = [
-            ["rojo", 1.15, "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"],
+            ["rojo", 1.25, "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"],
             ["verde", 1, "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"],
-            ["azul", 0.85, "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"],
+            ["azul", 0.75, "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"],
         ];
         const NS = "http://www.w3.org/2000/svg";
         const nodo = (tipo: string, atributos: Record<string, string>) => {
@@ -553,11 +704,11 @@ const homeHref = localizePath("/", locale);
         const filtro = nodo("filter", { id: "nav-lens", x: "0", y: "0", width: "1", height: "1", "color-interpolation-filters": "sRGB" });
         const mapa = nodo("feImage", { x: "0", y: "0", preserveAspectRatio: "none", result: "mapa" });
         filtro.append(mapa);
+        const desvios: [Element, number][] = [];
         for (const [canal, fuerza, matriz] of CANALES) {
-            filtro.append(
-                nodo("feDisplacementMap", { in: "SourceGraphic", in2: "mapa", scale: String(DESVIO * 2 * fuerza), xChannelSelector: "R", yChannelSelector: "G", result: `${canal}-curvo` }),
-                nodo("feColorMatrix", { in: `${canal}-curvo`, type: "matrix", values: matriz, result: canal }),
-            );
+            const desvio = nodo("feDisplacementMap", { in: "SourceGraphic", in2: "mapa", scale: "0", xChannelSelector: "R", yChannelSelector: "G", result: `${canal}-curvo` });
+            desvios.push([desvio, fuerza]);
+            filtro.append(desvio, nodo("feColorMatrix", { in: `${canal}-curvo`, type: "matrix", values: matriz, result: canal }));
         }
         filtro.append(
             nodo("feComposite", { in: "rojo", in2: "verde", operator: "arithmetic", k2: "1", k3: "1", result: "rojo-verde" }),
@@ -583,6 +734,31 @@ const homeHref = localizePath("/", locale);
         container.toggleAttribute("data-lens", true);
         new ResizeObserver(medir).observe(capa);
         medir();
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        /* Fuerza de la lente, de −1 a 1. */
+        const aplicar = (fuerza: number) => {
+            for (const [desvio, canal] of desvios) desvio.setAttribute("scale", (DESVIO * 2 * canal * fuerza).toFixed(2));
+        };
+        const resorte = new Spring(0, "smooth", aplicar, 0.002);
+        let ultimaY = window.scrollY;
+        let ultimaT = performance.now();
+        let calma = 0;
+        window.addEventListener(
+            "scroll",
+            () => {
+                const ahora = performance.now();
+                const dt = Math.max(ahora - ultimaT, 8) / 1000;
+                const velocidad = (window.scrollY - ultimaY) / dt;
+                ultimaY = window.scrollY;
+                ultimaT = ahora;
+                resorte.to(Math.max(-1, Math.min(1, velocidad / VELOCIDAD_PLENA)));
+                window.clearTimeout(calma);
+                calma = window.setTimeout(() => resorte.to(0), 90);
+            },
+            { passive: true },
+        );
     };
 
     /* Hamburguesa -> panel escalonado (SiteMenu.tsx): el botón dispara el
