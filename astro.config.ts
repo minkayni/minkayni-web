@@ -12,6 +12,7 @@ import react from "@astrojs/react";
 
 import modulepreload from "./src/integrations/modulepreload";
 import cssPorPagina from "./src/integrations/css-por-pagina";
+import barraFinal from "./src/integrations/barra-final";
 
 import { unified } from "@astrojs/markdown-remark";
 import { rehypePlugins } from "./src/utils/markdown-pipeline";
@@ -121,6 +122,9 @@ export default defineConfig({
         /* Cada página se queda solo con el CSS que puede usar. Ver
            src/integrations/css-por-pagina.ts. */
         cssPorPagina(),
+        /* Los enlaces internos salen con la barra final de la dirección
+           canónica. Ver src/integrations/barra-final.ts. */
+        barraFinal(),
         /* `client:lcp`: islas que hidratan con el LCP ya anotado. Ver
            src/directives/lcp.ts. */
         {
