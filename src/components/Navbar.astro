@@ -34,7 +34,7 @@ const homeHref = localizePath("/", locale);
 ---
 
 <div class="fixed w-full h-[90px] z-50" id="nav-container" data-nav-theming={enableTheming}>
-    <div class="nav-fade" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="nav-glass" aria-hidden="true"><i class="nav-glass-lens"></i><i class="nav-glass-frost"></i></div>
     <div class="mx-10 h-full overflow-hidden">
         <div class="h-full w-full">
             <div id="nav-switcher" class="max-lg:-translate-y-[100px]">
@@ -156,69 +156,58 @@ const homeHref = localizePath("/", locale);
         transition: background-color 350ms ease, transform 300ms ease;
     }
 
-    /* ── Borde de scroll ────────────────────────────────────────────────────
-       El navbar no tiene fondo propio. Con la página desplazada, lo que sube
-       hacia él se desenfoca y queda cubierto por un velo, como el «scroll
-       edge effect» de iOS (Apple, HIG › Scroll views): «hard» a la altura de
-       los controles, para que la tinta contraste siempre, y «soft» en los
-       40 px de cola por debajo de la barra, para que no se vea dónde acaba.
+    /* ── Cristal al desplazarse ─────────────────────────────────────────────
+       El navbar no tiene fondo propio. Con la página desplazada, toda la
+       barra se vuelve una lámina de cristal de lado a lado que no termina en
+       un borde: se va deshaciendo hacia abajo. En esa franja de salida, lo
+       que entra bajo el cristal se curva como al pasar por el canto de una
+       lente y se le separan los colores (aberración cromática); más arriba
+       queda esmerilado, con un tinte que asegura el contraste de la tinta.
 
-       1. Desenfoque progresivo: seis capas de `backdrop-filter` que doblan
-          su radio (1 → 32 px), cada una enmascarada a su franja y solapada
-          con la vecina para que no se noten escalones.
-       2. Dos velos, uno por tinta: crema bajo la tinta negra y oscuro bajo
-          la crema. Opacos hasta la mitad y luego con curva suavizada (la de
-          los «scrim» de Andreas Larsen), que no deja ver dónde terminan.
-       3. Nada que envuelva a las capas puede tener `opacity` < 1, filtro ni
-          máscara: es un «backdrop root» y el desenfoque deja de ver la
-          página (Filter Effects 2). Por eso el fundido no va en `.nav-fade`
-          sino en cada capa, a través de `--nav-edge`.
+       Dos capas, en este orden:
+       1. Lente (solo Chromium, el único que pinta filtros SVG dentro de
+          `backdrop-filter`): `feDisplacementMap` con un mapa que dibuja el
+          script de abajo, aplicado tres veces con fuerzas distintas, una por
+          canal (rojo más, azul menos), como hace liquidGL. Los demás
+          navegadores se quedan sin ella: esmerilado y tinte.
+       2. Esmerilado: desenfoque, saturación y tinte, opaco hasta los
+          controles y con una curva de scrim hasta desaparecer. Va encima de
+          la lente, así que también esmerila lo que ella curva.
+
+       El contenedor de las capas no lleva `opacity`, filtro ni máscara:
+       sería un «backdrop root» y el cristal dejaría de ver la página
+       (Filter Effects 2). Cada capa se funde y se recorta por su cuenta.
 
        `--nav-edge` (0 → 1) lo mueve el propio scroll en los primeros 48 px
        donde hay `animation-timeline`; donde no, `data-scrolled`, que escribe
-       el script de abajo, con una transición. `--nav-veil-light` cruza los
-       velos cuando cambia la tinta. */
+       el script de abajo, con una transición. */
     @property --nav-edge {
         syntax: "<number>";
         inherits: true;
         initial-value: 0;
     }
 
-    @property --nav-veil-light {
-        syntax: "<number>";
-        inherits: true;
-        initial-value: 0;
+    #nav-container {
+        --glass-tint: rgb(255 246 229 / 0.62);
+        transition: --nav-edge 300ms ease;
     }
 
-    .nav-fade {
-        --veil-cream: 0.92;
-        --veil-dark: 0.45;
-        position: absolute;
-        inset: 0 0 -40px;
-        z-index: -1;
-        pointer-events: none;
-        visibility: hidden;
-        transition: --nav-edge 300ms ease, --nav-veil-light 350ms ease, visibility 0s linear 300ms;
+    #nav-container[data-nav-theme="dark"] {
+        --glass-tint: rgb(10 8 1 / 0.28);
     }
 
-    #nav-container[data-scrolled]:not([data-menu-open]) .nav-fade {
+    #nav-container[data-scrolled]:not([data-menu-open]) {
         --nav-edge: 1;
-        visibility: visible;
-        transition: --nav-edge 300ms ease, --nav-veil-light 350ms ease;
-    }
-
-    #nav-container[data-nav-theme="light"] .nav-fade {
-        --nav-veil-light: 1;
     }
 
     /* Dos reglas a propósito: el minificador junta `animation-timeline`
        con el atajo `animation` si van en la misma, y Chrome descarta el
        atajo entero cuando lleva línea de tiempo. */
     @supports (animation-timeline: scroll()) {
-        #nav-container:not([data-menu-open]) .nav-fade {
+        #nav-container:not([data-menu-open]) {
             animation: nav-edge linear both;
         }
-        #nav-container:not([data-menu-open]) > .nav-fade {
+        body #nav-container:not([data-menu-open]) {
             animation-timeline: scroll(root);
             animation-range: 0 48px;
         }
@@ -227,67 +216,62 @@ const homeHref = localizePath("/", locale);
     @keyframes nav-edge {
         from {
             --nav-edge: 0;
-            visibility: hidden;
         }
         to {
             --nav-edge: 1;
-            visibility: visible;
         }
     }
 
-    .nav-fade > i,
-    .nav-fade::before,
-    .nav-fade::after {
+    .nav-glass {
         position: absolute;
-        inset: 0;
+        inset: 0 0 -56px;
+        z-index: -1;
+        pointer-events: none;
     }
 
-    .nav-fade > i {
-        --mask: linear-gradient(to top, transparent var(--a), #000 var(--b), #000 var(--c), transparent var(--d));
-        -webkit-backdrop-filter: blur(var(--blur));
-        backdrop-filter: blur(var(--blur));
-        -webkit-mask-image: var(--mask);
-        mask-image: var(--mask);
+    .nav-glass > i {
+        position: absolute;
+        inset: 0;
         opacity: var(--nav-edge);
     }
 
-    .nav-fade > i:nth-child(1) { --blur: 1px; --a: 0%; --b: 12.5%; --c: 25%; --d: 37.5%; }
-    .nav-fade > i:nth-child(2) { --blur: 2px; --a: 12.5%; --b: 25%; --c: 37.5%; --d: 50%; }
-    .nav-fade > i:nth-child(3) { --blur: 4px; --a: 25%; --b: 37.5%; --c: 50%; --d: 62.5%; }
-    .nav-fade > i:nth-child(4) { --blur: 8px; --a: 37.5%; --b: 50%; --c: 62.5%; --d: 75%; }
-    .nav-fade > i:nth-child(5) { --blur: 16px; --a: 50%; --b: 62.5%; --c: 75%; --d: 87.5%; }
-    .nav-fade > i:nth-child(6) { --blur: 32px; --a: 62.5%; --b: 75%; --c: 100%; --d: 100%; }
+    /* La lente ocupa la franja donde el cristal se deshace (40–112 px) y su
+       desvío nace en cero arriba y abajo, con el máximo justo encima
+       del canto de la barra: sin máscara ni desenfoque propios, que se verían
+       como una costura o dejarían ver el texto dos veces. */
+    .nav-glass-lens {
+        top: 40px !important;
+        bottom: 34px !important;
+        display: none;
+    }
 
-    /* Cada velo es un color liso recortado con una máscara: opaco hasta la
-       mitad y luego la curva del scrim (alfa 74 → 54 → 38 → 28 % …). */
-    .nav-fade::before,
-    .nav-fade::after {
-        content: "";
-        background: var(--veil);
-        --scrim: linear-gradient(#000 50%, #000000bd 59.5%, #0000008a 67%, #00000061 73.5%, #00000047 78.3%, #0000002f 82.5%, #0000001f 86.5%, #00000011 90.1%, #0000000a 93%, #00000005 95.5%, #00000002 97.6%, #0000);
+    #nav-container[data-lens] .nav-glass-lens {
+        display: block;
+        backdrop-filter: var(--lens);
+    }
+
+    .nav-glass-frost {
+        --scrim: linear-gradient(#000 64px, #000000bd 78px, #00000085 90px, #00000057 102px, #00000033 114px, #0000001a 126px, #0000000a 136px, #0000);
+        background-color: var(--glass-tint);
+        -webkit-backdrop-filter: blur(20px) saturate(1.6);
+        backdrop-filter: blur(20px) saturate(1.6);
         -webkit-mask-image: var(--scrim);
         mask-image: var(--scrim);
+        transition: background-color 350ms ease;
     }
 
-    .nav-fade::before {
-        --veil: var(--bg-white);
-        opacity: calc(var(--nav-edge) * var(--nav-veil-light) * var(--veil-cream));
-    }
-
-    .nav-fade::after {
-        --veil: var(--text);
-        opacity: calc(var(--nav-edge) * (1 - var(--nav-veil-light)) * var(--veil-dark));
-    }
-
-    /* Quien pide menos transparencias recibe velos casi opacos y sin
-       desenfoque. */
+    /* Quien pide menos transparencias recibe una barra opaca, sin cristal. */
     @media (prefers-reduced-transparency: reduce) {
-        .nav-fade {
-            --veil-cream: 1;
-            --veil-dark: 0.8;
-        }
-        .nav-fade > i {
+        #nav-container[data-lens] .nav-glass-lens {
             display: none;
+        }
+        .nav-glass-frost {
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+            background-color: var(--bg-white);
+        }
+        #nav-container[data-nav-theme="dark"] .nav-glass-frost {
+            background-color: var(--text);
         }
     }
 
@@ -512,6 +496,95 @@ const homeHref = localizePath("/", locale);
         applyTheme();
     };
 
+    /* Lente del cristal del navbar (ver «Cristal al desplazarse» en el CSS).
+       Solo en Chromium, el único que pinta filtros SVG en `backdrop-filter`.
+
+       El mapa de desplazamiento solo cambia de arriba abajo: cada punto de
+       la franja de salida toma el fondo un poco más abajo, con una curva
+       que nace en cero, llega al máximo un poco por encima del canto de la
+       barra y vuelve a cero antes de que el cristal se acabe, así que ni el desvío ni los colores empiezan de
+       golpe. Se aplica tres
+       veces, una por canal y con fuerzas distintas (rojo ×1,15, verde ×1,
+       azul ×0,85), y se suman: los bordes de lo que pasa por detrás se
+       separan en color, que es la aberración cromática de una lente real.
+       Se rehace solo cuando la capa cambia de tamaño, nunca con el scroll. */
+    const initNavGlass = () => {
+        const container = document.getElementById("nav-container");
+        const capa = container?.querySelector<HTMLElement>(".nav-glass-lens");
+        if (!container || !capa) return;
+
+        type ConMarcas = Navigator & { userAgentData?: { brands?: { brand: string }[] } };
+        if (!(navigator as ConMarcas).userAgentData?.brands?.some((marca) => marca.brand === "Chromium")) return;
+
+        const DESVIO = 10;
+        const CANALES: [string, number, string][] = [
+            ["rojo", 1.15, "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"],
+            ["verde", 1, "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"],
+            ["azul", 0.85, "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"],
+        ];
+        const NS = "http://www.w3.org/2000/svg";
+        const nodo = (tipo: string, atributos: Record<string, string>) => {
+            const elemento = document.createElementNS(NS, tipo);
+            for (const [nombre, valor] of Object.entries(atributos)) elemento.setAttribute(nombre, valor);
+            return elemento;
+        };
+
+        const mapaDeLente = (h: number): string => {
+            const lienzo = document.createElement("canvas");
+            lienzo.width = 1;
+            lienzo.height = h;
+            const ctx = lienzo.getContext("2d");
+            if (!ctx) return "";
+            const imagen = ctx.createImageData(1, h);
+            for (let y = 0; y < h; y++) {
+                const curva = Math.sin((Math.PI * (y + 0.5)) / h) ** 2;
+                const i = y * 4;
+                imagen.data[i] = 128;
+                imagen.data[i + 1] = Math.round(128 + 127 * curva);
+                imagen.data[i + 2] = 128;
+                imagen.data[i + 3] = 255;
+            }
+            ctx.putImageData(imagen, 0, 0);
+            return lienzo.toDataURL();
+        };
+
+        const svg = nodo("svg", { "aria-hidden": "true", width: "0", height: "0" });
+        svg.style.position = "absolute";
+        const filtro = nodo("filter", { id: "nav-lens", x: "0", y: "0", width: "1", height: "1", "color-interpolation-filters": "sRGB" });
+        const mapa = nodo("feImage", { x: "0", y: "0", preserveAspectRatio: "none", result: "mapa" });
+        filtro.append(mapa);
+        for (const [canal, fuerza, matriz] of CANALES) {
+            filtro.append(
+                nodo("feDisplacementMap", { in: "SourceGraphic", in2: "mapa", scale: String(DESVIO * 2 * fuerza), xChannelSelector: "R", yChannelSelector: "G", result: `${canal}-curvo` }),
+                nodo("feColorMatrix", { in: `${canal}-curvo`, type: "matrix", values: matriz, result: canal }),
+            );
+        }
+        filtro.append(
+            nodo("feComposite", { in: "rojo", in2: "verde", operator: "arithmetic", k2: "1", k3: "1", result: "rojo-verde" }),
+            nodo("feComposite", { in: "rojo-verde", in2: "azul", operator: "arithmetic", k2: "1", k3: "1" }),
+        );
+        svg.append(filtro);
+        document.body.append(svg);
+
+        let alto = 0;
+        const medir = () => {
+            const w = Math.round(capa.offsetWidth);
+            const h = Math.round(capa.offsetHeight);
+            if (!w || !h) return;
+            mapa.setAttribute("width", String(w));
+            mapa.setAttribute("height", String(h));
+            if (h !== alto) {
+                alto = h;
+                mapa.setAttribute("href", mapaDeLente(h));
+            }
+            container.style.setProperty("--lens", "url(#nav-lens)");
+            container.toggleAttribute("data-lens", true);
+        };
+        container.toggleAttribute("data-lens", true);
+        new ResizeObserver(medir).observe(capa);
+        medir();
+    };
+
     /* Hamburguesa -> panel escalonado (SiteMenu.tsx): el botón dispara el
        evento y el panel confirma el estado, que aquí se refleja en aria. */
     const initMenuButton = () => {
@@ -531,9 +604,11 @@ const homeHref = localizePath("/", locale);
         document.addEventListener("DOMContentLoaded", () => {
             initNavSwitcher();
             initMenuButton();
+            initNavGlass();
         }, { once: true });
     } else {
         initNavSwitcher();
         initMenuButton();
+        initNavGlass();
     }
 </script>
