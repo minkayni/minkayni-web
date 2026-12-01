@@ -33,7 +33,10 @@ const t = useTranslations(locale);
 const homeHref = localizePath("/", locale);
 ---
 
-<div class="fixed w-full h-[90px] z-50" id="nav-container" data-nav-theming={enableTheming}>
+{/* `data-glass-off`: el cristal al desplazarse está apagado (decisión del
+    2026-11-30: distraía). El código sigue entero; para volver a encenderlo
+    basta con quitar este atributo. */}
+<div class="fixed w-full h-[90px] z-50" id="nav-container" data-nav-theming={enableTheming} data-glass-off>
     <div class="nav-glass" aria-hidden="true"><i class="nav-glass-lens"></i><i class="nav-glass-frost"></i><i class="nav-glass-tint"></i></div>
     <div class="mx-10 h-full overflow-hidden">
         <div class="h-full w-full">
@@ -233,6 +236,12 @@ const homeHref = localizePath("/", locale);
         to {
             --nav-edge: 1;
         }
+    }
+
+    /* Apagado con `data-glass-off` (ver el marcado): la barra queda
+       transparente, sin cristal ni lente. */
+    #nav-container[data-glass-off] .nav-glass {
+        display: none;
     }
 
     .nav-glass {
@@ -634,7 +643,7 @@ const homeHref = localizePath("/", locale);
     const initNavGlass = () => {
         const container = document.getElementById("nav-container");
         const capa = container?.querySelector<HTMLElement>(".nav-glass-lens");
-        if (!container || !capa) return;
+        if (!container || !capa || container.hasAttribute("data-glass-off")) return;
 
         type ConMarcas = Navigator & { userAgentData?: { brands?: { brand: string }[] } };
         if (!(navigator as ConMarcas).userAgentData?.brands?.some((marca) => marca.brand === "Chromium")) return;
